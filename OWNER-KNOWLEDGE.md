@@ -1,11 +1,11 @@
-# KNOWLEDGE.md — KEDIRECTORY OWNER DASHBOARD V1.0 (COMPLETE)
+# KNOWLEDGE.md — KEDIRECTORY OWNER DASHBOARD V1.1 (COMPLETE)
 
 ## PROJECT OVERVIEW
 A dedicated web app for Business Owners to claim their listings on Kedirectory, view their page, and manage their presence. 
 Deployed to owners.kedirectory.co.ke (Firebase Hosting target: owner-dashboard-d723e).
 
 ## STACK
-Vanilla HTML/CSS/JS + Firebase SDK (Auth, Firestore, Functions) + Firebase Hosting.
+Vanilla HTML/CSS/JS + Firebase SDK (Auth, Firestore, Storage, Functions) + Firebase Hosting.
 
 ## LIVE DOMAIN
 owners.kedirectory.co.ke
@@ -25,7 +25,8 @@ Fallback URL: owner-dashboard-d723e.web.app
 ## CURRENT OWNER DASHBOARD PAGES
 1. **`index.html` (Login/Register):** Clean, modern UI. Handles Email/Password and Magic Links.
 2. **`claim.html` (Claim Form):** Fetches the listing details from the URL parameters. Checks if it's already claimed. Submits the claim request to Firestore.
-3. **`dashboard.html` (My Listings):** Fetches ALL directories, searches through every listing, and only displays listings where `listing.ownerUid === currentUser.uid`. If none are found, it tells them to go to the main site to claim a business.
+3. **`dashboard.html` (My Listings):** Fetches ALL directories, searches through every listing, and only displays listings where `listing.ownerUid === currentUser.uid`.
+4. **`edit-listing.html` (Editor):** Allows owners to edit their Name, Phone, WhatsApp, Description, and Directions. It locks the Directory ID and Listing ID so they cannot break the URL structure.
 
 ## CURRENT SECURITY & RULES
 - **Firestore Rules:** Owners can `create` claims. Owners can `read` their own claims. Only Admin can `update` or `delete` claims. Owners can only `update` the `listings` array of a directory (and only for their own listing).
@@ -36,6 +37,7 @@ owner-dashboard/
 ├── index.html — Login / Registration
 ├── dashboard.html — My Listings
 ├── claim.html — Claim submission page
+├── edit-listing.html — Edit Business Details
 ├── firebase.json — Hosting config
 ├── .firebaserc — Target config
 └── OWNER-KNOWLEDGE.md — This file

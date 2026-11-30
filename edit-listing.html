@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedirectory | Edit Listing</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <style>
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
+    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    h2 { color: var(--primary); margin-top: 0; margin-bottom: 20px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
+    .form-group textarea { resize: vertical; height: 120px; }
+    .btn { background: var(--accent); color: white; border: none; padding: 14px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; width: 100%; }
+    .btn:hover { background: #1d4ed8; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
+    .back-link:hover { text-decoration: underline; }
+    #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Kedirectory Owners</h1>
+  </header>
+
+  <div class="container">
+    <div id="loading">Loading your listing...</div>
+    
+    <div class="card" id="formCard" style="display: none;">
+      <h2>Edit Your Business</h2>
+      <p style="color: #64748b; margin-bottom: 30px; font-size: 14px;">Update your details below. Changes will be reflected on the live site within 6 hours.</p>
+      
+      <form id="editForm" onsubmit="saveChanges(event)">
+        <div class="form-group">
+          <label>Business Name</label>
+          <input type="text" id="bizName" required>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" id="bizPhone">
+        </div>
+
+        <div class="form-group">
+          <label>WhatsApp Number</label>
+          <input type="text" id="bizWhatsapp">
+        </div>
+
+        <div class="form-group">
+          <label>Short Description</label>
+          <textarea id="bizDesc" placeholder="Tell customers what makes your business special..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Written Directions</label>
+          <textarea id="bizDirections" placeholder="e.g., From the main road, turn left at the mosque..."></textarea>
+        </div>
+
+        <button type="submit" class="btn" id="saveBtn">Save Changes</button>
+      </form>
+      
+      <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
+      authDomain: "directory-engine-7a41f.firebaseapp.com",
+      projectId: "directory-engine-7a41f",
+      storageBucket: "directory-engine-7a41f.firebasestorage.app",
+      messagingSenderId: "411515509449",
+      appId: "1:411515509449:web:d148091695d5830b760b18"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const dirId = urlParams.get('dir');
+    const listingId = urlParams.get('id');
+    let currentListing = null;
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) return window.location.href = 'index.html';
+      if (!dirId || !listingId) return alert("Invalid link.");
+
+      try {
+        const dirDoc = await db.collection('directories').doc(dirId).get();
+        if (!dirDoc.exists) return alert("Directory not found.");
+        
+        const dirData = dirDoc.data();
+        currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
+        
+        if (!currentListing) return alert("Listing not found.");
+        if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
+
+        // Populate form
+        document.getElementById('bizName').value = currentListing.name || '';
+        document.getElementById('bizPhone').value = currentListing.phone || '';
+        document.getElementById('bizWhatsapp').value = currentListing.whatsapp || '';
+        document.getElementById('bizDesc').value = currentListing.summary || ''; // Using summary as description for now
+        document.getElementById('bizDirections').value = currentListing.directions || '';
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('formCard').style.display = 'block';
+        
+      } catch (err) {
+        console.error(err);
+        alert("Error loading listing.");
+      }
+    });
+
+    async function saveChanges(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const dirRef = db.collection('directories').doc(dirId);
+        const dirDoc = await dirRef.get();
+        const dirData = dirDoc.data();
+        
+        const updatedListings = dirData.listings.map(l => {
+          if (l.id === listingId || l.slug === listingId) {
+            return {
+              ...l,
+              name: document.getElementById('bizName').value.trim(),
+              phone: document.getElementById('bizPhone').value.trim(),
+              whatsapp: document.getElementById('bizWhatsapp').value.trim(),
+              summary: document.getElementById('bizDesc').value.trim(),
+              directions: document.getElementById('bizDirections').value.trim(),
+              lastEditedAt: new Date().toISOString()
+            };
+          }
+          return l;
+        });
+
+        await dirRef.update({ listings: updatedListings });
+
+        alert("Changes saved successfully! Your page will update soon.");
+        window.location.href = 'dashboard.html';
+
+      } catch (err) {
+        console.error(err);
+        alert("Error saving: " + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedirectory | Claim Business</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .claim-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+    h1 { color: var(--primary); margin-top: 0; font-size: 24px; }
+    p.subtitle { color: #64748b; margin-bottom: 30px; font-size: 14px; }
+    .listing-info { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: left; }
+    .listing-info h3 { margin: 0 0 5px 0; font-size: 16px; color: var(--primary); }
+    .listing-info p { margin: 0; font-size: 14px; color: #64748b; }
+    button { width: 100%; padding: 14px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    button:hover { background-color: #1d4ed8; }
+    button:disabled { background-color: #94a3b8; cursor: not-allowed; }
+    .message { margin-top: 20px; padding: 12px; border-radius: 8px; font-size: 14px; display: none; }
+    .message.error { background: #fef2f2; color: #b91c1c; display: block; }
+    .message.success { background: #f0fdf4; color: #15803d; display: block; }
+    .back-link { display: block; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="claim-card">
+    <h1>Claim Your Business</h1>
+    <p class="subtitle">Are you the owner of this business? Submit a claim to manage your page.</p>
+
+    <div class="listing-info" id="listingInfo">
+      <h3 id="listingName">Loading business details...</h3>
+      <p id="listingDirectory">Please wait...</p>
+    </div>
+
+    <button id="claimBtn" onclick="submitClaim()">Submit Claim Request</button>
+
+    <div id="message" class="message"></div>
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
+      authDomain: "directory-engine-7a41f.firebaseapp.com",
+      projectId: "directory-engine-7a41f",
+      storageBucket: "directory-engine-7a41f.firebasestorage.app",
+      messagingSenderId: "411515509449",
+      appId: "1:411515509449:web:d148091695d5830b760b18"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const dirId = urlParams.get('dir');
+    const listingId = urlParams.get('id');
+    let currentListing = null;
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) {
+        // If not logged in, send to login page, then redirect back here
+        window.location.href = `index.html?redirect=claim.html?dir=${dirId}&id=${listingId}`;
+        return;
+      }
+
+      if (!dirId || !listingId) {
+        showMessage("Invalid claim link.", "error");
+        return;
+      }
+
+      document.getElementById('userEmail').textContent = user.email;
+
+      // Fetch the listing details to show to the user
+      try {
+        const dirDoc = await db.collection('directories').doc(dirId).get();
+        if (!dirDoc.exists) throw new Error("Directory not found.");
+        
+        const dirData = dirDoc.data();
+        const listings = dirData.listings || [];
+        currentListing = listings.find(l => l.id === listingId || l.slug === listingId);
+
+        if (!currentListing) throw new Error("Listing not found.");
+
+        document.getElementById('listingName').textContent = currentListing.name;
+        document.getElementById('listingDirectory').textContent = dirData.nicheDisplay + ' in ' + dirData.locationDisplay;
+
+        // Check if already claimed
+        if (currentListing.ownerUid) {
+          document.getElementById('claimBtn').disabled = true;
+          document.getElementById('claimBtn').textContent = 'Already Claimed';
+          showMessage("This business has already been claimed by an owner.", "error");
+        }
+
+      } catch (err) {
+        console.error(err);
+        showMessage("Error loading listing details.", "error");
+      }
+    });
+
+    function showMessage(text, type) {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.className = 'message ' + type;
+    }
+
+    async function submitClaim() {
+      const btn = document.getElementById('claimBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        // Create a claim request in the claims collection
+        await db.collection('claims').add({
+          directoryId: dirId,
+          listingId: listingId,
+          listingName: currentListing.name,
+          ownerUid: auth.currentUser.uid,
+          ownerEmail: auth.currentUser.email,
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        });
+
+        showMessage("✅ Claim submitted! Our team will review it within 24 hours.", "success");
+        btn.textContent = 'Claim Submitted';
+        
+      } catch (err) {
+        console.error(err);
+        showMessage("Error submitting claim: " + err.message, "error");
+        btn.disabled = false;
+        btn.textContent = 'Submit Claim Request';
+      }
+    }
+  </script>
+</body>
+</html>

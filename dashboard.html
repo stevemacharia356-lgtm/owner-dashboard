@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedirectory | My Dashboard</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
+    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .user-info { display: flex; align-items: center; gap: 15px; }
+    button.logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    
+    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+    .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+    
+    .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .card-info h3 { margin: 0 0 5px 0; color: var(--primary); }
+    .card-info p { margin: 0; color: #64748b; font-size: 14px; }
+    .btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #1d4ed8; }
+    
+    .no-listings { text-align: center; padding: 40px; background: white; border-radius: 12px; border: 2px dashed var(--border); }
+    .no-listings a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Kedirectory Owners</h1>
+    <div class="user-info">
+      <span id="userEmail" style="font-size: 14px; color: #64748b;"></span>
+      <button class="logout" onclick="logout()">Log Out</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="loading">Loading your listings...</div>
+    
+    <div id="dashboardContent" style="display: none;">
+      <!-- Trial Status Banner (Placeholder for Phase 2) -->
+      <div id="trialBanner" class="status-banner trial">
+        <span id="trialText">⏳ You have full access to edit your claimed listings.</span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>My Listings</h2>
+      </div>
+
+      <div id="listingsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
+      authDomain: "directory-engine-7a41f.firebaseapp.com",
+      projectId: "directory-engine-7a41f",
+      storageBucket: "directory-engine-7a41f.firebasestorage.app",
+      messagingSenderId: "411515509449",
+      appId: "1:411515509449:web:d148091695d5830b760b18"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    let currentUser = null;
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('userEmail').textContent = user.email;
+        loadMyListings(user.uid);
+      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    async function loadMyListings(uid) {
+      try {
+        // Fetch all directories to find listings that belong to this user
+        const dirsSnapshot = await db.collection('directories').get();
+        let myListings = [];
+
+        dirsSnapshot.forEach(doc => {
+          const d = doc.data();
+          const listings = d.listings || [];
+          
+          listings.forEach(listing => {
+            // Only grab listings where the ownerUid matches
+            if (listing.ownerUid === uid) {
+              myListings.push({ 
+                directoryId: doc.id, 
+                directoryName: d.nicheDisplay + ' in ' + d.locationDisplay, 
+                ...listing 
+              });
+            }
+          });
+        });
+
+        renderListings(myListings);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('dashboardContent').style.display = 'block';
+      } catch (err) {
+        console.error("Error fetching listings:", err);
+        document.getElementById('loading').textContent = "Error loading listings. Please refresh.";
+      }
+    }
+
+    function renderListings(listings) {
+      const container = document.getElementById('listingsContainer');
+      container.innerHTML = '';
+
+      if (listings.length === 0) {
+        container.innerHTML = `
+          <div class="no-listings">
+            <h3>You don't have any claimed listings yet.</h3>
+            <p>To manage your business, find it on the main site and click "Claim this business".</p>
+            <p><a href="https://kedirectory.co.ke" target="_blank">Go to Kedirectory.co.ke →</a></p>
+          </div>
+        `;
+        return;
+      }
+
+      listings.forEach(listing => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-info">
+            <h3>${listing.name || 'Unnamed Listing'}</h3>
+            <p>${listing.directoryName} • Position #${listing.directoryPosition || 'N/A'}</p>
+            <p style="margin-top: 5px; font-weight: 600; color: #15803d;">✅ Verified Owner</p>
+          </div>
+          <div>
+            <a href="edit-listing.html?dir=${listing.directoryId}&id=${listing.id || listing.slug}" class="btn">Edit Page</a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function logout() { 
+      auth.signOut().then(() => window.location.href = 'index.html'); 
+    }
+  </script>
+</body>
+</html>

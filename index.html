@@ -3,114 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory | Owner Login</title>
-  <!-- Firebase SDKs -->
+  <title>Kedirectory | Owner Portal</title>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <style>
-    :root {
-      --primary: #0f172a; /* Dark navy */
-      --accent: #2563eb;  /* Blue */
-      --bg: #f8fafc;
-      --text: #334155;
-      --border: #e2e8f0;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
-    .login-card {
-      background: white;
-      padding: 40px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-      width: 100%;
-      max-width: 400px;
-    }
-    h1 {
-      color: var(--primary);
-      margin-top: 0;
-      font-size: 24px;
-      text-align: center;
-    }
-    p.subtitle {
-      text-align: center;
-      color: #64748b;
-      margin-bottom: 30px;
-      font-size: 14px;
-    }
-    .input-group {
-      margin-bottom: 20px;
-    }
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 8px;
-      font-size: 14px;
-      color: var(--primary);
-    }
-    input {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      box-sizing: border-box;
-    }
-    input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
-    button {
-      width: 100%;
-      padding: 14px;
-      background-color: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    button:hover {
-      background-color: #1d4ed8;
-    }
-    button:disabled {
-      background-color: #94a3b8;
-      cursor: not-allowed;
-    }
-    .divider {
-      text-align: center;
-      margin: 20px 0;
-      color: #94a3b8;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1px;
-    }
-    .secondary-btn {
-      background-color: white;
-      color: var(--primary);
-      border: 1px solid var(--border);
-    }
-    .secondary-btn:hover {
-      background-color: #f1f5f9;
-    }
-    .message {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      text-align: center;
-      display: none;
-    }
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .login-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    h1 { color: var(--primary); margin-top: 0; font-size: 24px; text-align: center; }
+    p.subtitle { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 14px; }
+    .input-group { margin-bottom: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: var(--primary); }
+    input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+    button { width: 100%; padding: 14px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    button:hover { background-color: #1d4ed8; }
+    .divider { text-align: center; margin: 20px 0; color: #94a3b8; font-size: 12px; font-weight: 600; }
+    .secondary-btn { background-color: white; color: var(--primary); border: 1px solid var(--border); }
+    .secondary-btn:hover { background-color: #f1f5f9; }
+    .message { margin-top: 20px; padding: 12px; border-radius: 8px; font-size: 14px; text-align: center; display: none; }
     .message.error { background: #fef2f2; color: #b91c1c; display: block; }
     .message.success { background: #f0fdf4; color: #15803d; display: block; }
   </style>
@@ -118,8 +28,8 @@
 <body>
 
   <div class="login-card">
-    <h1>Kedirectory Owners</h1>
-    <p class="subtitle">Manage your business listings</p>
+    <h1 id="formTitle">Welcome Back</h1>
+    <p class="subtitle" id="formSubtitle">Log in to manage your listings</p>
 
     <div class="input-group">
       <label>Email Address</label>
@@ -127,15 +37,20 @@
     </div>
 
     <div class="input-group">
-      <label>Password (If logging in with password)</label>
+      <label>Password</label>
       <input type="password" id="password" placeholder="••••••••">
     </div>
 
-    <button id="loginBtn" onclick="loginWithPassword()">Sign In</button>
+    <button id="mainBtn" onclick="handleAuth()">Sign In</button>
     
     <div class="divider">OR</div>
     
-    <button class="secondary-btn" id="magicBtn" onclick="sendMagicLink()">Email me a Magic Link</button>
+    <button class="secondary-btn" onclick="sendMagicLink()">Email me a Magic Link</button>
+
+    <div style="text-align: center; margin-top: 20px; font-size: 14px;">
+      <span id="toggleText">Don't have an account? </span>
+      <a href="#" id="toggleLink" onclick="toggleAuthMode(event)" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign Up</a>
+    </div>
 
     <div id="message" class="message"></div>
   </div>
@@ -147,12 +62,24 @@
       projectId: "directory-engine-7a41f",
       storageBucket: "directory-engine-7a41f.firebasestorage.app",
       messagingSenderId: "411515509449",
-      appId: "1:411515509449:web:d148091695d5830b760b18",
-      measurementId: "G-XFQSTH036S"
+      appId: "1:411515509449:web:d148091695d5830b760b18"
     };
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
+
+    let isSignUp = false;
+
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      isSignUp = !isSignUp;
+      document.getElementById('formTitle').textContent = isSignUp ? 'Create an Account' : 'Welcome Back';
+      document.getElementById('formSubtitle').textContent = isSignUp ? 'Start your 30-day free trial' : 'Log in to manage your listings';
+      document.getElementById('mainBtn').textContent = isSignUp ? 'Sign Up' : 'Sign In';
+      document.getElementById('toggleText').textContent = isSignUp ? 'Already have an account? ' : "Don't have an account? ";
+      document.getElementById('toggleLink').textContent = isSignUp ? 'Log In' : 'Sign Up';
+      document.getElementById('message').className = 'message';
+    }
 
     function showMessage(text, type) {
       const el = document.getElementById('message');
@@ -160,66 +87,43 @@
       el.className = 'message ' + type;
     }
 
-    function setLoading(isLoading) {
-      document.getElementById('loginBtn').disabled = isLoading;
-      document.getElementById('magicBtn').disabled = isLoading;
-    }
-
-    function loginWithPassword() {
+    function handleAuth() {
       const email = document.getElementById('email').value;
       const password = document.getElementById('password').value;
       if (!email || !password) return showMessage('Please enter email and password.', 'error');
 
-      setLoading(true);
+      document.getElementById('mainBtn').disabled = true;
       showMessage('', '');
 
-      auth.signInWithEmailAndPassword(email, password)
-        .then(() => {
-          window.location.href = 'dashboard.html';
-        })
-        .catch(err => {
-          setLoading(false);
-          showMessage(err.message, 'error');
-        });
+      if (isSignUp) {
+        auth.createUserWithEmailAndPassword(email, password)
+          .then(() => window.location.href = 'dashboard.html')
+          .catch(err => { document.getElementById('mainBtn').disabled = false; showMessage(err.message, 'error'); });
+      } else {
+        auth.signInWithEmailAndPassword(email, password)
+          .then(() => window.location.href = 'dashboard.html')
+          .catch(err => { document.getElementById('mainBtn').disabled = false; showMessage(err.message, 'error'); });
+      }
     }
 
     function sendMagicLink() {
       const email = document.getElementById('email').value;
       if (!email) return showMessage('Please enter your email address.', 'error');
-
-      setLoading(true);
-      showMessage('', '');
-
-      const actionCodeSettings = {
-        // This will point to your live domain once we set it up. 
-        // For now, it points to the Firebase default domain.
-        url: 'https://owner-dashboard-dc821.web.app/dashboard.html',
-        handleCodeInApp: true
-      };
-
+      document.getElementById('mainBtn').disabled = true;
+      const actionCodeSettings = { url: 'https://owner-dashboard-d723e.web.app/dashboard.html', handleCodeInApp: true };
       auth.sendSignInLinkToEmail(email, actionCodeSettings)
         .then(() => {
           window.localStorage.setItem('emailForSignIn', email);
-          setLoading(false);
-          showMessage('Check your inbox! We sent a login link to ' + email, 'success');
-        })
-        .catch(err => {
-          setLoading(false);
-          showMessage(err.message, 'error');
-        });
+          document.getElementById('mainBtn').disabled = false;
+          showMessage('Check your inbox! We sent a login link.', 'success');
+        }).catch(err => { document.getElementById('mainBtn').disabled = false; showMessage(err.message, 'error'); });
     }
 
-    // Check if returning from Magic Link
     if (auth.isSignInWithEmailLink(window.location.href)) {
       let email = window.localStorage.getItem('emailForSignIn');
-      if (!email) {
-        email = window.prompt('Please provide your email for confirmation');
-      }
+      if (!email) email = window.prompt('Please provide your email for confirmation');
       auth.signInWithEmailLink(email, window.location.href)
-        .then(() => {
-          window.localStorage.removeItem('emailForSignIn');
-          window.location.href = 'dashboard.html';
-        })
+        .then(() => { window.localStorage.removeItem('emailForSignIn'); window.location.href = 'dashboard.html'; })
         .catch(err => showMessage(err.message, 'error'));
     }
   </script>
