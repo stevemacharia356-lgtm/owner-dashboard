@@ -229,7 +229,12 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
-      const cleanSlug = nicheSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
+      
+      // FIX (V2.3): preserve hyphens. Multi-word niche ids like
+      // "restaurant-grill-and-choma-zone" must reach Firestore intact.
+      const cleanSlug = nicheSlug.toLowerCase().trim();
+      console.log("🔍 Attempting to load niche fields for:", cleanSlug);
+      
       let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
@@ -371,11 +376,18 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
-        // ROBUST NICHE EXTRACTION
-        let nicheSlug = dirData.niche;
-        if (!nicheSlug && dirData.slug) nicheSlug = dirData.slug.split('-')[0];
-        if (!nicheSlug) nicheSlug = dirId.split('-')[0]; 
+        // ============================================
+        // AUTHORITATIVE NICHE EXTRACTION (V2.3 - FIXED)
+        // ============================================
+        // Use the explicit nicheSlug field — the SAME source the Engine and
+        // Admin Dashboard use. NEVER split on '-': multi-word niches like
+        // "restaurant-grill-and-choma-zone" must stay intact or the
+        // nicheFields lookup fails and the form shows "No niche specified".
+        let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
+        nicheSlug = String(nicheSlug).toLowerCase().trim();
         
+        console.log("🎯 Extracted Niche Slug:", nicheSlug);
+
         // Populate Basic Info
         document.getElementById('bizName').value = currentListing.name || '';
         document.getElementById('bizPhone').value = currentListing.phone || '';
@@ -392,7 +404,7 @@
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        // Populate Niche Fields
+        // Populate Niche Fields (Pure Firestore)
         if (nicheSlug) {
           nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
         } else {
