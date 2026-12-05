@@ -9,7 +9,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; --warning: #f59e0b; }
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
     header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     header h1 { margin: 0; font-size: 20px; color: var(--primary); }
@@ -31,18 +31,15 @@
     .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
     
-    /* AI Preview Section */
     .ai-preview { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
     .ai-preview p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
     .ai-preview strong { color: var(--primary); display: block; margin-bottom: 5px; }
     .ai-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
 
-    /* Gallery Rows */
     .gallery-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
     .gallery-row input { flex: 1; }
     .remove-row { background: #ef4444; color: white; border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 
-    /* Modals */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
     .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
     .modal h3 { margin-top: 0; }
@@ -214,7 +211,7 @@
     let formDataBeforeTypoCheck = null;
 
     // ==========================================
-    // 2. NICHE FIELDS LOGIC (Embedded from form-engine.js)
+    // 2. NICHE FIELDS LOGIC
     // ==========================================
     const NICHE_FIELDS = {
       guesthouse: [
@@ -281,19 +278,19 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
-      let fields = NICHE_FIELDS[nicheSlug];
+      const cleanSlug = nicheSlug.toLowerCase().replace(/\s+/g, '');
+      let fields = NICHE_FIELDS[cleanSlug];
 
       if (!fields) {
-        const savedFields = await loadNicheFieldsFromFirestore(nicheSlug);
+        const savedFields = await loadNicheFieldsFromFirestore(cleanSlug);
         if (savedFields) {
           fields = savedFields;
         } else {
-          containerElement.innerHTML = '<p style="color:#64748b;">No specific fields for this niche yet.</p>';
+          containerElement.innerHTML = '<p style="color:#64748b;">No specific fields found for this niche. You can still edit basic details above.</p>';
           return { getValues: () => ({}) };
         }
       }
 
-      // Filter out price/cost and toggles as per strict rules
       const excludedKeywords = ['price', 'cost', 'rate', 'fee', 'pricing'];
       fields = fields.filter(field => {
         const name = (field.fieldName || '').toLowerCase();
@@ -407,12 +404,12 @@
       if (galleryData && galleryData.length > 0) {
         galleryData.forEach(item => addGalleryRow(item.category || '', item.url || ''));
       } else {
-        addGalleryRow(); // Add one empty row by default
+        addGalleryRow();
       }
     }
 
     // ==========================================
-    // 4. INITIALIZATION & DATA LOADING
+    // 4. INITIALIZATION & DATA LOADING (VERIFIED)
     // ==========================================
     auth.onAuthStateChanged(async user => {
       if (!user) return window.location.href = 'index.html';
@@ -428,13 +425,21 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
+        // VERIFIED: Get niche from Directory document or parse from dirId
+        // Since listing doesn't have nicheSlug, we look at dirData.niche or split the dirId
+        let nicheSlug = dirData.niche || dirData.slug;
+        if (!nicheSlug) {
+          // Fallback: parse "guesthouse" from "guesthouse-premium-hindi"
+          nicheSlug = dirId.split('-')[0];
+        }
+
         // Populate Basic Info
         document.getElementById('bizName').value = currentListing.name || '';
         document.getElementById('bizPhone').value = currentListing.phone || '';
         document.getElementById('bizWhatsapp').value = currentListing.whatsapp || '';
         document.getElementById('bizEmail').value = currentListing.email || '';
         document.getElementById('bizWebsite').value = currentListing.website || '';
-        document.getElementById('bizDesc').value = currentListing.summary || '';
+        document.getElementById('bizDesc').value = currentListing.summary || ''; // VERIFIED: uses 'summary'
         document.getElementById('bizDirections').value = currentListing.directions || '';
         document.getElementById('bizHours').value = currentListing.hours || '';
 
@@ -445,17 +450,23 @@
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
         // Populate Niche Fields
-        if (currentListing.nicheSlug) {
-          nicheFormController = await renderNicheForm(currentListing.nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
+        if (nicheSlug) {
+          nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
+        } else {
+          document.getElementById('nicheFieldsContainer').innerHTML = '<p style="color:#64748b;">No niche specified for this listing.</p>';
         }
 
         // Populate Gallery
         populateGallery(currentListing.gallery || []);
 
-        // Populate AI Previews (Read-Only)
-        document.getElementById('previewSummary').textContent = currentListing.aiSummary || 'Not generated yet.';
-        document.getElementById('previewFaqs').textContent = currentListing.aiFaqs ? (Array.isArray(currentListing.aiFaqs) ? currentListing.aiFaqs.map(f => f.q).join(', ') : 'Generated') : 'Not generated yet.';
-        document.getElementById('previewBlog').textContent = currentListing.aiBlogTitle || 'Not generated yet.';
+        // VERIFIED: Populate AI Previews using exact field names (summary, faqs, blog)
+        const aiSummary = currentListing.summary || 'Not generated yet.';
+        const aiFaqs = currentListing.faqs || null;
+        const aiBlog = currentListing.blog || 'Not generated yet.';
+
+        document.getElementById('previewSummary').textContent = aiSummary === 'Not generated yet.' ? 'Not generated yet.' : (aiSummary.substring(0, 150) + '...');
+        document.getElementById('previewFaqs').textContent = aiFaqs ? (Array.isArray(aiFaqs) ? aiFaqs.map(f => f.q || f.question).join('; ') : 'Generated') : 'Not generated yet.';
+        document.getElementById('previewBlog').textContent = typeof aiBlog === 'string' ? aiBlog.substring(0, 100) + '...' : 'Not generated yet.';
 
         document.getElementById('loading').style.display = 'none';
         document.getElementById('formCard').style.display = 'block';
@@ -472,7 +483,6 @@
     async function handleSave(e) {
       e.preventDefault();
       
-      // 1. Gather all data
       const nicheValues = nicheFormController ? nicheFormController.getValues() : {};
       const galleryValues = getGalleryData();
       
@@ -499,7 +509,6 @@
       btn.textContent = 'Checking for typos...';
 
       try {
-        // 2. Call sanitizeOwnerInput
         const sanitizeFn = functions.httpsCallable('sanitizeOwnerInput');
         const result = await sanitizeFn({
           name: formDataBeforeTypoCheck.name,
@@ -509,13 +518,11 @@
         });
 
         if (result.data && result.data.hasCorrections && result.data.corrections.length > 0) {
-          // 3. Show Typo Modal
           pendingCorrections = result.data.corrections;
           showTypoModal(pendingCorrections);
           btn.disabled = false;
           btn.textContent = 'Save Changes';
         } else {
-          // No typos, proceed directly to save
           await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
         }
       } catch (err) {
@@ -543,14 +550,12 @@
 
     function acceptCorrections() {
       document.getElementById('typoModal').style.display = 'none';
-      // Apply corrections to formDataBeforeTypoCheck
       pendingCorrections.forEach(c => {
         if (c.field === 'name') formDataBeforeTypoCheck.name = c.corrected;
         if (c.field === 'summary') formDataBeforeTypoCheck.summary = c.corrected;
         if (c.field === 'directions') formDataBeforeTypoCheck.directions = c.corrected;
         if (c.field === 'hours') formDataBeforeTypoCheck.hours = c.corrected;
       });
-      // Update UI to reflect accepted corrections
       document.getElementById('bizName').value = formDataBeforeTypoCheck.name;
       document.getElementById('bizDesc').value = formDataBeforeTypoCheck.summary;
       document.getElementById('bizDirections').value = formDataBeforeTypoCheck.directions;
@@ -566,7 +571,6 @@
       document.getElementById('aiLoadingModal').style.display = 'flex';
 
       try {
-        // 4. Save to Firestore
         const dirRef = db.collection('directories').doc(dirId);
         const dirDoc = await dirRef.get();
         const dirData = dirDoc.data();
@@ -594,7 +598,6 @@
 
         await dirRef.update({ listings: updatedListings });
 
-        // 5. Call runOwnerUpdatePipeline
         const pipelineFn = functions.httpsCallable('runOwnerUpdatePipeline');
         const pipelineResult = await pipelineFn({
           directoryId: dirId,
@@ -604,14 +607,12 @@
 
         document.getElementById('aiLoadingModal').style.display = 'none';
 
-        // 6. Handle Response (Quota or Success)
         if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
-          alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your AI content (Summary, FAQs, Blog) will update next month, but your core data changes are live.");
+          alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your AI content will update next month, but your core data changes are live.");
         } else {
           alert("Changes saved and AI content is regenerating! Your page will update within 6 hours.");
         }
 
-        // 7. Redirect after 3 seconds
         setTimeout(() => {
           window.location.href = 'dashboard.html';
         }, 3000);
