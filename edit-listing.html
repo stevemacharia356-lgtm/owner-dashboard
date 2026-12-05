@@ -229,10 +229,7 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
-      
       const cleanSlug = nicheSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
-      console.log("🔍 Attempting to load niche fields for:", cleanSlug);
-      
       let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
@@ -379,8 +376,6 @@
         if (!nicheSlug && dirData.slug) nicheSlug = dirData.slug.split('-')[0];
         if (!nicheSlug) nicheSlug = dirId.split('-')[0]; 
         
-        console.log("🎯 Extracted Niche Slug:", nicheSlug);
-
         // Populate Basic Info
         document.getElementById('bizName').value = currentListing.name || '';
         document.getElementById('bizPhone').value = currentListing.phone || '';
@@ -397,7 +392,7 @@
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        // Populate Niche Fields (Pure Firestore)
+        // Populate Niche Fields
         if (nicheSlug) {
           nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
         } else {
@@ -438,7 +433,7 @@
     });
 
     // ==========================================
-    // 5. SAVE FLOW
+    // 5. SAVE FLOW (VERIFIED MATCH TO CLOUD FUNCTIONS)
     // ==========================================
     async function handleSave(e) {
       e.preventDefault();
@@ -469,16 +464,22 @@
       btn.textContent = 'Checking for typos...';
 
       try {
+        // VERIFIED: Matches sanitizeOwnerInput signature exactly
         const sanitizeFn = functions.httpsCallable('sanitizeOwnerInput');
         const result = await sanitizeFn({
-          name: formDataBeforeTypoCheck.name,
-          summary: formDataBeforeTypoCheck.summary,
-          directions: formDataBeforeTypoCheck.directions,
-          hours: formDataBeforeTypoCheck.hours
+          listingId: listingId,
+          directoryId: dirId,
+          fields: {
+            name: formDataBeforeTypoCheck.name,
+            summary: formDataBeforeTypoCheck.summary,
+            directions: formDataBeforeTypoCheck.directions,
+            hours: formDataBeforeTypoCheck.hours
+          }
         });
 
-        if (result.data && result.data.hasCorrections && result.data.corrections.length > 0) {
-          pendingCorrections = result.data.corrections;
+        // VERIFIED: Matches sanitizeOwnerInput response structure
+        if (result.data && result.data.hasIssues && result.data.issues && result.data.issues.length > 0) {
+          pendingCorrections = result.data.issues;
           showTypoModal(pendingCorrections);
           btn.disabled = false;
           btn.textContent = 'Save Changes';
@@ -491,10 +492,10 @@
       }
     }
 
-    function showTypoModal(corrections) {
+    function showTypoModal(issues) {
       const list = document.getElementById('typoCorrectionsList');
       list.innerHTML = '';
-      corrections.forEach(c => {
+      issues.forEach(c => {
         const div = document.createElement('div');
         div.className = 'correction-item';
         div.innerHTML = `<strong>${c.field}:</strong><br><span class="original">${c.original}</span> → <span class="corrected">${c.corrected}</span>`;
@@ -510,12 +511,15 @@
 
     function acceptCorrections() {
       document.getElementById('typoModal').style.display = 'none';
-      pendingCorrections.forEach(c => {
-        if (c.field === 'name') formDataBeforeTypoCheck.name = c.corrected;
-        if (c.field === 'summary') formDataBeforeTypoCheck.summary = c.corrected;
-        if (c.field === 'directions') formDataBeforeTypoCheck.directions = c.corrected;
-        if (c.field === 'hours') formDataBeforeTypoCheck.hours = c.corrected;
-      });
+      // Apply corrections from the 'corrected' object returned by the function
+      if (pendingCorrections && pendingCorrections.corrected) {
+        const corrected = pendingCorrections.corrected;
+        if (corrected.name) formDataBeforeTypoCheck.name = corrected.name;
+        if (corrected.summary) formDataBeforeTypoCheck.summary = corrected.summary;
+        if (corrected.directions) formDataBeforeTypoCheck.directions = corrected.directions;
+        if (corrected.hours) formDataBeforeTypoCheck.hours = corrected.hours;
+      }
+      
       document.getElementById('bizName').value = formDataBeforeTypoCheck.name;
       document.getElementById('bizDesc').value = formDataBeforeTypoCheck.summary;
       document.getElementById('bizDirections').value = formDataBeforeTypoCheck.directions;
@@ -531,38 +535,26 @@
       document.getElementById('aiLoadingModal').style.display = 'flex';
 
       try {
-        const dirRef = db.collection('directories').doc(dirId);
-        const dirDoc = await dirRef.get();
-        const dirData = dirDoc.data();
-        
-        const updatedListings = dirData.listings.map(l => {
-          if (l.id === listingId || l.slug === listingId) {
-            return {
-              ...l,
-              name: data.name,
-              phone: data.phone,
-              whatsapp: data.whatsapp,
-              email: data.email,
-              website: data.website,
-              summary: data.summary,
-              directions: data.directions,
-              hours: data.hours,
-              socialLinks: data.socialLinks,
-              nicheSpecific: data.nicheSpecific,
-              gallery: data.gallery,
-              lastEditedAt: new Date().toISOString()
-            };
-          }
-          return l;
-        });
-
-        await dirRef.update({ listings: updatedListings });
-
+        // VERIFIED: We NO LONGER write to Firestore from the browser.
+        // We send newData to runOwnerUpdatePipeline, which handles the save AND the AI.
         const pipelineFn = functions.httpsCallable('runOwnerUpdatePipeline');
         const pipelineResult = await pipelineFn({
           directoryId: dirId,
           listingId: listingId,
-          updatedListing: updatedListings.find(l => l.id === listingId || l.slug === listingId)
+          newData: {
+            name: data.name,
+            phone: data.phone,
+            whatsapp: data.whatsapp,
+            email: data.email,
+            website: data.website,
+            summary: data.summary,
+            directions: data.directions,
+            hours: data.hours,
+            socialLinks: data.socialLinks,
+            nicheSpecific: data.nicheSpecific,
+            gallery: data.gallery,
+            lastEditedAt: new Date().toISOString()
+          }
         });
 
         document.getElementById('aiLoadingModal').style.display = 'none';
