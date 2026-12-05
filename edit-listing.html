@@ -211,60 +211,11 @@
     let formDataBeforeTypoCheck = null;
 
     // ==========================================
-    // 2. NICHE FIELDS LOGIC
+    // 2. NICHE FIELDS LOGIC (PURE FIRESTORE)
     // ==========================================
-    const NICHE_FIELDS = {
-      guesthouse: [
-        { fieldName: 'rooms', label: 'Number of Rooms', inputType: 'number', required: true, nicheSpecificKey: 'rooms' },
-        { fieldName: 'checkIn', label: 'Check-in Time', inputType: 'text', required: true, nicheSpecificKey: 'checkIn', placeholder: '12:00 PM' },
-        { fieldName: 'checkOut', label: 'Check-out Time', inputType: 'text', required: true, nicheSpecificKey: 'checkOut', placeholder: '10:00 AM' },
-        { fieldName: 'amenities', label: 'Amenities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'amenities',
-          options: ['WiFi', 'Hot Water', 'Secure Parking', 'Mosquito Nets', 'Breakfast Included', 'Room Service', 'Laundry', 'Generator Backup'] }
-      ],
-      hotel: [
-        { fieldName: 'rooms', label: 'Number of Rooms', inputType: 'number', required: true, nicheSpecificKey: 'rooms' },
-        { fieldName: 'starRating', label: 'Star Rating (1-5)', inputType: 'number', required: true, nicheSpecificKey: 'starRating' },
-        { fieldName: 'checkIn', label: 'Check-in Time', inputType: 'text', required: true, nicheSpecificKey: 'checkIn', placeholder: '12:00 PM' },
-        { fieldName: 'checkOut', label: 'Check-out Time', inputType: 'text', required: true, nicheSpecificKey: 'checkOut', placeholder: '10:00 AM' },
-        { fieldName: 'amenities', label: 'Amenities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'amenities',
-          options: ['WiFi', 'Hot Water', 'Secure Parking', 'Restaurant', 'Bar', 'TV', 'Air Conditioning', 'Room Service', 'Airport Shuttle', 'Swimming Pool', 'Gym', 'Conference Room', 'Generator Backup'] }
-      ],
-      apartment: [
-        { fieldName: 'apartmentType', label: 'Apartment Type', inputType: 'dropdown', required: true, nicheSpecificKey: 'apartmentType',
-          options: ['Bedsitter', 'One Bedroom', 'Two Bedroom', 'Three Bedroom', 'Studio'] },
-        { fieldName: 'monthlyRent', label: 'Monthly Rent (KSh)', inputType: 'number', required: true, nicheSpecificKey: 'monthlyRent' },
-        { fieldName: 'deposit', label: 'Deposit (KSh)', inputType: 'number', required: true, nicheSpecificKey: 'deposit' },
-        { fieldName: 'furnished', label: 'Furnished', inputType: 'toggle', required: false, nicheSpecificKey: 'furnished' },
-        { fieldName: 'unitsAvailable', label: 'Units Available', inputType: 'number', required: true, nicheSpecificKey: 'unitsAvailable' },
-        { fieldName: 'amenities', label: 'Amenities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'amenities',
-          options: ['WiFi', 'Water Included', 'Electricity Included', 'Secure Parking', 'Security Guard', 'CCTV', 'Balcony', 'Kitchen', 'Laundry Area', 'Gated Compound'] }
-      ],
-      school: [
-        { fieldName: 'schoolType', label: 'School Type', inputType: 'dropdown', required: true, nicheSpecificKey: 'schoolType',
-          options: ['Primary', 'Secondary', 'Combined Primary/Secondary', 'College', 'Vocational'] },
-        { fieldName: 'curriculum', label: 'Curriculum', inputType: 'text', required: true, nicheSpecificKey: 'curriculum', placeholder: '8-4-4, CBC, IGCSE' },
-        { fieldName: 'studentCount', label: 'Number of Students', inputType: 'number', required: true, nicheSpecificKey: 'studentCount' },
-        { fieldName: 'feesPerTerm', label: 'Fees per Term (KSh)', inputType: 'number', required: true, nicheSpecificKey: 'feesPerTerm' },
-        { fieldName: 'boarding', label: 'Boarding Available', inputType: 'toggle', required: false, nicheSpecificKey: 'boarding' },
-        { fieldName: 'daySchool', label: 'Day School Available', inputType: 'toggle', required: false, nicheSpecificKey: 'daySchool' },
-        { fieldName: 'facilities', label: 'Facilities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'facilities',
-          options: ['Library', 'Computer Lab', 'Science Lab', 'Sports Field', 'Swimming Pool', 'School Bus', 'Chapel/Mosque', 'Dining Hall'] }
-      ],
-      health: [
-        { fieldName: 'facilityType', label: 'Facility Type', inputType: 'dropdown', required: true, nicheSpecificKey: 'facilityType',
-          options: ['Hospital', 'Clinic', 'Dispensary', 'Health Centre', 'Maternity Home'] },
-        { fieldName: 'services', label: 'Services Offered', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'services',
-          options: ['General Consultation', 'Maternity', 'Surgery', 'Laboratory', 'Pharmacy', 'Dental', 'Eye Care', 'Pediatrics', 'X-Ray', 'Ambulance', 'Inpatient', 'Outpatient'] },
-        { fieldName: 'doctorCount', label: 'Number of Doctors', inputType: 'number', required: true, nicheSpecificKey: 'doctorCount' },
-        { fieldName: 'visitingHours', label: 'Visiting Hours', inputType: 'text', required: true, nicheSpecificKey: 'visitingHours', placeholder: '7:00 AM - 6:00 PM' },
-        { fieldName: 'emergency', label: 'Emergency Services', inputType: 'toggle', required: false, nicheSpecificKey: 'emergency' },
-        { fieldName: 'insuranceAccepted', label: 'Insurance Accepted', inputType: 'text', required: true, nicheSpecificKey: 'insuranceAccepted', placeholder: 'NHIF, AAR, Jubilee' }
-      ]
-    };
-
     async function loadNicheFieldsFromFirestore(nicheSlug) {
       try {
-        const doc = await db.collection('nicheFields').doc(nicheSlug.toLowerCase()).get();
+        const doc = await db.collection('nicheFields').doc(nicheSlug).get();
         if (doc.exists) return doc.data().fields;
       } catch (error) { console.error('Failed to load niche fields:', error); }
       return null;
@@ -278,17 +229,15 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
-      const cleanSlug = nicheSlug.toLowerCase().replace(/\s+/g, '');
-      let fields = NICHE_FIELDS[cleanSlug];
+      const cleanSlug = nicheSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
+      console.log("🔍 Attempting to load niche fields for:", cleanSlug);
+
+      // ALWAYS load from Firestore now
+      let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
-        const savedFields = await loadNicheFieldsFromFirestore(cleanSlug);
-        if (savedFields) {
-          fields = savedFields;
-        } else {
-          containerElement.innerHTML = '<p style="color:#64748b;">No specific fields found for this niche. You can still edit basic details above.</p>';
-          return { getValues: () => ({}) };
-        }
+        containerElement.innerHTML = '<p style="color:#64748b;">No specific fields found for "' + cleanSlug + '". You can still edit basic details above.</p>';
+        return { getValues: () => ({}) };
       }
 
       const excludedKeywords = ['price', 'cost', 'rate', 'fee', 'pricing'];
@@ -425,13 +374,12 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
-        // VERIFIED: Get niche from Directory document or parse from dirId
-        // Since listing doesn't have nicheSlug, we look at dirData.niche or split the dirId
-        let nicheSlug = dirData.niche || dirData.slug;
-        if (!nicheSlug) {
-          // Fallback: parse "guesthouse" from "guesthouse-premium-hindi"
-          nicheSlug = dirId.split('-')[0];
-        }
+        // ROBUST NICHE EXTRACTION
+        let nicheSlug = dirData.niche;
+        if (!nicheSlug && dirData.slug) nicheSlug = dirData.slug.split('-')[0];
+        if (!nicheSlug) nicheSlug = dirId.split('-')[0]; // Fallback to URL
+        
+        console.log("🎯 Extracted Niche Slug:", nicheSlug);
 
         // Populate Basic Info
         document.getElementById('bizName').value = currentListing.name || '';
@@ -439,7 +387,7 @@
         document.getElementById('bizWhatsapp').value = currentListing.whatsapp || '';
         document.getElementById('bizEmail').value = currentListing.email || '';
         document.getElementById('bizWebsite').value = currentListing.website || '';
-        document.getElementById('bizDesc').value = currentListing.summary || ''; // VERIFIED: uses 'summary'
+        document.getElementById('bizDesc').value = currentListing.summary || '';
         document.getElementById('bizDirections').value = currentListing.directions || '';
         document.getElementById('bizHours').value = currentListing.hours || '';
 
