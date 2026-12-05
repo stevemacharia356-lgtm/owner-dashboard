@@ -7,25 +7,52 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; --warning: #f59e0b; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
     header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     header h1 { margin: 0; font-size: 20px; color: var(--primary); }
     .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
-    .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); }
-    h2 { color: var(--primary); margin-top: 0; margin-bottom: 20px; }
+    .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 20px; }
+    h2, h3 { color: var(--primary); margin-top: 0; }
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
-    .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
-    .form-group textarea { resize: vertical; height: 120px; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-row { display: flex; gap: 15px; }
+    .form-row .form-group { flex: 1; }
     .btn { background: var(--accent); color: white; border: none; padding: 14px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; width: 100%; }
     .btn:hover { background: #1d4ed8; }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-secondary:hover { background: #f1f5f9; }
     .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
     .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
+    
+    /* AI Preview Section */
+    .ai-preview { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .ai-preview p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
+    .ai-preview strong { color: var(--primary); display: block; margin-bottom: 5px; }
+    .ai-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+
+    /* Gallery Rows */
+    .gallery-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+    .gallery-row input { flex: 1; }
+    .remove-row { background: #ef4444; color: white; border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    .modal h3 { margin-top: 0; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-actions .btn { flex: 1; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .correction-item { background: #fef3c7; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
+    .correction-item .original { text-decoration: line-through; color: #ef4444; }
+    .correction-item .corrected { color: var(--success); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -37,34 +64,98 @@
   <div class="container">
     <div id="loading">Loading your listing...</div>
     
-    <div class="card" id="formCard" style="display: none;">
-      <h2>Edit Your Business</h2>
-      <p style="color: #64748b; margin-bottom: 30px; font-size: 14px;">Update your details below. Changes will be reflected on the live site within 6 hours.</p>
-      
-      <form id="editForm" onsubmit="saveChanges(event)">
-        <div class="form-group">
-          <label>Business Name</label>
-          <input type="text" id="bizName" required>
+    <div id="formCard" style="display: none;">
+      <form id="editForm" onsubmit="handleSave(event)">
+        
+        <!-- Basic Info -->
+        <div class="card">
+          <h2>Basic Information</h2>
+          <div class="form-group">
+            <label>Business Name *</label>
+            <input type="text" id="bizName" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="text" id="bizPhone" placeholder="e.g., 0712345678">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="text" id="bizWhatsapp" placeholder="e.g., 0712345678">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="bizEmail" placeholder="info@business.co.ke">
+            </div>
+            <div class="form-group">
+              <label>Website</label>
+              <input type="url" id="bizWebsite" placeholder="https://www.business.co.ke">
+            </div>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input type="text" id="bizPhone">
+        <!-- Social Links -->
+        <div class="card">
+          <h2>Social Media</h2>
+          <div class="form-group">
+            <label>Facebook URL</label>
+            <input type="url" id="socialFacebook" placeholder="https://facebook.com/yourpage">
+          </div>
+          <div class="form-group">
+            <label>Instagram URL</label>
+            <input type="url" id="socialInstagram" placeholder="https://instagram.com/yourpage">
+          </div>
+          <div class="form-group">
+            <label>Twitter/X URL</label>
+            <input type="url" id="socialTwitter" placeholder="https://twitter.com/yourpage">
+          </div>
         </div>
 
-        <div class="form-group">
-          <label>WhatsApp Number</label>
-          <input type="text" id="bizWhatsapp">
+        <!-- Details -->
+        <div class="card">
+          <h2>Business Details</h2>
+          <div class="form-group">
+            <label>Short Description</label>
+            <textarea id="bizDesc" placeholder="Tell customers what makes your business special..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Written Directions</label>
+            <textarea id="bizDirections" placeholder="e.g., From the main road, turn left at the mosque..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Operating Hours</label>
+            <textarea id="bizHours" placeholder="e.g.,&#10;Monday - Friday: 8:00 AM - 6:00 PM&#10;Saturday: 9:00 AM - 4:00 PM&#10;Sunday: Closed"></textarea>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label>Short Description</label>
-          <textarea id="bizDesc" placeholder="Tell customers what makes your business special..."></textarea>
+        <!-- Niche Specific -->
+        <div class="card">
+          <h2>Niche-Specific Details</h2>
+          <div id="nicheFieldsContainer">
+            <p style="color: #64748b;">Loading niche fields...</p>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label>Written Directions</label>
-          <textarea id="bizDirections" placeholder="e.g., From the main road, turn left at the mosque..."></textarea>
+        <!-- Gallery -->
+        <div class="card">
+          <h2>Photo Gallery (Categorized)</h2>
+          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">Add image URLs and assign them to a category (e.g., "Exterior", "Bedroom", "Reception").</p>
+          <div id="galleryContainer"></div>
+          <button type="button" class="btn-secondary" onclick="addGalleryRow()" style="margin-top: 10px;">+ Add Image Category</button>
+        </div>
+
+        <!-- AI Preview (Read-Only) -->
+        <div class="card ai-preview">
+          <span class="ai-badge">AI-GENERATED (READ-ONLY)</span>
+          <h3>Auto-Generated Content Preview</h3>
+          <p><strong>Summary:</strong> <span id="previewSummary">Loading...</span></p>
+          <p><strong>FAQs:</strong> <span id="previewFaqs">Loading...</span></p>
+          <p><strong>Blog:</strong> <span id="previewBlog">Loading...</span></p>
+          <p style="font-size: 12px; color: #64748b; margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 10px;">
+            * This content is auto-generated based on your details. You cannot edit it directly, but it will automatically update when you change core business details (subject to your 5 AI updates/month quota).
+          </p>
         </div>
 
         <button type="submit" class="btn" id="saveBtn">Save Changes</button>
@@ -74,7 +165,32 @@
     </div>
   </div>
 
+  <!-- Typo Check Modal -->
+  <div class="modal-overlay" id="typoModal">
+    <div class="modal">
+      <h3>📝 Typo Check</h3>
+      <p>We found a few potential improvements in your text:</p>
+      <div id="typoCorrectionsList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="rejectCorrections()">Keep Original</button>
+        <button class="btn" onclick="acceptCorrections()">Apply Corrections & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Updating Modal -->
+  <div class="modal-overlay" id="aiLoadingModal">
+    <div class="modal" style="text-align: center;">
+      <h3>🔄 Updating AI Content...</h3>
+      <p>Saving your data and regenerating Summary, FAQs, and Blog.</p>
+      <p style="font-size: 12px; color: #64748b;">This may take up to 30 seconds.</p>
+    </div>
+  </div>
+
   <script>
+    // ==========================================
+    // 1. FIREBASE INITIALIZATION
+    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
       authDomain: "directory-engine-7a41f.firebaseapp.com",
@@ -87,12 +203,217 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+    const functions = firebase.functions();
 
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
     const listingId = urlParams.get('id');
     let currentListing = null;
+    let nicheFormController = null;
+    let pendingCorrections = null;
+    let formDataBeforeTypoCheck = null;
 
+    // ==========================================
+    // 2. NICHE FIELDS LOGIC (Embedded from form-engine.js)
+    // ==========================================
+    const NICHE_FIELDS = {
+      guesthouse: [
+        { fieldName: 'rooms', label: 'Number of Rooms', inputType: 'number', required: true, nicheSpecificKey: 'rooms' },
+        { fieldName: 'checkIn', label: 'Check-in Time', inputType: 'text', required: true, nicheSpecificKey: 'checkIn', placeholder: '12:00 PM' },
+        { fieldName: 'checkOut', label: 'Check-out Time', inputType: 'text', required: true, nicheSpecificKey: 'checkOut', placeholder: '10:00 AM' },
+        { fieldName: 'amenities', label: 'Amenities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'amenities',
+          options: ['WiFi', 'Hot Water', 'Secure Parking', 'Mosquito Nets', 'Breakfast Included', 'Room Service', 'Laundry', 'Generator Backup'] }
+      ],
+      hotel: [
+        { fieldName: 'rooms', label: 'Number of Rooms', inputType: 'number', required: true, nicheSpecificKey: 'rooms' },
+        { fieldName: 'starRating', label: 'Star Rating (1-5)', inputType: 'number', required: true, nicheSpecificKey: 'starRating' },
+        { fieldName: 'checkIn', label: 'Check-in Time', inputType: 'text', required: true, nicheSpecificKey: 'checkIn', placeholder: '12:00 PM' },
+        { fieldName: 'checkOut', label: 'Check-out Time', inputType: 'text', required: true, nicheSpecificKey: 'checkOut', placeholder: '10:00 AM' },
+        { fieldName: 'amenities', label: 'Amenities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'amenities',
+          options: ['WiFi', 'Hot Water', 'Secure Parking', 'Restaurant', 'Bar', 'TV', 'Air Conditioning', 'Room Service', 'Airport Shuttle', 'Swimming Pool', 'Gym', 'Conference Room', 'Generator Backup'] }
+      ],
+      apartment: [
+        { fieldName: 'apartmentType', label: 'Apartment Type', inputType: 'dropdown', required: true, nicheSpecificKey: 'apartmentType',
+          options: ['Bedsitter', 'One Bedroom', 'Two Bedroom', 'Three Bedroom', 'Studio'] },
+        { fieldName: 'monthlyRent', label: 'Monthly Rent (KSh)', inputType: 'number', required: true, nicheSpecificKey: 'monthlyRent' },
+        { fieldName: 'deposit', label: 'Deposit (KSh)', inputType: 'number', required: true, nicheSpecificKey: 'deposit' },
+        { fieldName: 'furnished', label: 'Furnished', inputType: 'toggle', required: false, nicheSpecificKey: 'furnished' },
+        { fieldName: 'unitsAvailable', label: 'Units Available', inputType: 'number', required: true, nicheSpecificKey: 'unitsAvailable' },
+        { fieldName: 'amenities', label: 'Amenities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'amenities',
+          options: ['WiFi', 'Water Included', 'Electricity Included', 'Secure Parking', 'Security Guard', 'CCTV', 'Balcony', 'Kitchen', 'Laundry Area', 'Gated Compound'] }
+      ],
+      school: [
+        { fieldName: 'schoolType', label: 'School Type', inputType: 'dropdown', required: true, nicheSpecificKey: 'schoolType',
+          options: ['Primary', 'Secondary', 'Combined Primary/Secondary', 'College', 'Vocational'] },
+        { fieldName: 'curriculum', label: 'Curriculum', inputType: 'text', required: true, nicheSpecificKey: 'curriculum', placeholder: '8-4-4, CBC, IGCSE' },
+        { fieldName: 'studentCount', label: 'Number of Students', inputType: 'number', required: true, nicheSpecificKey: 'studentCount' },
+        { fieldName: 'feesPerTerm', label: 'Fees per Term (KSh)', inputType: 'number', required: true, nicheSpecificKey: 'feesPerTerm' },
+        { fieldName: 'boarding', label: 'Boarding Available', inputType: 'toggle', required: false, nicheSpecificKey: 'boarding' },
+        { fieldName: 'daySchool', label: 'Day School Available', inputType: 'toggle', required: false, nicheSpecificKey: 'daySchool' },
+        { fieldName: 'facilities', label: 'Facilities', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'facilities',
+          options: ['Library', 'Computer Lab', 'Science Lab', 'Sports Field', 'Swimming Pool', 'School Bus', 'Chapel/Mosque', 'Dining Hall'] }
+      ],
+      health: [
+        { fieldName: 'facilityType', label: 'Facility Type', inputType: 'dropdown', required: true, nicheSpecificKey: 'facilityType',
+          options: ['Hospital', 'Clinic', 'Dispensary', 'Health Centre', 'Maternity Home'] },
+        { fieldName: 'services', label: 'Services Offered', inputType: 'checkbox-group', required: false, nicheSpecificKey: 'services',
+          options: ['General Consultation', 'Maternity', 'Surgery', 'Laboratory', 'Pharmacy', 'Dental', 'Eye Care', 'Pediatrics', 'X-Ray', 'Ambulance', 'Inpatient', 'Outpatient'] },
+        { fieldName: 'doctorCount', label: 'Number of Doctors', inputType: 'number', required: true, nicheSpecificKey: 'doctorCount' },
+        { fieldName: 'visitingHours', label: 'Visiting Hours', inputType: 'text', required: true, nicheSpecificKey: 'visitingHours', placeholder: '7:00 AM - 6:00 PM' },
+        { fieldName: 'emergency', label: 'Emergency Services', inputType: 'toggle', required: false, nicheSpecificKey: 'emergency' },
+        { fieldName: 'insuranceAccepted', label: 'Insurance Accepted', inputType: 'text', required: true, nicheSpecificKey: 'insuranceAccepted', placeholder: 'NHIF, AAR, Jubilee' }
+      ]
+    };
+
+    async function loadNicheFieldsFromFirestore(nicheSlug) {
+      try {
+        const doc = await db.collection('nicheFields').doc(nicheSlug.toLowerCase()).get();
+        if (doc.exists) return doc.data().fields;
+      } catch (error) { console.error('Failed to load niche fields:', error); }
+      return null;
+    }
+
+    function formatLabel(str) {
+      if (!str) return '';
+      const result = str.replace(/([A-Z])/g, ' $1');
+      return result.charAt(0).toUpperCase() + result.slice(1);
+    }
+
+    async function renderNicheForm(nicheSlug, containerElement, existingData) {
+      containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
+      let fields = NICHE_FIELDS[nicheSlug];
+
+      if (!fields) {
+        const savedFields = await loadNicheFieldsFromFirestore(nicheSlug);
+        if (savedFields) {
+          fields = savedFields;
+        } else {
+          containerElement.innerHTML = '<p style="color:#64748b;">No specific fields for this niche yet.</p>';
+          return { getValues: () => ({}) };
+        }
+      }
+
+      // Filter out price/cost and toggles as per strict rules
+      const excludedKeywords = ['price', 'cost', 'rate', 'fee', 'pricing'];
+      fields = fields.filter(field => {
+        const name = (field.fieldName || '').toLowerCase();
+        const label = (field.label || '').toLowerCase();
+        if (excludedKeywords.some(kw => name.includes(kw) || label.includes(kw))) return false;
+        if (field.inputType === 'toggle') return false;
+        return true;
+      });
+
+      containerElement.innerHTML = '';
+      fields.forEach(field => {
+        const formGroup = document.createElement('div');
+        formGroup.className = 'form-group';
+        const label = document.createElement('label');
+        label.textContent = (field.label || formatLabel(field.fieldName)) + (field.required ? ' *' : '');
+        formGroup.appendChild(label);
+
+        if (field.inputType === 'text' || field.inputType === 'number') {
+          const input = document.createElement('input');
+          input.type = field.inputType;
+          input.name = field.fieldName;
+          input.placeholder = field.placeholder || '';
+          if (field.required) input.required = true;
+          if (existingData && existingData[field.nicheSpecificKey] !== undefined) input.value = existingData[field.nicheSpecificKey];
+          formGroup.appendChild(input);
+        } else if (field.inputType === 'dropdown') {
+          const select = document.createElement('select');
+          select.name = field.fieldName;
+          if (field.required) select.required = true;
+          (field.options || []).forEach(opt => {
+            const option = document.createElement('option');
+            option.value = opt;
+            option.textContent = opt;
+            if (existingData && existingData[field.nicheSpecificKey] === opt) option.selected = true;
+            select.appendChild(option);
+          });
+          formGroup.appendChild(select);
+        } else if (field.inputType === 'checkbox-group') {
+          const checkboxContainer = document.createElement('div');
+          checkboxContainer.style.display = 'flex';
+          checkboxContainer.style.flexWrap = 'wrap';
+          checkboxContainer.style.gap = '0.5rem';
+          (field.options || []).forEach(opt => {
+            const checkboxLabel = document.createElement('label');
+            checkboxLabel.style.display = 'flex';
+            checkboxLabel.style.alignItems = 'center';
+            checkboxLabel.style.gap = '0.25rem';
+            checkboxLabel.style.fontWeight = 'normal';
+            checkboxLabel.style.fontSize = '0.9rem';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = opt;
+            checkbox.name = field.fieldName;
+            if (existingData && existingData[field.nicheSpecificKey] && existingData[field.nicheSpecificKey].includes(opt)) checkbox.checked = true;
+            checkboxLabel.appendChild(checkbox);
+            checkboxLabel.appendChild(document.createTextNode(opt));
+            checkboxContainer.appendChild(checkboxLabel);
+          });
+          formGroup.appendChild(checkboxContainer);
+        }
+        containerElement.appendChild(formGroup);
+      });
+
+      return {
+        getValues: function() {
+          const values = {};
+          fields.forEach(field => {
+            if (field.inputType === 'checkbox-group') {
+              const checked = containerElement.querySelectorAll(`input[name="${field.fieldName}"]:checked`);
+              values[field.nicheSpecificKey] = Array.from(checked).map(cb => cb.value);
+            } else {
+              const inputEl = containerElement.querySelector(`input[name="${field.fieldName}"], select[name="${field.fieldName}"]`);
+              if (inputEl) {
+                values[field.nicheSpecificKey] = field.inputType === 'number' ? Number(inputEl.value) : inputEl.value;
+              }
+            }
+          });
+          return values;
+        }
+      };
+    }
+
+    // ==========================================
+    // 3. GALLERY UI HELPERS
+    // ==========================================
+    function addGalleryRow(category = '', url = '') {
+      const container = document.getElementById('galleryContainer');
+      const row = document.createElement('div');
+      row.className = 'gallery-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Category (e.g., Bedroom)" class="gallery-cat" value="${category}">
+        <input type="url" placeholder="Image URL" class="gallery-url" value="${url}">
+        <button type="button" class="remove-row" onclick="this.parentElement.remove()">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function getGalleryData() {
+      const rows = document.querySelectorAll('.gallery-row');
+      const gallery = [];
+      rows.forEach(row => {
+        const cat = row.querySelector('.gallery-cat').value.trim();
+        const url = row.querySelector('.gallery-url').value.trim();
+        if (cat && url) gallery.push({ category: cat, url: url });
+      });
+      return gallery;
+    }
+
+    function populateGallery(galleryData) {
+      document.getElementById('galleryContainer').innerHTML = '';
+      if (galleryData && galleryData.length > 0) {
+        galleryData.forEach(item => addGalleryRow(item.category || '', item.url || ''));
+      } else {
+        addGalleryRow(); // Add one empty row by default
+      }
+    }
+
+    // ==========================================
+    // 4. INITIALIZATION & DATA LOADING
+    // ==========================================
     auth.onAuthStateChanged(async user => {
       if (!user) return window.location.href = 'index.html';
       if (!dirId || !listingId) return alert("Invalid link.");
@@ -107,29 +428,145 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
-        // Populate form
+        // Populate Basic Info
         document.getElementById('bizName').value = currentListing.name || '';
         document.getElementById('bizPhone').value = currentListing.phone || '';
         document.getElementById('bizWhatsapp').value = currentListing.whatsapp || '';
-        document.getElementById('bizDesc').value = currentListing.summary || ''; // Using summary as description for now
+        document.getElementById('bizEmail').value = currentListing.email || '';
+        document.getElementById('bizWebsite').value = currentListing.website || '';
+        document.getElementById('bizDesc').value = currentListing.summary || '';
         document.getElementById('bizDirections').value = currentListing.directions || '';
+        document.getElementById('bizHours').value = currentListing.hours || '';
+
+        // Populate Socials
+        const socials = currentListing.socialLinks || {};
+        document.getElementById('socialFacebook').value = socials.facebook || '';
+        document.getElementById('socialInstagram').value = socials.instagram || '';
+        document.getElementById('socialTwitter').value = socials.twitter || '';
+
+        // Populate Niche Fields
+        if (currentListing.nicheSlug) {
+          nicheFormController = await renderNicheForm(currentListing.nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
+        }
+
+        // Populate Gallery
+        populateGallery(currentListing.gallery || []);
+
+        // Populate AI Previews (Read-Only)
+        document.getElementById('previewSummary').textContent = currentListing.aiSummary || 'Not generated yet.';
+        document.getElementById('previewFaqs').textContent = currentListing.aiFaqs ? (Array.isArray(currentListing.aiFaqs) ? currentListing.aiFaqs.map(f => f.q).join(', ') : 'Generated') : 'Not generated yet.';
+        document.getElementById('previewBlog').textContent = currentListing.aiBlogTitle || 'Not generated yet.';
 
         document.getElementById('loading').style.display = 'none';
         document.getElementById('formCard').style.display = 'block';
         
       } catch (err) {
         console.error(err);
-        alert("Error loading listing.");
+        alert("Error loading listing: " + err.message);
       }
     });
 
-    async function saveChanges(e) {
+    // ==========================================
+    // 5. SAVE FLOW (Typo Check -> Save -> AI Pipeline)
+    // ==========================================
+    async function handleSave(e) {
       e.preventDefault();
+      
+      // 1. Gather all data
+      const nicheValues = nicheFormController ? nicheFormController.getValues() : {};
+      const galleryValues = getGalleryData();
+      
+      formDataBeforeTypoCheck = {
+        name: document.getElementById('bizName').value.trim(),
+        phone: document.getElementById('bizPhone').value.trim(),
+        whatsapp: document.getElementById('bizWhatsapp').value.trim(),
+        email: document.getElementById('bizEmail').value.trim(),
+        website: document.getElementById('bizWebsite').value.trim(),
+        summary: document.getElementById('bizDesc').value.trim(),
+        directions: document.getElementById('bizDirections').value.trim(),
+        hours: document.getElementById('bizHours').value.trim(),
+        socialLinks: {
+          facebook: document.getElementById('socialFacebook').value.trim(),
+          instagram: document.getElementById('socialInstagram').value.trim(),
+          twitter: document.getElementById('socialTwitter').value.trim()
+        },
+        nicheSpecific: nicheValues,
+        gallery: galleryValues
+      };
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Checking for typos...';
+
+      try {
+        // 2. Call sanitizeOwnerInput
+        const sanitizeFn = functions.httpsCallable('sanitizeOwnerInput');
+        const result = await sanitizeFn({
+          name: formDataBeforeTypoCheck.name,
+          summary: formDataBeforeTypoCheck.summary,
+          directions: formDataBeforeTypoCheck.directions,
+          hours: formDataBeforeTypoCheck.hours
+        });
+
+        if (result.data && result.data.hasCorrections && result.data.corrections.length > 0) {
+          // 3. Show Typo Modal
+          pendingCorrections = result.data.corrections;
+          showTypoModal(pendingCorrections);
+          btn.disabled = false;
+          btn.textContent = 'Save Changes';
+        } else {
+          // No typos, proceed directly to save
+          await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
+        }
+      } catch (err) {
+        console.error("Typo check failed, proceeding with original data:", err);
+        await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
+      }
+    }
+
+    function showTypoModal(corrections) {
+      const list = document.getElementById('typoCorrectionsList');
+      list.innerHTML = '';
+      corrections.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'correction-item';
+        div.innerHTML = `<strong>${c.field}:</strong><br><span class="original">${c.original}</span> → <span class="corrected">${c.corrected}</span>`;
+        list.appendChild(div);
+      });
+      document.getElementById('typoModal').style.display = 'flex';
+    }
+
+    function rejectCorrections() {
+      document.getElementById('typoModal').style.display = 'none';
+      executeSaveAndAIPipeline(formDataBeforeTypoCheck);
+    }
+
+    function acceptCorrections() {
+      document.getElementById('typoModal').style.display = 'none';
+      // Apply corrections to formDataBeforeTypoCheck
+      pendingCorrections.forEach(c => {
+        if (c.field === 'name') formDataBeforeTypoCheck.name = c.corrected;
+        if (c.field === 'summary') formDataBeforeTypoCheck.summary = c.corrected;
+        if (c.field === 'directions') formDataBeforeTypoCheck.directions = c.corrected;
+        if (c.field === 'hours') formDataBeforeTypoCheck.hours = c.corrected;
+      });
+      // Update UI to reflect accepted corrections
+      document.getElementById('bizName').value = formDataBeforeTypoCheck.name;
+      document.getElementById('bizDesc').value = formDataBeforeTypoCheck.summary;
+      document.getElementById('bizDirections').value = formDataBeforeTypoCheck.directions;
+      document.getElementById('bizHours').value = formDataBeforeTypoCheck.hours;
+      
+      executeSaveAndAIPipeline(formDataBeforeTypoCheck);
+    }
+
+    async function executeSaveAndAIPipeline(data) {
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
       btn.textContent = 'Saving...';
+      document.getElementById('aiLoadingModal').style.display = 'flex';
 
       try {
+        // 4. Save to Firestore
         const dirRef = db.collection('directories').doc(dirId);
         const dirDoc = await dirRef.get();
         const dirData = dirDoc.data();
@@ -138,11 +575,17 @@
           if (l.id === listingId || l.slug === listingId) {
             return {
               ...l,
-              name: document.getElementById('bizName').value.trim(),
-              phone: document.getElementById('bizPhone').value.trim(),
-              whatsapp: document.getElementById('bizWhatsapp').value.trim(),
-              summary: document.getElementById('bizDesc').value.trim(),
-              directions: document.getElementById('bizDirections').value.trim(),
+              name: data.name,
+              phone: data.phone,
+              whatsapp: data.whatsapp,
+              email: data.email,
+              website: data.website,
+              summary: data.summary,
+              directions: data.directions,
+              hours: data.hours,
+              socialLinks: data.socialLinks,
+              nicheSpecific: data.nicheSpecific,
+              gallery: data.gallery,
               lastEditedAt: new Date().toISOString()
             };
           }
@@ -151,11 +594,31 @@
 
         await dirRef.update({ listings: updatedListings });
 
-        alert("Changes saved successfully! Your page will update soon.");
-        window.location.href = 'dashboard.html';
+        // 5. Call runOwnerUpdatePipeline
+        const pipelineFn = functions.httpsCallable('runOwnerUpdatePipeline');
+        const pipelineResult = await pipelineFn({
+          directoryId: dirId,
+          listingId: listingId,
+          updatedListing: updatedListings.find(l => l.id === listingId || l.slug === listingId)
+        });
+
+        document.getElementById('aiLoadingModal').style.display = 'none';
+
+        // 6. Handle Response (Quota or Success)
+        if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
+          alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your AI content (Summary, FAQs, Blog) will update next month, but your core data changes are live.");
+        } else {
+          alert("Changes saved and AI content is regenerating! Your page will update within 6 hours.");
+        }
+
+        // 7. Redirect after 3 seconds
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 3000);
 
       } catch (err) {
         console.error(err);
+        document.getElementById('aiLoadingModal').style.display = 'none';
         alert("Error saving: " + err.message);
         btn.disabled = false;
         btn.textContent = 'Save Changes';
