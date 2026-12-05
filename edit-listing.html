@@ -31,10 +31,10 @@
     .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
     
-    .ai-preview { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
-    .ai-preview p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
-    .ai-preview strong { color: var(--primary); display: block; margin-bottom: 5px; }
-    .ai-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .preview-box p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
+    .preview-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
+    .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
 
     .gallery-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
     .gallery-row input { flex: 1; }
@@ -143,15 +143,15 @@
           <button type="button" class="btn-secondary" onclick="addGalleryRow()" style="margin-top: 10px;">+ Add Image Category</button>
         </div>
 
-        <!-- AI Preview (Read-Only) -->
-        <div class="card ai-preview">
-          <span class="ai-badge">AI-GENERATED (READ-ONLY)</span>
-          <h3>Auto-Generated Content Preview</h3>
+        <!-- Content Preview (Read-Only) -->
+        <div class="card preview-box">
+          <span class="preview-badge">READ-ONLY PREVIEW</span>
+          <h3>Content Preview</h3>
           <p><strong>Summary:</strong> <span id="previewSummary">Loading...</span></p>
           <p><strong>FAQs:</strong> <span id="previewFaqs">Loading...</span></p>
           <p><strong>Blog:</strong> <span id="previewBlog">Loading...</span></p>
           <p style="font-size: 12px; color: #64748b; margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 10px;">
-            * This content is auto-generated based on your details. You cannot edit it directly, but it will automatically update when you change core business details (subject to your 5 AI updates/month quota).
+            * This content is displayed exactly as it is saved in your database. If you edit the details above and save, this content may be updated by the AI pipeline (subject to your 5 updates/month quota).
           </p>
         </div>
 
@@ -178,7 +178,7 @@
   <!-- AI Updating Modal -->
   <div class="modal-overlay" id="aiLoadingModal">
     <div class="modal" style="text-align: center;">
-      <h3>🔄 Updating AI Content...</h3>
+      <h3>🔄 Updating Content...</h3>
       <p>Saving your data and regenerating Summary, FAQs, and Blog.</p>
       <p style="font-size: 12px; color: #64748b;">This may take up to 30 seconds.</p>
     </div>
@@ -229,10 +229,10 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
+      
       const cleanSlug = nicheSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
       console.log("🔍 Attempting to load niche fields for:", cleanSlug);
-
-      // ALWAYS load from Firestore now
+      
       let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
@@ -358,7 +358,7 @@
     }
 
     // ==========================================
-    // 4. INITIALIZATION & DATA LOADING (VERIFIED)
+    // 4. INITIALIZATION & DATA LOADING
     // ==========================================
     auth.onAuthStateChanged(async user => {
       if (!user) return window.location.href = 'index.html';
@@ -377,7 +377,7 @@
         // ROBUST NICHE EXTRACTION
         let nicheSlug = dirData.niche;
         if (!nicheSlug && dirData.slug) nicheSlug = dirData.slug.split('-')[0];
-        if (!nicheSlug) nicheSlug = dirId.split('-')[0]; // Fallback to URL
+        if (!nicheSlug) nicheSlug = dirId.split('-')[0]; 
         
         console.log("🎯 Extracted Niche Slug:", nicheSlug);
 
@@ -397,7 +397,7 @@
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        // Populate Niche Fields
+        // Populate Niche Fields (Pure Firestore)
         if (nicheSlug) {
           nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
         } else {
@@ -407,14 +407,26 @@
         // Populate Gallery
         populateGallery(currentListing.gallery || []);
 
-        // VERIFIED: Populate AI Previews using exact field names (summary, faqs, blog)
-        const aiSummary = currentListing.summary || 'Not generated yet.';
-        const aiFaqs = currentListing.faqs || null;
-        const aiBlog = currentListing.blog || 'Not generated yet.';
+        // POPULATE CONTENT PREVIEW
+        const summaryText = currentListing.summary;
+        const faqsText = currentListing.faqs;
+        const blogText = currentListing.blog;
 
-        document.getElementById('previewSummary').textContent = aiSummary === 'Not generated yet.' ? 'Not generated yet.' : (aiSummary.substring(0, 150) + '...');
-        document.getElementById('previewFaqs').textContent = aiFaqs ? (Array.isArray(aiFaqs) ? aiFaqs.map(f => f.q || f.question).join('; ') : 'Generated') : 'Not generated yet.';
-        document.getElementById('previewBlog').textContent = typeof aiBlog === 'string' ? aiBlog.substring(0, 100) + '...' : 'Not generated yet.';
+        document.getElementById('previewSummary').textContent = summaryText ? (summaryText.length > 150 ? summaryText.substring(0, 150) + '...' : summaryText) : 'No summary provided.';
+
+        let faqsDisplay = 'No FAQs provided.';
+        if (faqsText) {
+            if (Array.isArray(faqsText)) {
+                faqsDisplay = faqsText.map(f => f.q || f.question || '').filter(Boolean).join('; ');
+            } else if (typeof faqsText === 'string') {
+                faqsDisplay = faqsText.length > 150 ? faqsText.substring(0, 150) + '...' : faqsText;
+            } else {
+                faqsDisplay = 'FAQs data present.';
+            }
+        }
+        document.getElementById('previewFaqs').textContent = faqsDisplay;
+
+        document.getElementById('previewBlog').textContent = blogText ? (typeof blogText === 'string' ? (blogText.length > 100 ? blogText.substring(0, 100) + '...' : blogText) : 'Blog data present.') : 'No blog provided.';
 
         document.getElementById('loading').style.display = 'none';
         document.getElementById('formCard').style.display = 'block';
@@ -426,7 +438,7 @@
     });
 
     // ==========================================
-    // 5. SAVE FLOW (Typo Check -> Save -> AI Pipeline)
+    // 5. SAVE FLOW
     // ==========================================
     async function handleSave(e) {
       e.preventDefault();
@@ -556,9 +568,9 @@
         document.getElementById('aiLoadingModal').style.display = 'none';
 
         if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
-          alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your AI content will update next month, but your core data changes are live.");
+          alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your content will update next month, but your core data changes are live.");
         } else {
-          alert("Changes saved and AI content is regenerating! Your page will update within 6 hours.");
+          alert("Changes saved and content is regenerating! Your page will update within 6 hours.");
         }
 
         setTimeout(() => {
