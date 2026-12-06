@@ -8,6 +8,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
   <style>
     :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
@@ -36,8 +37,15 @@
     .preview-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
     .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
 
-    .gallery-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
-    .gallery-row input { flex: 1; }
+    .gallery-cat-block { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .gallery-cat-header { display: flex; gap: 10px; margin-bottom: 10px; }
+    .gallery-cat-header input { flex: 1; }
+    .gallery-thumbs { display: flex; flex-wrap: wrap; gap: 8px; min-height: 10px; }
+    .gallery-thumb { position: relative; }
+    .gallery-thumb img { width: 90px; height: 68px; object-fit: cover; border-radius: 6px; display: block; }
+    .gallery-thumb-remove { position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; border: none; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; padding: 0; }
+    .gallery-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .gallery-status { font-size: 13px; color: #64748b; }
     .remove-row { background: #ef4444; color: white; border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
@@ -158,9 +166,9 @@
         <!-- Gallery -->
         <div class="card">
           <h2>Photo Gallery (Categorized)</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">Add image URLs and assign them to a category (e.g., "Exterior", "Bedroom", "Reception").</p>
+          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">Add a category, then select one or more photos. Each photo is compressed, given alt text, and uploaded automatically.</p>
           <div id="galleryContainer"></div>
-          <button type="button" class="btn-secondary" onclick="addGalleryRow()" style="margin-top: 10px;">+ Add Image Category</button>
+          <button type="button" class="btn-secondary" onclick="addGalleryCategory()" style="margin-top: 10px;">+ Add Photo Category</button>
         </div>
 
         <!-- Content Preview (Read-Only) -->
@@ -221,6 +229,7 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
     const functions = firebase.functions();
+    const storage = firebase.storage();
 
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
@@ -229,6 +238,11 @@
     let nicheFormController = null;
     let pendingCorrections = null;
     let formDataBeforeTypoCheck = null;
+    // GALLERY CONTEXT (V1.5): captured during auth so upload handlers can build
+    // the owners/{uid}/galleries/{slug}/... path without re-reading globals.
+    let currentUserId = null;
+    let currentNicheSlug = '';
+    let currentListingSlug = '';
 
     // ==========================================
     // 2. NICHE FIELDS LOGIC (PURE FIRESTORE)
@@ -345,38 +359,204 @@
     }
 
     // ==========================================
-    // 3. GALLERY UI HELPERS
+    // 3. GALLERY (V1.5 — nested shape, multi-select upload)
     // ==========================================
-    function addGalleryRow(category = '', url = '') {
+    // Engine reads: [{ category, photos: [{ src, alt }] }]
+    // This form now WRITES and READS only that shape.
+
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            let width = img.width, height = img.height;
+            if (width > maxWidth) {
+              const ratio = maxWidth / width;
+              width = maxWidth;
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(function (blob) {
+              if (blob) resolve(blob); else reject(new Error('Compression failed'));
+            }, 'image/jpeg', quality);
+          };
+          img.onerror = function () { reject(new Error('Image load failed')); };
+          img.src = e.target.result;
+        };
+        reader.onerror = function () { reject(new Error('File read failed')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const result = e.target.result;
+          const commaIndex = result.indexOf(',');
+          resolve({ base64: result.substring(commaIndex + 1), mimeType: file.type || 'image/jpeg' });
+        };
+        reader.onerror = function () { reject(new Error('File read failed')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function sanitizeName(name) {
+      return (name || 'photo').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'photo';
+    }
+
+    function appendThumb(thumbsContainer, src, alt) {
+      const wrap = document.createElement('div');
+      wrap.className = 'gallery-thumb';
+      wrap.dataset.src = src;
+      wrap.dataset.alt = alt || '';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = alt || '';
+      img.loading = 'lazy';
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'gallery-thumb-remove';
+      rm.textContent = '×';
+      rm.title = 'Remove photo';
+      rm.onclick = function () { wrap.remove(); };
+      wrap.appendChild(img);
+      wrap.appendChild(rm);
+      thumbsContainer.appendChild(wrap);
+    }
+
+    function addGalleryCategory(category = '', photos = []) {
       const container = document.getElementById('galleryContainer');
-      const row = document.createElement('div');
-      row.className = 'gallery-row';
-      row.innerHTML = `
-        <input type="text" placeholder="Category (e.g., Bedroom)" class="gallery-cat" value="${category}">
-        <input type="url" placeholder="Image URL" class="gallery-url" value="${url}">
-        <button type="button" class="remove-row" onclick="this.parentElement.remove()">×</button>
-      `;
-      container.appendChild(row);
+      const block = document.createElement('div');
+      block.className = 'gallery-cat-block';
+
+      const header = document.createElement('div');
+      header.className = 'gallery-cat-header';
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'gallery-cat-name';
+      nameInput.placeholder = 'Category (e.g., Bedroom, Exterior)';
+      nameInput.value = category;
+      const removeCatBtn = document.createElement('button');
+      removeCatBtn.type = 'button';
+      removeCatBtn.className = 'remove-row';
+      removeCatBtn.textContent = '×';
+      removeCatBtn.title = 'Remove this category';
+      removeCatBtn.onclick = function () { block.remove(); };
+      header.appendChild(nameInput);
+      header.appendChild(removeCatBtn);
+
+      const thumbs = document.createElement('div');
+      thumbs.className = 'gallery-thumbs';
+
+      const controls = document.createElement('div');
+      controls.className = 'gallery-controls';
+      const selectBtn = document.createElement('button');
+      selectBtn.type = 'button';
+      selectBtn.className = 'btn-secondary';
+      selectBtn.textContent = '📷 Select Photos';
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.multiple = true;
+      fileInput.style.display = 'none';
+      fileInput.onchange = function () { handlePhotoSelection(fileInput, selectBtn, thumbs); };
+      selectBtn.onclick = function () { fileInput.click(); };
+      const status = document.createElement('span');
+      status.className = 'gallery-status';
+      controls.appendChild(selectBtn);
+      controls.appendChild(fileInput);
+      controls.appendChild(status);
+
+      block.appendChild(header);
+      block.appendChild(thumbs);
+      block.appendChild(controls);
+      (photos || []).forEach(p => appendThumb(thumbs, p.src, p.alt));
+      container.appendChild(block);
+    }
+
+    async function handlePhotoSelection(fileInput, selectBtn, thumbsContainer) {
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) return;
+      const status = thumbsContainer.parentElement.querySelector('.gallery-status');
+      selectBtn.disabled = true;
+      const uid = (auth.currentUser && auth.currentUser.uid) || currentUserId;
+      if (!uid) { alert('Not signed in — cannot upload.'); selectBtn.disabled = false; return; }
+      const slugPart = sanitizeName(currentListingSlug || listingId || 'listing');
+      let done = 0;
+      let failed = 0;
+      for (const file of files) {
+        if (status) status.textContent = 'Uploading ' + (done + failed + 1) + ' of ' + files.length + '…';
+        try {
+          // 1. compress for upload (800px / JPEG 0.7 — same as admin thumbnails)
+          const blob = await compressImage(file, 800, 0.7);
+          // 2. alt text from the original via Gemini (best-effort, one call per photo)
+          let altText = '';
+          try {
+            const { base64, mimeType } = await fileToBase64(file);
+            const genFn = functions.httpsCallable('generatePhotoAltText');
+            const res = await genFn({
+              imageBase64: base64,
+              mimeType: mimeType,
+              businessName: (document.getElementById('bizName').value.trim() || 'Business'),
+              niche: currentNicheSlug || ''
+            });
+            altText = (res.data && res.data.altText) || '';
+          } catch (altErr) { console.error('Alt text failed for one photo:', altErr); }
+          // 3. upload compressed blob to owners/{uid}/galleries/{slug}/...
+          const ext = ((file.name.split('.').pop()) || 'jpg').toLowerCase();
+          const path = 'owners/' + uid + '/galleries/' + slugPart + '/' + Date.now() + '-' + sanitizeName(file.name.replace(/\.[^.]+$/, '')) + '.' + ext;
+          const ref = storage.ref(path);
+          await ref.put(blob);
+          const url = await ref.getDownloadURL();
+          // 4. append thumbnail carrying its alt
+          appendThumb(thumbsContainer, url, altText);
+          done++;
+        } catch (err) {
+          console.error('Photo upload failed:', err);
+          failed++;
+        }
+      }
+      if (status) {
+        status.textContent = failed > 0
+          ? (done + ' added, ' + failed + ' failed (see console).')
+          : (done + ' photo(s) added.');
+      }
+      selectBtn.disabled = false;
+      fileInput.value = '';
     }
 
     function getGalleryData() {
-      const rows = document.querySelectorAll('.gallery-row');
+      const blocks = document.querySelectorAll('.gallery-cat-block');
       const gallery = [];
-      rows.forEach(row => {
-        const cat = row.querySelector('.gallery-cat').value.trim();
-        const url = row.querySelector('.gallery-url').value.trim();
-        if (cat && url) gallery.push({ category: cat, url: url });
+      blocks.forEach(block => {
+        const nameEl = block.querySelector('.gallery-cat-name');
+        const category = nameEl ? nameEl.value.trim() : '';
+        const photos = [];
+        block.querySelectorAll('.gallery-thumb').forEach(t => {
+          const src = t.dataset.src;
+          if (src) photos.push({ src: src, alt: t.dataset.alt || '' });
+        });
+        if (category && photos.length > 0) gallery.push({ category: category, photos: photos });
       });
       return gallery;
     }
 
     function populateGallery(galleryData) {
-      document.getElementById('galleryContainer').innerHTML = '';
-      if (galleryData && galleryData.length > 0) {
-        galleryData.forEach(item => addGalleryRow(item.category || '', item.url || ''));
-      } else {
-        addGalleryRow();
-      }
+      const container = document.getElementById('galleryContainer');
+      container.innerHTML = '';
+      const items = Array.isArray(galleryData) ? galleryData : [];
+      if (items.length === 0) { addGalleryCategory(); return; }
+      items.forEach(item => {
+        // Read nested; tolerate a stray legacy flat {category,url} just in case.
+        let photos = item.photos;
+        if (!Array.isArray(photos) && item.url) photos = [{ src: item.url, alt: '' }];
+        addGalleryCategory(item.category || '', photos || []);
+      });
     }
 
     // ==========================================
@@ -420,11 +600,15 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
+        currentUserId = user.uid;
+        currentListingSlug = currentListing.slug || listingId;
+
         // ============================================
         // AUTHORITATIVE NICHE EXTRACTION (V2.3 - FIXED)
         // ============================================
         let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
         nicheSlug = String(nicheSlug).toLowerCase().trim();
+        currentNicheSlug = nicheSlug;
         
         console.log("🎯 Extracted Niche Slug:", nicheSlug);
 
@@ -453,7 +637,7 @@
         if (nicheSlug) {
           nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
         } else {
-          document.getElementById('nicheFieldsContainer').innerHTML = '<p style="color:#64748b;">No niche specified for this listing.</p>';
+          document.getElementById('nicheFieldsContainer').innerHTML = '<p style="color: #64748b;">No niche specified for this listing.</p>';
         }
 
         // Populate Gallery
