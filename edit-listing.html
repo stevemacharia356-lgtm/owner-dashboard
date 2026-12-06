@@ -127,6 +127,26 @@
           </div>
         </div>
 
+        <!-- Location / Map (NEW V1.4) -->
+        <div class="card">
+          <h2>📍 Business Location (Map)</h2>
+          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
+            Enter the exact decimal coordinates of your business so customers can open it in Google Maps.
+            On Google Maps: right-click your business and copy the two numbers (latitude, longitude).
+          </p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Latitude</label>
+              <input type="number" step="any" id="bizLat" placeholder="e.g., -2.2717">
+            </div>
+            <div class="form-group">
+              <label>Longitude</label>
+              <input type="number" step="any" id="bizLng" placeholder="e.g., 40.9020">
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="previewMap()">🗺️ Preview on Google Maps</button>
+        </div>
+
         <!-- Niche Specific -->
         <div class="card">
           <h2>Niche-Specific Details</h2>
@@ -360,6 +380,30 @@
     }
 
     // ==========================================
+    // 3b. COORDINATES HELPERS (NEW V1.4)
+    // ==========================================
+    // Returns { ok:true, value:{lat,lng} } | { ok:true, value:undefined } (untouched)
+    //         | { ok:false, error:"..." } (invalid input blocks the save)
+    function readCoordinates() {
+      const latRaw = document.getElementById('bizLat').value.trim();
+      const lngRaw = document.getElementById('bizLng').value.trim();
+      if (!latRaw && !lngRaw) return { ok: true, value: undefined };
+      const lat = parseFloat(latRaw);
+      const lng = parseFloat(lngRaw);
+      if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        return { ok: false, error: 'Coordinates are not valid. Latitude must be between -90 and 90, Longitude between -180 and 180.' };
+      }
+      return { ok: true, value: { lat: lat, lng: lng } };
+    }
+
+    function previewMap() {
+      const c = readCoordinates();
+      if (!c.ok) { alert(c.error); return; }
+      if (!c.value) { alert('Enter latitude and longitude first.'); return; }
+      window.open('https://www.google.com/maps?q=' + c.value.lat + ',' + c.value.lng, '_blank');
+    }
+
+    // ==========================================
     // 4. INITIALIZATION & DATA LOADING
     // ==========================================
     auth.onAuthStateChanged(async user => {
@@ -379,10 +423,6 @@
         // ============================================
         // AUTHORITATIVE NICHE EXTRACTION (V2.3 - FIXED)
         // ============================================
-        // Use the explicit nicheSlug field — the SAME source the Engine and
-        // Admin Dashboard use. NEVER split on '-': multi-word niches like
-        // "restaurant-grill-and-choma-zone" must stay intact or the
-        // nicheFields lookup fails and the form shows "No niche specified".
         let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
         nicheSlug = String(nicheSlug).toLowerCase().trim();
         
@@ -397,6 +437,11 @@
         document.getElementById('bizDesc').value = currentListing.summary || '';
         document.getElementById('bizDirections').value = currentListing.directions || '';
         document.getElementById('bizHours').value = currentListing.hours || '';
+
+        // Populate Coordinates (NEW V1.4)
+        const coords = currentListing.coordinates || {};
+        document.getElementById('bizLat').value = (coords.lat !== undefined && coords.lat !== null) ? coords.lat : '';
+        document.getElementById('bizLng').value = (coords.lng !== undefined && coords.lng !== null) ? coords.lng : '';
 
         // Populate Socials
         const socials = currentListing.socialLinks || {};
@@ -450,6 +495,13 @@
     async function handleSave(e) {
       e.preventDefault();
       
+      // VALIDATE COORDINATES FIRST (NEW V1.4) — block bad pins before anything else
+      const coordsResult = readCoordinates();
+      if (!coordsResult.ok) {
+        alert(coordsResult.error);
+        return;
+      }
+
       const nicheValues = nicheFormController ? nicheFormController.getValues() : {};
       const galleryValues = getGalleryData();
       
@@ -462,6 +514,7 @@
         summary: document.getElementById('bizDesc').value.trim(),
         directions: document.getElementById('bizDirections').value.trim(),
         hours: document.getElementById('bizHours').value.trim(),
+        coordinates: coordsResult.value,   // undefined = leave existing pin untouched
         socialLinks: {
           facebook: document.getElementById('socialFacebook').value.trim(),
           instagram: document.getElementById('socialInstagram').value.trim(),
@@ -476,7 +529,6 @@
       btn.textContent = 'Checking for typos...';
 
       try {
-        // VERIFIED: Matches sanitizeOwnerInput signature exactly
         const sanitizeFn = functions.httpsCallable('sanitizeOwnerInput');
         const result = await sanitizeFn({
           listingId: listingId,
@@ -489,7 +541,6 @@
           }
         });
 
-        // VERIFIED: Matches sanitizeOwnerInput response structure
         if (result.data && result.data.hasIssues && result.data.issues && result.data.issues.length > 0) {
           pendingCorrections = result.data.issues;
           showTypoModal(pendingCorrections);
@@ -523,7 +574,6 @@
 
     function acceptCorrections() {
       document.getElementById('typoModal').style.display = 'none';
-      // Apply corrections from the 'corrected' object returned by the function
       if (pendingCorrections && pendingCorrections.corrected) {
         const corrected = pendingCorrections.corrected;
         if (corrected.name) formDataBeforeTypoCheck.name = corrected.name;
@@ -547,8 +597,6 @@
       document.getElementById('aiLoadingModal').style.display = 'flex';
 
       try {
-        // VERIFIED: We NO LONGER write to Firestore from the browser.
-        // We send newData to runOwnerUpdatePipeline, which handles the save AND the AI.
         const pipelineFn = functions.httpsCallable('runOwnerUpdatePipeline');
         const pipelineResult = await pipelineFn({
           directoryId: dirId,
@@ -562,6 +610,8 @@
             summary: data.summary,
             directions: data.directions,
             hours: data.hours,
+            // Only send coordinates when the owner actually provided a valid pair.
+            ...(data.coordinates ? { coordinates: data.coordinates } : {}),
             socialLinks: data.socialLinks,
             nicheSpecific: data.nicheSpecific,
             gallery: data.gallery,
