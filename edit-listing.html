@@ -229,6 +229,8 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
     const functions = firebase.functions();
+    // NOTE: client Storage handle kept but UNUSED by the gallery now
+    // (uploads go through the uploadOwnerGalleryPhoto callable / Admin SDK).
     const storage = firebase.storage();
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -359,7 +361,7 @@
     }
 
     // ==========================================
-    // 3. GALLERY (V1.5 — nested shape, multi-select upload)
+    // 3. GALLERY (V1.5 — nested shape, multi-select upload via callable)
     // ==========================================
     // Engine reads: [{ category, photos: [{ src, alt }] }]
     // This form now WRITES and READS only that shape.
@@ -392,6 +394,7 @@
       });
     }
 
+    // Kept for compatibility; the gallery no longer uses it (alt is server-side now).
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -484,36 +487,40 @@
       if (!files.length) return;
       const status = thumbsContainer.parentElement.querySelector('.gallery-status');
       selectBtn.disabled = true;
-      const uid = (auth.currentUser && auth.currentUser.uid) || currentUserId;
-      if (!uid) { alert('Not signed in — cannot upload.'); selectBtn.disabled = false; return; }
-      const slugPart = sanitizeName(currentListingSlug || listingId || 'listing');
+      if (!currentUserId) { alert('Not signed in — cannot upload.'); selectBtn.disabled = false; return; }
+
+      const uploadFn = functions.httpsCallable('uploadOwnerGalleryPhoto');
+      const businessName = (document.getElementById('bizName').value.trim() || 'Business');
       let done = 0;
       let failed = 0;
+
       for (const file of files) {
         if (status) status.textContent = 'Uploading ' + (done + failed + 1) + ' of ' + files.length + '…';
         try {
-          // 1. compress for upload (800px / JPEG 0.7 — same as admin thumbnails)
+          // 1. compress client-side (800px / JPEG 0.7) to shrink the payload.
           const blob = await compressImage(file, 800, 0.7);
-          // 2. alt text from the original via Gemini (best-effort, one call per photo)
-          let altText = '';
-          try {
-            const { base64, mimeType } = await fileToBase64(file);
-            const genFn = functions.httpsCallable('generatePhotoAltText');
-            const res = await genFn({
-              imageBase64: base64,
-              mimeType: mimeType,
-              businessName: (document.getElementById('bizName').value.trim() || 'Business'),
-              niche: currentNicheSlug || ''
-            });
-            altText = (res.data && res.data.altText) || '';
-          } catch (altErr) { console.error('Alt text failed for one photo:', altErr); }
-          // 3. upload compressed blob to owners/{uid}/galleries/{slug}/...
-          const ext = ((file.name.split('.').pop()) || 'jpg').toLowerCase();
-          const path = 'owners/' + uid + '/galleries/' + slugPart + '/' + Date.now() + '-' + sanitizeName(file.name.replace(/\.[^.]+$/, '')) + '.' + ext;
-          const ref = storage.ref(path);
-          await ref.put(blob);
-          const url = await ref.getDownloadURL();
-          // 4. append thumbnail carrying its alt
+          // 2. base64-encode the COMPRESSED blob for transport.
+          const b64 = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => { const res = r.result; resolve(res.substring(res.indexOf(',') + 1)); };
+            r.onerror = () => reject(new Error('encode failed'));
+            r.readAsDataURL(blob);
+          });
+          // 3. ONE callable round-trip: server verifies ownership (with the ids
+          //    it now receives, so the old 400 is gone), generates alt via the
+          //    proven recipe, uploads via Admin SDK (rules-immune), returns url+alt.
+          const res = await uploadFn({
+            imageBase64: b64,
+            mimeType: 'image/jpeg',
+            businessName: businessName,
+            niche: currentNicheSlug || '',
+            fileName: file.name,
+            listingId: listingId,
+            directoryId: dirId
+          });
+          const url = res.data && res.data.url;
+          const altText = (res.data && res.data.altText) || '';
+          if (!url) throw new Error('No URL returned');
           appendThumb(thumbsContainer, url, altText);
           done++;
         } catch (err) {
