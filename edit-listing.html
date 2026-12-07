@@ -37,6 +37,8 @@
     .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
     .locked-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .locked-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .locked-banner.paid { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
     .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
     .preview-box p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
     .preview-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
@@ -72,10 +74,10 @@
     <div id="formCard" style="display: none;">
       <div id="lockedEditBanner" class="locked-banner" style="display: none;">
         <div style="flex:1; min-width:220px;">
-          <strong style="display:block; margin-bottom:4px;">🔒 Your listing is currently locked</strong>
+          <strong id="lockedBannerTitle" style="display:block; margin-bottom:4px;">🔒 Your listing is currently locked</strong>
           <span id="lockedBannerText" style="font-size:14px;"></span>
         </div>
-        <button type="button" class="btn-pay" onclick="openPayModal()">🔓 Pay to Unlock</button>
+        <button type="button" class="btn-pay" id="bannerPayBtn" onclick="openPayModal()">🔓 Pay to Unlock</button>
       </div>
 
       <form id="editForm" onsubmit="handleSave(event)">
@@ -184,7 +186,7 @@
         </div>
 
         <button type="submit" class="btn" id="saveBtn">Save Changes</button>
-        <button type="button" class="btn-pay" id="bottomPayBtn" onclick="openPayModal()" style="display:none; width:100%; margin-top:10px; padding:12px;">🔓 Pay to Unlock & Publish Draft</button>
+        <button type="button" class="btn-pay" id="bottomPayBtn" onclick="openPayModal()" style="display:none; width:100%; margin-top:10px; padding:12px;">💳 Pay Now</button>
       </form>
       
       <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
@@ -213,13 +215,13 @@
     </div>
   </div>
 
-  <!-- Pay to Unlock Modal -->
+  <!-- Pay to Unlock / Subscribe Modal -->
   <div class="modal-overlay" id="payModal">
     <div class="modal">
-      <h3>🔓 Pay to Unlock</h3>
+      <h3>💳 Pay for Annual Subscription</h3>
       <p id="payModalListingName" style="font-weight: 600; color: var(--primary); margin-bottom: 6px;"></p>
       <p style="font-size: 14px; color: #475569; margin-top: 0;">
-        Send your annual payment via M-Pesa, then click below so we can unlock your page and publish any saved draft.
+        Send your annual payment via M-Pesa, then click below to notify Kedirectory.
       </p>
 
       <div class="mpesa-box">
@@ -279,25 +281,41 @@
     let pendingCorrections = null;
     let formDataBeforeTypoCheck = null;
 
-    function isListingLockedClient(listing) {
-      if (!listing || listing.verified !== true) return false;
+    function getOwnerStandingDetails(listing) {
+      if (!listing || listing.verified !== true) {
+        return { isLocked: false, mode: 'open', label: '' };
+      }
       const nowMs = Date.now();
       const rawLock = listing.actionsLocked;
 
-      if (rawLock === true) return true;
+      if (rawLock === true) {
+        return { isLocked: true, mode: 'locked', label: 'Locked by Admin' };
+      }
       if (rawLock === false) {
         if (listing.actionsUnlockedUntil) {
           const unlockMs = new Date(listing.actionsUnlockedUntil).getTime();
-          if (Number.isFinite(unlockMs) && nowMs > unlockMs) return true;
+          const dateStr = new Date(listing.actionsUnlockedUntil).toLocaleDateString('en-KE');
+          if (Number.isFinite(unlockMs) && nowMs > unlockMs) {
+            return { isLocked: true, mode: 'locked', label: `Annual plan expired on ${dateStr}` };
+          }
+          return { isLocked: false, mode: 'paid', label: `Unlocked until ${dateStr}` };
         }
-        return false;
+        return { isLocked: false, mode: 'paid', label: 'Active subscription' };
       }
 
       if (listing.trialEndsAt) {
         const trialMs = new Date(listing.trialEndsAt).getTime();
-        if (Number.isFinite(trialMs) && nowMs > trialMs) return true;
+        if (Number.isFinite(trialMs)) {
+          const diffMs = trialMs - nowMs;
+          if (diffMs <= 0) {
+            return { isLocked: true, mode: 'locked', label: 'Your 14-day free trial has ended' };
+          }
+          const daysLeft = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+          return { isLocked: false, mode: 'trial', daysLeft: daysLeft, label: `${daysLeft} day${daysLeft === 1 ? '' : 's'} left in your 14-day free trial` };
+        }
       }
-      return false;
+
+      return { isLocked: false, mode: 'paid', label: 'Verified owner' };
     }
 
     // ==========================================
@@ -449,23 +467,45 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
-        isLockedListing = isListingLockedClient(currentListing);
+        const standing = getOwnerStandingDetails(currentListing);
+        isLockedListing = standing.isLocked;
         const draftData = (isLockedListing && currentListing.draft) ? currentListing.draft : null;
         const formSource = draftData ? { ...currentListing, ...draftData } : currentListing;
 
+        const bannerEl = document.getElementById('lockedEditBanner');
+        const bannerTitleEl = document.getElementById('lockedBannerTitle');
+        const bannerTextEl = document.getElementById('lockedBannerText');
+        const bannerPayBtn = document.getElementById('bannerPayBtn');
+        const bottomPayBtn = document.getElementById('bottomPayBtn');
+
+        bannerEl.style.display = 'flex';
+        bottomPayBtn.style.display = 'block';
+
         if (isLockedListing) {
-          document.getElementById('lockedEditBanner').style.display = 'flex';
-          document.getElementById('bottomPayBtn').style.display = 'block';
+          bannerEl.className = 'locked-banner';
+          bannerTitleEl.textContent = '🔒 Your listing is currently locked';
+          bannerPayBtn.textContent = '🔓 Pay to Unlock';
+          bottomPayBtn.textContent = '🔓 Pay to Unlock & Publish Draft';
           document.getElementById('saveBtn').textContent = 'Save Draft Changes';
 
           if (draftData) {
             const cnt = Number(draftData.editCount || 1);
-            document.getElementById('lockedBannerText').textContent =
-              `You are editing your pending draft (${cnt} saved edit${cnt === 1 ? '' : 's'}). Changes will publish when payment is approved.`;
+            bannerTextEl.textContent = `You are editing your pending draft (${cnt} saved edit${cnt === 1 ? '' : 's'}). Changes will publish when payment is approved.`;
           } else {
-            document.getElementById('lockedBannerText').textContent =
-              'Any changes you save here will be stored as a draft until your annual payment is approved.';
+            bannerTextEl.textContent = 'Any changes you save here will be stored as a draft until your annual payment is approved.';
           }
+        } else if (standing.mode === 'trial') {
+          bannerEl.className = 'locked-banner trial';
+          bannerTitleEl.textContent = `⏳ Free Trial Active — ${standing.label}`;
+          bannerTextEl.textContent = 'Your page is live! You can already pay for your annual subscription whenever you are ready.';
+          bannerPayBtn.textContent = '💳 Pay Now';
+          bottomPayBtn.textContent = '💳 Pay Now (Activate 1-Year Plan)';
+        } else {
+          bannerEl.className = 'locked-banner paid';
+          bannerTitleEl.textContent = `✅ Active Subscription — ${standing.label}`;
+          bannerTextEl.textContent = 'Your edits publish directly via the AI pipeline.';
+          bannerPayBtn.textContent = '💳 Renew / Pay';
+          bottomPayBtn.textContent = '💳 Renew / Pay Annual Plan';
         }
 
         let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
@@ -699,7 +739,7 @@
     }
 
     // ==========================================
-    // 6. PAY TO UNLOCK MODAL
+    // 6. PAY TO UNLOCK / SUBSCRIBE MODAL
     // ==========================================
     function openPayModal() {
       if (!currentListing) return;
