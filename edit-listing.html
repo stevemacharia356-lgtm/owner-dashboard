@@ -8,7 +8,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
   <style>
     :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
@@ -31,23 +30,10 @@
     .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
     .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
-    
     .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
     .preview-box p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
     .preview-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
     .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
-
-    .gallery-cat-block { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-    .gallery-cat-header { display: flex; gap: 10px; margin-bottom: 10px; }
-    .gallery-cat-header input { flex: 1; }
-    .gallery-thumbs { display: flex; flex-wrap: wrap; gap: 8px; min-height: 10px; }
-    .gallery-thumb { position: relative; }
-    .gallery-thumb img { width: 90px; height: 68px; object-fit: cover; border-radius: 6px; display: block; }
-    .gallery-thumb-remove { position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; border: none; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; padding: 0; }
-    .gallery-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-    .gallery-status { font-size: 13px; color: #64748b; }
-    .remove-row { background: #ef4444; color: white; border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
     .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
     .modal h3 { margin-top: 0; }
@@ -135,7 +121,7 @@
           </div>
         </div>
 
-        <!-- Location / Map (NEW V1.4) -->
+        <!-- Location / Map -->
         <div class="card">
           <h2>📍 Business Location (Map)</h2>
           <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
@@ -161,14 +147,6 @@
           <div id="nicheFieldsContainer">
             <p style="color: #64748b;">Loading niche fields...</p>
           </div>
-        </div>
-
-        <!-- Gallery -->
-        <div class="card">
-          <h2>Photo Gallery (Categorized)</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">Add a category, then select one or more photos. Each photo is compressed, given alt text, and uploaded automatically.</p>
-          <div id="galleryContainer"></div>
-          <button type="button" class="btn-secondary" onclick="addGalleryCategory()" style="margin-top: 10px;">+ Add Photo Category</button>
         </div>
 
         <!-- Content Preview (Read-Only) -->
@@ -229,9 +207,6 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
     const functions = firebase.functions();
-    // NOTE: client Storage handle kept but UNUSED by the gallery now
-    // (uploads go through the uploadOwnerGalleryPhoto callable / Admin SDK).
-    const storage = firebase.storage();
 
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
@@ -240,11 +215,6 @@
     let nicheFormController = null;
     let pendingCorrections = null;
     let formDataBeforeTypoCheck = null;
-    // GALLERY CONTEXT (V1.5): captured during auth so upload handlers can build
-    // the owners/{uid}/galleries/{slug}/... path without re-reading globals.
-    let currentUserId = null;
-    let currentNicheSlug = '';
-    let currentListingSlug = '';
 
     // ==========================================
     // 2. NICHE FIELDS LOGIC (PURE FIRESTORE)
@@ -265,12 +235,8 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
-      
-      // FIX (V2.3): preserve hyphens. Multi-word niche ids like
-      // "restaurant-grill-and-choma-zone" must reach Firestore intact.
       const cleanSlug = nicheSlug.toLowerCase().trim();
       console.log("🔍 Attempting to load niche fields for:", cleanSlug);
-      
       let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
@@ -361,216 +327,8 @@
     }
 
     // ==========================================
-    // 3. GALLERY (V1.5 — nested shape, multi-select upload via callable)
+    // 3. COORDINATES HELPERS
     // ==========================================
-    // Engine reads: [{ category, photos: [{ src, alt }] }]
-    // This form now WRITES and READS only that shape.
-
-    function compressImage(file, maxWidth, quality) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            let width = img.width, height = img.height;
-            if (width > maxWidth) {
-              const ratio = maxWidth / width;
-              width = maxWidth;
-              height = Math.round(height * ratio);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width; canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            canvas.toBlob(function (blob) {
-              if (blob) resolve(blob); else reject(new Error('Compression failed'));
-            }, 'image/jpeg', quality);
-          };
-          img.onerror = function () { reject(new Error('Image load failed')); };
-          img.src = e.target.result;
-        };
-        reader.onerror = function () { reject(new Error('File read failed')); };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // Kept for compatibility; the gallery no longer uses it (alt is server-side now).
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const result = e.target.result;
-          const commaIndex = result.indexOf(',');
-          resolve({ base64: result.substring(commaIndex + 1), mimeType: file.type || 'image/jpeg' });
-        };
-        reader.onerror = function () { reject(new Error('File read failed')); };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function sanitizeName(name) {
-      return (name || 'photo').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'photo';
-    }
-
-    function appendThumb(thumbsContainer, src, alt) {
-      const wrap = document.createElement('div');
-      wrap.className = 'gallery-thumb';
-      wrap.dataset.src = src;
-      wrap.dataset.alt = alt || '';
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = alt || '';
-      img.loading = 'lazy';
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'gallery-thumb-remove';
-      rm.textContent = '×';
-      rm.title = 'Remove photo';
-      rm.onclick = function () { wrap.remove(); };
-      wrap.appendChild(img);
-      wrap.appendChild(rm);
-      thumbsContainer.appendChild(wrap);
-    }
-
-    function addGalleryCategory(category = '', photos = []) {
-      const container = document.getElementById('galleryContainer');
-      const block = document.createElement('div');
-      block.className = 'gallery-cat-block';
-
-      const header = document.createElement('div');
-      header.className = 'gallery-cat-header';
-      const nameInput = document.createElement('input');
-      nameInput.type = 'text';
-      nameInput.className = 'gallery-cat-name';
-      nameInput.placeholder = 'Category (e.g., Bedroom, Exterior)';
-      nameInput.value = category;
-      const removeCatBtn = document.createElement('button');
-      removeCatBtn.type = 'button';
-      removeCatBtn.className = 'remove-row';
-      removeCatBtn.textContent = '×';
-      removeCatBtn.title = 'Remove this category';
-      removeCatBtn.onclick = function () { block.remove(); };
-      header.appendChild(nameInput);
-      header.appendChild(removeCatBtn);
-
-      const thumbs = document.createElement('div');
-      thumbs.className = 'gallery-thumbs';
-
-      const controls = document.createElement('div');
-      controls.className = 'gallery-controls';
-      const selectBtn = document.createElement('button');
-      selectBtn.type = 'button';
-      selectBtn.className = 'btn-secondary';
-      selectBtn.textContent = '📷 Select Photos';
-      const fileInput = document.createElement('input');
-      fileInput.type = 'file';
-      fileInput.accept = 'image/*';
-      fileInput.multiple = true;
-      fileInput.style.display = 'none';
-      fileInput.onchange = function () { handlePhotoSelection(fileInput, selectBtn, thumbs); };
-      selectBtn.onclick = function () { fileInput.click(); };
-      const status = document.createElement('span');
-      status.className = 'gallery-status';
-      controls.appendChild(selectBtn);
-      controls.appendChild(fileInput);
-      controls.appendChild(status);
-
-      block.appendChild(header);
-      block.appendChild(thumbs);
-      block.appendChild(controls);
-      (photos || []).forEach(p => appendThumb(thumbs, p.src, p.alt));
-      container.appendChild(block);
-    }
-
-    async function handlePhotoSelection(fileInput, selectBtn, thumbsContainer) {
-      const files = Array.from(fileInput.files || []);
-      if (!files.length) return;
-      const status = thumbsContainer.parentElement.querySelector('.gallery-status');
-      selectBtn.disabled = true;
-      if (!currentUserId) { alert('Not signed in — cannot upload.'); selectBtn.disabled = false; return; }
-
-      const uploadFn = functions.httpsCallable('uploadOwnerGalleryPhoto');
-      const businessName = (document.getElementById('bizName').value.trim() || 'Business');
-      let done = 0;
-      let failed = 0;
-
-      for (const file of files) {
-        if (status) status.textContent = 'Uploading ' + (done + failed + 1) + ' of ' + files.length + '…';
-        try {
-          // 1. compress client-side (800px / JPEG 0.7) to shrink the payload.
-          const blob = await compressImage(file, 800, 0.7);
-          // 2. base64-encode the COMPRESSED blob for transport.
-          const b64 = await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => { const res = r.result; resolve(res.substring(res.indexOf(',') + 1)); };
-            r.onerror = () => reject(new Error('encode failed'));
-            r.readAsDataURL(blob);
-          });
-          // 3. ONE callable round-trip: server verifies ownership (with the ids
-          //    it now receives, so the old 400 is gone), generates alt via the
-          //    proven recipe, uploads via Admin SDK (rules-immune), returns url+alt.
-          const res = await uploadFn({
-            imageBase64: b64,
-            mimeType: 'image/jpeg',
-            businessName: businessName,
-            niche: currentNicheSlug || '',
-            fileName: file.name,
-            listingId: listingId,
-            directoryId: dirId
-          });
-          const url = res.data && res.data.url;
-          const altText = (res.data && res.data.altText) || '';
-          if (!url) throw new Error('No URL returned');
-          appendThumb(thumbsContainer, url, altText);
-          done++;
-        } catch (err) {
-          console.error('Photo upload failed:', err);
-          failed++;
-        }
-      }
-      if (status) {
-        status.textContent = failed > 0
-          ? (done + ' added, ' + failed + ' failed (see console).')
-          : (done + ' photo(s) added.');
-      }
-      selectBtn.disabled = false;
-      fileInput.value = '';
-    }
-
-    function getGalleryData() {
-      const blocks = document.querySelectorAll('.gallery-cat-block');
-      const gallery = [];
-      blocks.forEach(block => {
-        const nameEl = block.querySelector('.gallery-cat-name');
-        const category = nameEl ? nameEl.value.trim() : '';
-        const photos = [];
-        block.querySelectorAll('.gallery-thumb').forEach(t => {
-          const src = t.dataset.src;
-          if (src) photos.push({ src: src, alt: t.dataset.alt || '' });
-        });
-        if (category && photos.length > 0) gallery.push({ category: category, photos: photos });
-      });
-      return gallery;
-    }
-
-    function populateGallery(galleryData) {
-      const container = document.getElementById('galleryContainer');
-      container.innerHTML = '';
-      const items = Array.isArray(galleryData) ? galleryData : [];
-      if (items.length === 0) { addGalleryCategory(); return; }
-      items.forEach(item => {
-        // Read nested; tolerate a stray legacy flat {category,url} just in case.
-        let photos = item.photos;
-        if (!Array.isArray(photos) && item.url) photos = [{ src: item.url, alt: '' }];
-        addGalleryCategory(item.category || '', photos || []);
-      });
-    }
-
-    // ==========================================
-    // 3b. COORDINATES HELPERS (NEW V1.4)
-    // ==========================================
-    // Returns { ok:true, value:{lat,lng} } | { ok:true, value:undefined } (untouched)
-    //         | { ok:false, error:"..." } (invalid input blocks the save)
     function readCoordinates() {
       const latRaw = document.getElementById('bizLat').value.trim();
       const lngRaw = document.getElementById('bizLng').value.trim();
@@ -607,19 +365,10 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
-        currentUserId = user.uid;
-        currentListingSlug = currentListing.slug || listingId;
-
-        // ============================================
-        // AUTHORITATIVE NICHE EXTRACTION (V2.3 - FIXED)
-        // ============================================
         let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
         nicheSlug = String(nicheSlug).toLowerCase().trim();
-        currentNicheSlug = nicheSlug;
-        
         console.log("🎯 Extracted Niche Slug:", nicheSlug);
 
-        // Populate Basic Info
         document.getElementById('bizName').value = currentListing.name || '';
         document.getElementById('bizPhone').value = currentListing.phone || '';
         document.getElementById('bizWhatsapp').value = currentListing.whatsapp || '';
@@ -629,28 +378,21 @@
         document.getElementById('bizDirections').value = currentListing.directions || '';
         document.getElementById('bizHours').value = currentListing.hours || '';
 
-        // Populate Coordinates (NEW V1.4)
         const coords = currentListing.coordinates || {};
         document.getElementById('bizLat').value = (coords.lat !== undefined && coords.lat !== null) ? coords.lat : '';
         document.getElementById('bizLng').value = (coords.lng !== undefined && coords.lng !== null) ? coords.lng : '';
 
-        // Populate Socials
         const socials = currentListing.socialLinks || {};
         document.getElementById('socialFacebook').value = socials.facebook || '';
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        // Populate Niche Fields (Pure Firestore)
         if (nicheSlug) {
           nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
         } else {
           document.getElementById('nicheFieldsContainer').innerHTML = '<p style="color: #64748b;">No niche specified for this listing.</p>';
         }
 
-        // Populate Gallery
-        populateGallery(currentListing.gallery || []);
-
-        // POPULATE CONTENT PREVIEW
         const summaryText = currentListing.summary;
         const faqsText = currentListing.faqs;
         const blogText = currentListing.blog;
@@ -681,12 +423,11 @@
     });
 
     // ==========================================
-    // 5. SAVE FLOW (VERIFIED MATCH TO CLOUD FUNCTIONS)
+    // 5. SAVE FLOW
     // ==========================================
     async function handleSave(e) {
       e.preventDefault();
       
-      // VALIDATE COORDINATES FIRST (NEW V1.4) — block bad pins before anything else
       const coordsResult = readCoordinates();
       if (!coordsResult.ok) {
         alert(coordsResult.error);
@@ -694,7 +435,6 @@
       }
 
       const nicheValues = nicheFormController ? nicheFormController.getValues() : {};
-      const galleryValues = getGalleryData();
       
       formDataBeforeTypoCheck = {
         name: document.getElementById('bizName').value.trim(),
@@ -705,14 +445,13 @@
         summary: document.getElementById('bizDesc').value.trim(),
         directions: document.getElementById('bizDirections').value.trim(),
         hours: document.getElementById('bizHours').value.trim(),
-        coordinates: coordsResult.value,   // undefined = leave existing pin untouched
+        coordinates: coordsResult.value,
         socialLinks: {
           facebook: document.getElementById('socialFacebook').value.trim(),
           instagram: document.getElementById('socialInstagram').value.trim(),
           twitter: document.getElementById('socialTwitter').value.trim()
         },
-        nicheSpecific: nicheValues,
-        gallery: galleryValues
+        nicheSpecific: nicheValues
       };
 
       const btn = document.getElementById('saveBtn');
@@ -801,11 +540,9 @@
             summary: data.summary,
             directions: data.directions,
             hours: data.hours,
-            // Only send coordinates when the owner actually provided a valid pair.
             ...(data.coordinates ? { coordinates: data.coordinates } : {}),
             socialLinks: data.socialLinks,
             nicheSpecific: data.nicheSpecific,
-            gallery: data.gallery,
             lastEditedAt: new Date().toISOString()
           }
         });
