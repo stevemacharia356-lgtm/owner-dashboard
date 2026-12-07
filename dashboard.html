@@ -80,10 +80,10 @@
     </div>
   </div>
 
-  <!-- Pay to Unlock Modal -->
+  <!-- Pay to Unlock / Subscribe Modal -->
   <div class="modal-overlay" id="payModal">
     <div class="modal">
-      <h3>🔓 Pay to Unlock Listing</h3>
+      <h3>💳 Pay for Annual Subscription</h3>
       <p id="payModalListingName" style="font-weight: 600; color: var(--primary); margin-bottom: 6px;"></p>
       <p style="font-size: 14px; color: #475569; margin-top: 0;">
         Send your annual subscription via M-Pesa, then click the confirmation button below.
@@ -282,10 +282,11 @@
 
       if (trialListings.length > 0) {
         banner.classList.add('trial');
+        const firstTrial = trialListings[0];
         const minDays = Math.min(...trialListings.map(l => l.standing.daysLeft || 14));
         banner.innerHTML = `
-          <span>⏳ <strong>Free Trial Active:</strong> ${minDays} day${minDays === 1 ? '' : 's'} remaining with full access.</span>
-          <a href="how-it-works.html" style="color:#b45309; font-weight:600;">How Kedirectory Works →</a>
+          <span>⏳ <strong>Free Trial Active:</strong> ${minDays} day${minDays === 1 ? '' : 's'} remaining. Ready to activate your 1-year plan now? <a href="how-it-works.html" style="color:#b45309; text-decoration:underline;">How it works</a></span>
+          <button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(firstTrial.directoryId)}', '${escapeHtml(firstTrial.id || firstTrial.slug)}')">Pay Now</button>
         `;
         return;
       }
@@ -329,9 +330,9 @@
           badgesHtml += `<div><span class="badge-rejected">⚠️ Last payment notice rejected${reason}</span></div>`;
         }
 
-        const payButtonHtml = standing.isLocked
-          ? `<button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">Pay Now</button>`
-          : '';
+        const payBtnClass = (standing.isLocked || standing.mode === 'trial') ? 'btn-pay' : 'btn-outline';
+        const payBtnLabel = standing.mode === 'paid' ? 'Renew / Pay' : 'Pay Now';
+        const payButtonHtml = `<button type="button" class="${payBtnClass}" onclick="openPayModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">${payBtnLabel}</button>`;
 
         const card = document.createElement('div');
         card.className = 'card';
