@@ -7,27 +7,52 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
     :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
-    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 12px; }
     header h1 { margin: 0; font-size: 20px; color: var(--primary); }
-    .user-info { display: flex; align-items: center; gap: 15px; }
+    .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .nav-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .nav-link:hover { text-decoration: underline; }
     button.logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
     .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
     
-    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
-    .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 16px 20px; border-radius: 10px; margin-bottom: 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .status-banner.locked { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
     
-    .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .card-info h3 { margin: 0 0 5px 0; color: var(--primary); }
-    .card-info p { margin: 0; color: #64748b; font-size: 14px; }
-    .btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .card-info { flex: 1; min-width: 240px; }
+    .card-info h3 { margin: 0 0 6px 0; color: var(--primary); }
+    .card-info p { margin: 4px 0; color: #64748b; font-size: 14px; }
+    .card-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 14px; display: inline-block; }
     .btn:hover { background: #1d4ed8; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-pay { background: #16a34a; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-pay:hover { background: #15803d; }
+    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 9px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-outline:hover { background: #f1f5f9; }
     
+    .badge-draft { display: inline-block; background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+    .badge-pending { display: inline-block; background: #fef3c7; color: #92400e; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+    .badge-rejected { display: inline-block; background: #fee2e2; color: #b91c1c; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+
     .no-listings { text-align: center; padding: 40px; background: white; border-radius: 12px; border: 2px dashed var(--border); }
     .no-listings a { color: var(--accent); text-decoration: none; font-weight: 600; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; box-sizing: border-box; }
+    .modal { background: white; padding: 28px; border-radius: 12px; max-width: 460px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+    .modal h3 { margin-top: 0; color: var(--primary); }
+    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 14px 0; }
+    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 10px; }
+    .copy-btn { background: #0f172a; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .form-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; box-sizing: border-box; margin-top: 6px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .modal-actions button { flex: 1; }
   </style>
 </head>
 <body>
@@ -35,6 +60,7 @@
   <header>
     <h1>Kedirectory Owners</h1>
     <div class="user-info">
+      <a href="how-it-works.html" class="nav-link">How It Works</a>
       <span id="userEmail" style="font-size: 14px; color: #64748b;"></span>
       <button class="logout" onclick="logout()">Log Out</button>
     </div>
@@ -44,16 +70,52 @@
     <div id="loading">Loading your listings...</div>
     
     <div id="dashboardContent" style="display: none;">
-      <!-- Trial Status Banner (Placeholder for Phase 2) -->
-      <div id="trialBanner" class="status-banner trial">
-        <span id="trialText">⏳ You have full access to edit your claimed listings.</span>
-      </div>
+      <div id="trialBanner" class="status-banner trial" style="display: none;"></div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2>My Listings</h2>
       </div>
 
       <div id="listingsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Pay to Unlock Modal -->
+  <div class="modal-overlay" id="payModal">
+    <div class="modal">
+      <h3>🔓 Pay to Unlock Listing</h3>
+      <p id="payModalListingName" style="font-weight: 600; color: var(--primary); margin-bottom: 6px;"></p>
+      <p style="font-size: 14px; color: #475569; margin-top: 0;">
+        Send your annual subscription via M-Pesa, then click the confirmation button below.
+      </p>
+
+      <div class="mpesa-box">
+        <div class="mpesa-row">
+          <span>Amount Due:</span>
+          <strong id="payAmountText" style="font-size: 17px; color: #15803d;">KES 5,000 / year</strong>
+        </div>
+        <div class="mpesa-row">
+          <span>M-Pesa Number:</span>
+          <span>
+            <strong style="font-size: 16px;">0741 986 556</strong>
+            <button type="button" class="copy-btn" id="copyMpesaBtn" onclick="copyMpesaNumber()">Copy</button>
+          </span>
+        </div>
+        <div class="mpesa-row">
+          <span>Account Name:</span>
+          <strong>Steve Macharia</strong>
+        </div>
+      </div>
+
+      <div>
+        <label for="mpesaRefInput" style="font-size: 13px; font-weight: 600;">M-Pesa Confirmation Code (optional)</label>
+        <input type="text" id="mpesaRefInput" class="form-input" placeholder="e.g., TLA8X29KPQ">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="closePayModal()">Cancel</button>
+        <button type="button" class="btn-pay" id="confirmPaidBtn" onclick="submitPaymentNotification()">I have paid — notify Kedirectory</button>
+      </div>
     </div>
   </div>
 
@@ -70,7 +132,55 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+    const functions = firebase.functions();
     let currentUser = null;
+    let cachedListings = [];
+    let selectedPayListing = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getListingStanding(listing) {
+      const nowMs = Date.now();
+      const rawLock = listing.actionsLocked;
+
+      if (rawLock === true) {
+        return { isLocked: true, mode: 'locked', label: '🔒 Locked — Subscription paused' };
+      }
+
+      if (rawLock === false) {
+        if (listing.actionsUnlockedUntil) {
+          const unlockMs = new Date(listing.actionsUnlockedUntil).getTime();
+          const dateStr = new Date(listing.actionsUnlockedUntil).toLocaleDateString('en-KE');
+          if (Number.isFinite(unlockMs) && nowMs > unlockMs) {
+            return { isLocked: true, mode: 'locked', label: `🔒 Locked — Annual plan expired (${dateStr})` };
+          }
+          return { isLocked: false, mode: 'paid', label: `✅ Active & Unlocked (until ${dateStr})` };
+        }
+        return { isLocked: false, mode: 'paid', label: '✅ Verified Owner — Active' };
+      }
+
+      // rawLock null/undefined -> trial date decides
+      if (listing.trialEndsAt) {
+        const trialMs = new Date(listing.trialEndsAt).getTime();
+        if (Number.isFinite(trialMs)) {
+          const diffMs = trialMs - nowMs;
+          if (diffMs <= 0) {
+            return { isLocked: true, mode: 'locked', label: '🔒 Locked — 14-day free trial ended' };
+          }
+          const daysLeft = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+          return { isLocked: false, mode: 'trial', daysLeft: daysLeft, label: `⏳ Free Trial — ${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining` };
+        }
+      }
+
+      return { isLocked: false, mode: 'paid', label: '✅ Verified Owner' };
+    }
 
     auth.onAuthStateChanged(user => {
       if (user) {
@@ -84,7 +194,6 @@
 
     async function loadMyListings(uid) {
       try {
-        // Fetch all directories to find listings that belong to this user
         const dirsSnapshot = await db.collection('directories').get();
         let myListings = [];
 
@@ -93,24 +202,98 @@
           const listings = d.listings || [];
           
           listings.forEach(listing => {
-            // Only grab listings where the ownerUid matches
             if (listing.ownerUid === uid) {
               myListings.push({ 
                 directoryId: doc.id, 
-                directoryName: d.nicheDisplay + ' in ' + d.locationDisplay, 
+                directoryName: (d.nicheDisplay || '') + ' in ' + (d.locationDisplay || ''), 
                 ...listing 
               });
             }
           });
         });
 
-        renderListings(myListings);
+        // Fetch owner's payment requests to show pending/rejected status cleanly
+        let requestsByKey = {};
+        try {
+          const reqSnap = await db.collection('paymentRequests').where('ownerUid', '==', uid).get();
+          const allReqs = [];
+          reqSnap.forEach(doc => allReqs.push({ id: doc.id, ...doc.data() }));
+          allReqs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+          allReqs.forEach(req => {
+            const key = req.directoryId + '::' + req.listingId;
+            if (!requestsByKey[key]) requestsByKey[key] = req;
+          });
+        } catch (reqErr) {
+          console.warn('Could not load payment requests:', reqErr);
+        }
+
+        cachedListings = myListings.map(l => ({
+          ...l,
+          standing: getListingStanding(l),
+          latestRequest: requestsByKey[l.directoryId + '::' + (l.id || l.slug)] || requestsByKey[l.directoryId + '::' + l.slug] || null
+        }));
+
+        renderStatusBanner(cachedListings);
+        renderListings(cachedListings);
         document.getElementById('loading').style.display = 'none';
         document.getElementById('dashboardContent').style.display = 'block';
       } catch (err) {
         console.error("Error fetching listings:", err);
         document.getElementById('loading').textContent = "Error loading listings. Please refresh.";
       }
+    }
+
+    function renderStatusBanner(listings) {
+      const banner = document.getElementById('trialBanner');
+      if (!listings || listings.length === 0) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      const lockedListings = listings.filter(l => l.standing.isLocked);
+      const trialListings = listings.filter(l => !l.standing.isLocked && l.standing.mode === 'trial');
+
+      banner.style.display = 'flex';
+      banner.className = 'status-banner';
+
+      if (lockedListings.length > 0) {
+        banner.classList.add('locked');
+        const firstLocked = lockedListings[0];
+        const totalDraftEdits = lockedListings.reduce((sum, l) => {
+          if (l.draft) return sum + Number(l.draft.editCount || 1);
+          return sum;
+        }, 0);
+        const hasPendingPayment = lockedListings.some(l => l.latestRequest && l.latestRequest.status === 'pending');
+
+        let textHtml = '';
+        if (totalDraftEdits > 0) {
+          textHtml = `<span>🔒 <strong>Your listing is locked.</strong> ${totalDraftEdits} pending change${totalDraftEdits === 1 ? '' : 's'} saved as draft. <a href="how-it-works.html" style="color:inherit; text-decoration:underline;">How it works</a></span>`;
+        } else if (hasPendingPayment) {
+          textHtml = `<span>⏳ <strong>Payment notification received.</strong> Your listing will unlock as soon as our team verifies your M-Pesa transfer.</span>`;
+        } else {
+          textHtml = `<span>🔒 <strong>Your listing is locked.</strong> Direct calls &amp; WhatsApp are paused until your annual plan is active. <a href="how-it-works.html" style="color:inherit; text-decoration:underline;">How it works</a></span>`;
+        }
+
+        const btnHtml = `<button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(firstLocked.directoryId)}', '${escapeHtml(firstLocked.id || firstLocked.slug)}')">Pay Now</button>`;
+        banner.innerHTML = textHtml + btnHtml;
+        return;
+      }
+
+      if (trialListings.length > 0) {
+        banner.classList.add('trial');
+        const minDays = Math.min(...trialListings.map(l => l.standing.daysLeft || 14));
+        banner.innerHTML = `
+          <span>⏳ <strong>Free Trial Active:</strong> ${minDays} day${minDays === 1 ? '' : 's'} remaining with full access.</span>
+          <a href="how-it-works.html" style="color:#b45309; font-weight:600;">How Kedirectory Works →</a>
+        `;
+        return;
+      }
+
+      banner.innerHTML = `
+        <span>✅ <strong>All your claimed listings are active and unlocked.</strong></span>
+        <a href="how-it-works.html" style="color:#15803d; font-weight:600;">How Kedirectory Works →</a>
+      `;
     }
 
     function renderListings(listings) {
@@ -129,20 +312,107 @@
       }
 
       listings.forEach(listing => {
+        const standing = listing.standing;
+        const req = listing.latestRequest;
+        const statusColor = standing.isLocked ? '#b91c1c' : (standing.mode === 'trial' ? '#b45309' : '#15803d');
+        const lid = listing.id || listing.slug;
+
+        let badgesHtml = '';
+        if (listing.draft) {
+          const cnt = Number(listing.draft.editCount || 1);
+          badgesHtml += `<div><span class="badge-draft">📝 ${cnt} pending draft change${cnt === 1 ? '' : 's'} (publishes on approval)</span></div>`;
+        }
+        if (req && req.status === 'pending') {
+          badgesHtml += `<div><span class="badge-pending">⏳ Payment submitted — awaiting verification</span></div>`;
+        } else if (req && req.status === 'rejected') {
+          const reason = req.rejectionReason ? `: ${escapeHtml(req.rejectionReason)}` : '';
+          badgesHtml += `<div><span class="badge-rejected">⚠️ Last payment notice rejected${reason}</span></div>`;
+        }
+
+        const payButtonHtml = standing.isLocked
+          ? `<button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">Pay Now</button>`
+          : '';
+
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
           <div class="card-info">
-            <h3>${listing.name || 'Unnamed Listing'}</h3>
-            <p>${listing.directoryName} • Position #${listing.directoryPosition || 'N/A'}</p>
-            <p style="margin-top: 5px; font-weight: 600; color: #15803d;">✅ Verified Owner</p>
+            <h3>${escapeHtml(listing.name || 'Unnamed Listing')}</h3>
+            <p>${escapeHtml(listing.directoryName)} • Position #${listing.directoryPosition || 'N/A'}</p>
+            <p style="margin-top: 6px; font-weight: 600; color: ${statusColor};">${escapeHtml(standing.label)}</p>
+            ${badgesHtml}
           </div>
-          <div>
-            <a href="edit-listing.html?dir=${listing.directoryId}&id=${listing.id || listing.slug}" class="btn">Edit Page</a>
+          <div class="card-actions">
+            ${payButtonHtml}
+            <a href="edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}" class="btn">Edit Page</a>
           </div>
         `;
         container.appendChild(card);
       });
+    }
+
+    function openPayModal(directoryId, listingId) {
+      const listing = cachedListings.find(l => l.directoryId === directoryId && (l.id === listingId || l.slug === listingId));
+      if (!listing) return;
+      selectedPayListing = listing;
+
+      const amount = Number(listing.annualPriceKES) > 0 ? Number(listing.annualPriceKES) : 5000;
+      document.getElementById('payModalListingName').textContent = listing.name || 'Your Listing';
+      document.getElementById('payAmountText').textContent = 'KES ' + amount.toLocaleString('en-KE') + ' / year';
+      document.getElementById('mpesaRefInput').value = '';
+      document.getElementById('copyMpesaBtn').textContent = 'Copy';
+
+      const confirmBtn = document.getElementById('confirmPaidBtn');
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'I have paid — notify Kedirectory';
+
+      document.getElementById('payModal').style.display = 'flex';
+    }
+
+    function closePayModal() {
+      document.getElementById('payModal').style.display = 'none';
+      selectedPayListing = null;
+    }
+
+    function copyMpesaNumber() {
+      const num = '0741986556';
+      const btn = document.getElementById('copyMpesaBtn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        }).catch(() => {
+          alert('M-Pesa Number: 0741 986 556');
+        });
+      } else {
+        alert('M-Pesa Number: 0741 986 556');
+      }
+    }
+
+    async function submitPaymentNotification() {
+      if (!selectedPayListing) return;
+      const btn = document.getElementById('confirmPaidBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending notification...';
+
+      try {
+        const refCode = document.getElementById('mpesaRefInput').value.trim();
+        const submitFn = functions.httpsCallable('submitPaymentRequest');
+        const res = await submitFn({
+          directoryId: selectedPayListing.directoryId,
+          listingId: selectedPayListing.id || selectedPayListing.slug,
+          mpesaReference: refCode
+        });
+
+        closePayModal();
+        alert((res.data && res.data.message) || 'Payment notification submitted! Our team will verify and unlock your listing shortly.');
+        if (currentUser) loadMyListings(currentUser.uid);
+      } catch (err) {
+        console.error('Error submitting payment request:', err);
+        alert('Could not submit payment notification: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'I have paid — notify Kedirectory';
+      }
     }
 
     function logout() { 
