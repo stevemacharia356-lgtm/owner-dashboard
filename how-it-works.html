@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedirectory | How It Works</title>
+  <style>
+    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
+    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .nav-links a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
+    .hero-card { background: white; border-radius: 12px; padding: 30px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .hero-card h2 { margin-top: 0; color: var(--primary); font-size: 26px; }
+    .card { background: white; border-radius: 12px; padding: 25px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; color: var(--primary); font-size: 18px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+    .box-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; }
+    .box-red { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; }
+    .box-blue { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; }
+    .box-green h4 { margin: 0 0 8px 0; color: #15803d; }
+    .box-red h4 { margin: 0 0 8px 0; color: #b91c1c; }
+    .box-blue h4 { margin: 0 0 8px 0; color: #1d4ed8; }
+    ul { margin: 0; padding-left: 18px; }
+    li { margin-bottom: 6px; }
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+    .steps li { counter-increment: step; padding: 10px 12px 10px 44px; position: relative; border-bottom: 1px solid #f1f5f9; }
+    .steps li:last-child { border-bottom: none; }
+    .steps li::before { content: counter(step); position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: white; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .btn { display: inline-block; background: var(--accent); color: white; padding: 11px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Kedirectory Owners</h1>
+    <div class="nav-links">
+      <a href="dashboard.html">My Dashboard</a>
+      <a href="index.html">Owner Login</a>
+      <a href="https://kedirectory.co.ke" target="_blank">Public Site ↗</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero-card">
+      <h2>How Kedirectory Works for Business Owners</h2>
+      <p>
+        Kedirectory connects Kenyan customers directly to verified local businesses through Google search,
+        clean location guides, and our AI Assistant — without middlemen or per-lead commissions.
+      </p>
+      <a href="dashboard.html" class="btn">← Go to My Dashboard</a>
+    </div>
+
+    <div class="card">
+      <h3>1. Your 14-Day Free Trial</h3>
+      <p>
+        Once your claim is approved by our team, your listing is <strong>100% unlocked for 14 days</strong>.
+        During the trial you can:
+      </p>
+      <ul>
+        <li>Edit your business name, phone, WhatsApp, hours, directions, map pin, and niche amenities.</li>
+        <li>Have our AI automatically write and update your Business Summary, FAQs, and full Review Article.</li>
+        <li>Receive unlimited direct phone calls, WhatsApp chats, and Google Maps visits from customers.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>2. What Locks vs. What Stays Live After Day 14</h3>
+      <p>If your 14-day trial (or annual plan) ends before renewal, your Google ranking is never deleted:</p>
+      <div class="split">
+        <div class="box-green">
+          <h4>✅ What Stays Live</h4>
+          <ul>
+            <li>Your business page remains published on <strong>kedirectory.co.ke</strong> and Google Search.</li>
+            <li>Customers can still read your summary, amenities, FAQs, and review.</li>
+            <li>Any edits you make in your dashboard are safely saved as a <strong>Draft</strong> so you never lose your work.</li>
+          </ul>
+        </div>
+        <div class="box-red">
+          <h4>🔒 What Locks Until Renewal</h4>
+          <ul>
+            <li>Direct Call, WhatsApp, and Map direction links pause on the public page (visitors see the Kedirectory Helpline instead).</li>
+            <li>The AI Chat Assistant stops sharing your phone/WhatsApp number.</li>
+            <li>New edits wait in your Draft until annual payment is approved.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Why Keeping Your Listing Active Matters (SEO + AI Value)</h3>
+      <div class="box-blue">
+        <h4>📈 Built for Long-Term Discovery</h4>
+        <ul>
+          <li><strong>Google Search Visibility:</strong> Dedicated Kenyan town + niche pages with structured schema markup so customers searching on Google find you first.</li>
+          <li><strong>AI Assistant Recommendations:</strong> Visitors asking our AI Assistant for businesses in your area get direct clickable links to call or WhatsApp you.</li>
+          <li><strong>AI Content Updates:</strong> Up to 5 smart AI refreshes per month whenever you update your services, hours, or details.</li>
+          <li><strong>Zero Commission:</strong> One simple annual fee — you keep 100% of your customer bookings and inquiries.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4. How to Unlock (Annual Payment via M-Pesa)</h3>
+      <p>The standard annual subscription is shown on your dashboard (typically <strong>KES 5,000 / year</strong>, or your custom listing rate).</p>
+      <ol class="steps">
+        <li>Log in to your <a href="dashboard.html">Owner Dashboard</a> and click <strong>Pay Now</strong> (or <strong>Pay to Unlock</strong> while editing).</li>
+        <li>Send the annual amount shown via M-Pesa to <strong>0741 986 556</strong> (Account Name: <strong>Steve Macharia</strong>).</li>
+        <li>Click <strong>"I have paid — notify Kedirectory"</strong> inside the payment box (you can optionally paste your M-Pesa code).</li>
+        <li>Our team verifies your payment and unlocks your page for <strong>1 full year</strong>. Any pending draft edits go live automatically!</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>5. Contact & Support</h3>
+      <p>Have questions about claiming, editing, or unlocking your listing? Reach us directly:</p>
+      <ul>
+        <li><strong>WhatsApp / Phone:</strong> 0741 986 556</li>
+        <li><strong>Email:</strong> stevehungi356@gmail.com</li>
+      </ul>
+    </div>
+  </div>
+
+</body>
+</html>
