@@ -11,8 +11,11 @@
   <style>
     :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
-    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .header-links { display: flex; gap: 15px; align-items: center; }
+    .header-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .header-links a:hover { text-decoration: underline; }
     .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
     .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 20px; }
     h2, h3 { color: var(--primary); margin-top: 0; }
@@ -25,37 +28,56 @@
     .btn { background: var(--accent); color: white; border: none; padding: 14px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; width: 100%; }
     .btn:hover { background: #1d4ed8; }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-pay { background: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-pay:hover { background: #15803d; }
+    .btn-pay:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-secondary:hover { background: #f1f5f9; }
     .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
     .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
+    .locked-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
     .preview-box p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
     .preview-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
     .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
-    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; box-sizing: border-box; }
+    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
     .modal h3 { margin-top: 0; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
-    .modal-actions .btn { flex: 1; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .modal-actions .btn, .modal-actions .btn-pay { flex: 1; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover { background: #f8fafc; }
     .correction-item { background: #fef3c7; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
     .correction-item .original { text-decoration: line-through; color: #ef4444; }
     .correction-item .corrected { color: var(--success); font-weight: 600; }
+    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 14px 0; }
+    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 10px; }
+    .copy-btn { background: #0f172a; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <header>
     <h1>Kedirectory Owners</h1>
+    <div class="header-links">
+      <a href="how-it-works.html">How It Works</a>
+      <a href="dashboard.html">My Dashboard</a>
+    </div>
   </header>
 
   <div class="container">
     <div id="loading">Loading your listing...</div>
     
     <div id="formCard" style="display: none;">
+      <div id="lockedEditBanner" class="locked-banner" style="display: none;">
+        <div style="flex:1; min-width:220px;">
+          <strong style="display:block; margin-bottom:4px;">🔒 Your listing is currently locked</strong>
+          <span id="lockedBannerText" style="font-size:14px;"></span>
+        </div>
+        <button type="button" class="btn-pay" onclick="openPayModal()">🔓 Pay to Unlock</button>
+      </div>
+
       <form id="editForm" onsubmit="handleSave(event)">
         
         <!-- Basic Info -->
@@ -151,17 +173,18 @@
 
         <!-- Content Preview (Read-Only) -->
         <div class="card preview-box">
-          <span class="preview-badge">READ-ONLY PREVIEW</span>
+          <span class="preview-badge">READ-ONLY LIVE PREVIEW</span>
           <h3>Content Preview</h3>
           <p><strong>Summary:</strong> <span id="previewSummary">Loading...</span></p>
           <p><strong>FAQs:</strong> <span id="previewFaqs">Loading...</span></p>
           <p><strong>Blog:</strong> <span id="previewBlog">Loading...</span></p>
           <p style="font-size: 12px; color: #64748b; margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 10px;">
-            * This content is displayed exactly as it is saved in your database. If you edit the details above and save, this content may be updated by the AI pipeline (subject to your 5 updates/month quota).
+            * This shows the live content currently published on your listing. When your listing is unlocked, saving edits updates this via the AI pipeline (up to 5 updates/month). When locked, your edits save safely as a draft until payment is approved.
           </p>
         </div>
 
         <button type="submit" class="btn" id="saveBtn">Save Changes</button>
+        <button type="button" class="btn-pay" id="bottomPayBtn" onclick="openPayModal()" style="display:none; width:100%; margin-top:10px; padding:12px;">🔓 Pay to Unlock & Publish Draft</button>
       </form>
       
       <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
@@ -181,12 +204,51 @@
     </div>
   </div>
 
-  <!-- AI Updating Modal -->
+  <!-- AI / Save Loading Modal -->
   <div class="modal-overlay" id="aiLoadingModal">
     <div class="modal" style="text-align: center;">
-      <h3>🔄 Updating Content...</h3>
-      <p>Saving your data and regenerating Summary, FAQs, and Blog.</p>
-      <p style="font-size: 12px; color: #64748b;">This may take up to 30 seconds.</p>
+      <h3 id="loadingModalTitle">🔄 Updating Content...</h3>
+      <p id="loadingModalBody">Saving your data and regenerating Summary, FAQs, and Blog.</p>
+      <p id="loadingModalSub" style="font-size: 12px; color: #64748b;">This may take up to 30 seconds.</p>
+    </div>
+  </div>
+
+  <!-- Pay to Unlock Modal -->
+  <div class="modal-overlay" id="payModal">
+    <div class="modal">
+      <h3>🔓 Pay to Unlock</h3>
+      <p id="payModalListingName" style="font-weight: 600; color: var(--primary); margin-bottom: 6px;"></p>
+      <p style="font-size: 14px; color: #475569; margin-top: 0;">
+        Send your annual payment via M-Pesa, then click below so we can unlock your page and publish any saved draft.
+      </p>
+
+      <div class="mpesa-box">
+        <div class="mpesa-row">
+          <span>Amount Due:</span>
+          <strong id="payAmountText" style="font-size: 17px; color: #15803d;">KES 5,000 / year</strong>
+        </div>
+        <div class="mpesa-row">
+          <span>M-Pesa Number:</span>
+          <span>
+            <strong style="font-size: 16px;">0741 986 556</strong>
+            <button type="button" class="copy-btn" id="copyMpesaBtn" onclick="copyMpesaNumber()">Copy</button>
+          </span>
+        </div>
+        <div class="mpesa-row">
+          <span>Business Name:</span>
+          <strong>Steve Macharia</strong>
+        </div>
+      </div>
+
+      <div>
+        <label for="mpesaRefInput" style="font-size: 13px; font-weight: 600;">M-Pesa Confirmation Code (optional)</label>
+        <input type="text" id="mpesaRefInput" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; box-sizing:border-box; margin-top:6px;" placeholder="e.g., TLA8X29KPQ">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closePayModal()">Cancel</button>
+        <button type="button" class="btn-pay" id="confirmPaidBtn" onclick="submitPaymentNotification()" style="padding:14px 16px;">I have paid — notify Kedirectory</button>
+      </div>
     </div>
   </div>
 
@@ -212,9 +274,31 @@
     const dirId = urlParams.get('dir');
     const listingId = urlParams.get('id');
     let currentListing = null;
+    let isLockedListing = false;
     let nicheFormController = null;
     let pendingCorrections = null;
     let formDataBeforeTypoCheck = null;
+
+    function isListingLockedClient(listing) {
+      if (!listing || listing.verified !== true) return false;
+      const nowMs = Date.now();
+      const rawLock = listing.actionsLocked;
+
+      if (rawLock === true) return true;
+      if (rawLock === false) {
+        if (listing.actionsUnlockedUntil) {
+          const unlockMs = new Date(listing.actionsUnlockedUntil).getTime();
+          if (Number.isFinite(unlockMs) && nowMs > unlockMs) return true;
+        }
+        return false;
+      }
+
+      if (listing.trialEndsAt) {
+        const trialMs = new Date(listing.trialEndsAt).getTime();
+        if (Number.isFinite(trialMs) && nowMs > trialMs) return true;
+      }
+      return false;
+    }
 
     // ==========================================
     // 2. NICHE FIELDS LOGIC (PURE FIRESTORE)
@@ -365,34 +449,55 @@
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
+        isLockedListing = isListingLockedClient(currentListing);
+        const draftData = (isLockedListing && currentListing.draft) ? currentListing.draft : null;
+        const formSource = draftData ? { ...currentListing, ...draftData } : currentListing;
+
+        if (isLockedListing) {
+          document.getElementById('lockedEditBanner').style.display = 'flex';
+          document.getElementById('bottomPayBtn').style.display = 'block';
+          document.getElementById('saveBtn').textContent = 'Save Draft Changes';
+
+          if (draftData) {
+            const cnt = Number(draftData.editCount || 1);
+            document.getElementById('lockedBannerText').textContent =
+              `You are editing your pending draft (${cnt} saved edit${cnt === 1 ? '' : 's'}). Changes will publish when payment is approved.`;
+          } else {
+            document.getElementById('lockedBannerText').textContent =
+              'Any changes you save here will be stored as a draft until your annual payment is approved.';
+          }
+        }
+
         let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
         nicheSlug = String(nicheSlug).toLowerCase().trim();
         console.log("🎯 Extracted Niche Slug:", nicheSlug);
 
-        document.getElementById('bizName').value = currentListing.name || '';
-        document.getElementById('bizPhone').value = currentListing.phone || '';
-        document.getElementById('bizWhatsapp').value = currentListing.whatsapp || '';
-        document.getElementById('bizEmail').value = currentListing.email || '';
-        document.getElementById('bizWebsite').value = currentListing.website || '';
-        document.getElementById('bizDesc').value = currentListing.summary || '';
-        document.getElementById('bizDirections').value = currentListing.directions || '';
-        document.getElementById('bizHours').value = currentListing.hours || '';
+        document.getElementById('bizName').value = formSource.name || '';
+        document.getElementById('bizPhone').value = formSource.phone || '';
+        document.getElementById('bizWhatsapp').value = formSource.whatsapp || '';
+        document.getElementById('bizEmail').value = formSource.email || '';
+        document.getElementById('bizWebsite').value = formSource.website || '';
+        document.getElementById('bizDesc').value = formSource.summary || '';
+        document.getElementById('bizDirections').value = formSource.directions || '';
+        document.getElementById('bizHours').value = formSource.hours || '';
 
-        const coords = currentListing.coordinates || {};
+        const coords = formSource.coordinates || currentListing.coordinates || {};
         document.getElementById('bizLat').value = (coords.lat !== undefined && coords.lat !== null) ? coords.lat : '';
         document.getElementById('bizLng').value = (coords.lng !== undefined && coords.lng !== null) ? coords.lng : '';
 
-        const socials = currentListing.socialLinks || {};
+        const socials = formSource.socialLinks || currentListing.socialLinks || {};
         document.getElementById('socialFacebook').value = socials.facebook || '';
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
+        const nicheDataSource = formSource.nicheSpecific || currentListing.nicheSpecific || {};
         if (nicheSlug) {
-          nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), currentListing.nicheSpecific || {});
+          nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), nicheDataSource);
         } else {
           document.getElementById('nicheFieldsContainer').innerHTML = '<p style="color: #64748b;">No niche specified for this listing.</p>';
         }
 
+        // Preview always shows LIVE published content
         const summaryText = currentListing.summary;
         const faqsText = currentListing.faqs;
         const blogText = currentListing.blog;
@@ -472,10 +577,10 @@
         });
 
         if (result.data && result.data.hasIssues && result.data.issues && result.data.issues.length > 0) {
-          pendingCorrections = result.data.issues;
-          showTypoModal(pendingCorrections);
+          pendingCorrections = result.data;
+          showTypoModal(result.data.issues);
           btn.disabled = false;
-          btn.textContent = 'Save Changes';
+          btn.textContent = isLockedListing ? 'Save Draft Changes' : 'Save Changes';
         } else {
           await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
         }
@@ -491,7 +596,19 @@
       issues.forEach(c => {
         const div = document.createElement('div');
         div.className = 'correction-item';
-        div.innerHTML = `<strong>${c.field}:</strong><br><span class="original">${c.original}</span> → <span class="corrected">${c.corrected}</span>`;
+        const strong = document.createElement('strong');
+        strong.textContent = (c.field || '') + ':';
+        const origSpan = document.createElement('span');
+        origSpan.className = 'original';
+        origSpan.textContent = c.original || '';
+        const corrSpan = document.createElement('span');
+        corrSpan.className = 'corrected';
+        corrSpan.textContent = c.corrected || '';
+        div.appendChild(strong);
+        div.appendChild(document.createElement('br'));
+        div.appendChild(origSpan);
+        div.appendChild(document.createTextNode(' → '));
+        div.appendChild(corrSpan);
         list.appendChild(div);
       });
       document.getElementById('typoModal').style.display = 'flex';
@@ -523,7 +640,18 @@
     async function executeSaveAndAIPipeline(data) {
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
-      btn.textContent = 'Saving...';
+      btn.textContent = isLockedListing ? 'Saving draft...' : 'Saving...';
+
+      if (isLockedListing) {
+        document.getElementById('loadingModalTitle').textContent = '💾 Saving Draft...';
+        document.getElementById('loadingModalBody').textContent = 'Storing your updates safely in your draft.';
+        document.getElementById('loadingModalSub').textContent = 'They will go live as soon as payment is approved.';
+      } else {
+        document.getElementById('loadingModalTitle').textContent = '🔄 Updating Content...';
+        document.getElementById('loadingModalBody').textContent = 'Saving your data and regenerating Summary, FAQs, and Blog.';
+        document.getElementById('loadingModalSub').textContent = 'This may take up to 30 seconds.';
+      }
+
       document.getElementById('aiLoadingModal').style.display = 'flex';
 
       try {
@@ -549,7 +677,9 @@
 
         document.getElementById('aiLoadingModal').style.display = 'none';
 
-        if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
+        if (pipelineResult.data && pipelineResult.data.savedAsDraft) {
+          alert("Changes saved as draft! They will publish automatically when payment is approved.");
+        } else if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
           alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your content will update next month, but your core data changes are live.");
         } else {
           alert("Changes saved and content is regenerating! Your page will update within 6 hours.");
@@ -564,7 +694,68 @@
         document.getElementById('aiLoadingModal').style.display = 'none';
         alert("Error saving: " + err.message);
         btn.disabled = false;
-        btn.textContent = 'Save Changes';
+        btn.textContent = isLockedListing ? 'Save Draft Changes' : 'Save Changes';
+      }
+    }
+
+    // ==========================================
+    // 6. PAY TO UNLOCK MODAL
+    // ==========================================
+    function openPayModal() {
+      if (!currentListing) return;
+      const amount = Number(currentListing.annualPriceKES) > 0 ? Number(currentListing.annualPriceKES) : 5000;
+      document.getElementById('payModalListingName').textContent = currentListing.name || 'Your Listing';
+      document.getElementById('payAmountText').textContent = 'KES ' + amount.toLocaleString('en-KE') + ' / year';
+      document.getElementById('mpesaRefInput').value = '';
+      document.getElementById('copyMpesaBtn').textContent = 'Copy';
+
+      const confirmBtn = document.getElementById('confirmPaidBtn');
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'I have paid — notify Kedirectory';
+
+      document.getElementById('payModal').style.display = 'flex';
+    }
+
+    function closePayModal() {
+      document.getElementById('payModal').style.display = 'none';
+    }
+
+    function copyMpesaNumber() {
+      const num = '0741986556';
+      const btn = document.getElementById('copyMpesaBtn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        }).catch(() => {
+          alert('M-Pesa Number: 0741 986 556');
+        });
+      } else {
+        alert('M-Pesa Number: 0741 986 556');
+      }
+    }
+
+    async function submitPaymentNotification() {
+      const btn = document.getElementById('confirmPaidBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending notification...';
+
+      try {
+        const refCode = document.getElementById('mpesaRefInput').value.trim();
+        const submitFn = functions.httpsCallable('submitPaymentRequest');
+        const res = await submitFn({
+          directoryId: dirId,
+          listingId: listingId,
+          mpesaReference: refCode
+        });
+
+        closePayModal();
+        alert((res.data && res.data.message) || 'Payment notification submitted! Our team will verify and unlock your listing shortly.');
+      } catch (err) {
+        console.error('Error submitting payment request:', err);
+        alert('Could not submit payment notification: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'I have paid — notify Kedirectory';
       }
     }
   </script>
