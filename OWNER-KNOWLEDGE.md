@@ -1,4 +1,4 @@
-# KNOWLEDGE.md — KEDIRECTORY OWNER DASHBOARD V1.9 (CURRENT STATE)
+# KNOWLEDGE.md — KEDIRECTORY OWNER DASHBOARD V1.9.1 (CURRENT STATE)
 
 PROJECT OVERVIEW
 A dedicated web app for Business Owners to claim their listings on Kedirectory, view their page, and manage their presence.
@@ -27,7 +27,7 @@ OWNER DASHBOARD PAGES
 `index.html` (Login/Register): Email/Password + Magic Link.
 `claim.html` (Claim Form): Fetches listing from URL params. Checks if already claimed. Submits claim to Firestore.
 `dashboard.html` (My Listings): Fetches directories + owner's `paymentRequests` (`firebase-functions-compat.js` 9.23.0). Shows live Standing Banner, listing cards with Position, Standing badges, Draft & Payment status badges, **Pay Now / Renew** buttons (visible on all claimed listings, even during active 14-day trial), **Pay for Annual Subscription** modal (`submitPaymentRequest`), and header link to `how-it-works.html`.
-`edit-listing.html` (Editor): Full form to edit Name, Main Business Photo (Cover/Thumbnail), Phone, WhatsApp, Email, Website, Hours, Social Links, Description, Directions, **About the Business (Your Story)**, Niche-Specific Fields, Coordinates (Lat/Lng), and Categorized Photo Gallery. Supports Draft Mode when locked (gallery/text/story edits save to draft; Main Business Cover Photo always updates live).
+`edit-listing.html` (Editor): Full form to edit Name, Main Business Photo (Cover/Thumbnail with live preview & immediate live update even when locked), Phone, WhatsApp, Email, Website, Hours, Social Links, Description, Directions, **About the Business (Your Story)**, Niche-Specific Fields, Coordinates (Lat/Lng), and Categorized Photo Gallery (with AI-suggested dynamic category chips). Supports Draft Mode when locked.
 `how-it-works.html` (Guide): Explains the 14-day free trial, what locks vs. what stays live on Google/kedirectory.co.ke, SEO & AI value, how to pay via M-Pesa (`0741 986 556`, Steve Macharia), and support contact details.
 
 NICHE FIELD SOURCE (V1.6)
@@ -46,7 +46,7 @@ Pay Now / Early Payment:
 GALLERY & MAIN PHOTO (V1.8 — Phase B)
 Photo hosting uses the second Firebase project (`kedirectory-images.firebasestorage.app`) via `uploadGalleryPhotoToImages` Cloud Function (bypasses legacy 403 storage issues):
 - Client-side compression: `compressImageToBase64(file, 1600, 0.88)` before calling Cloud Function (server saves crisp 1400px WebP at Q85 + AI alt text).
-- **Main Business Photo (Page Cover):** Owners can upload/change `thumbnail` & `thumbnailAlt` anytime. Even when the listing is locked after 14 days, `runOwnerUpdatePipeline` applies `thumbnail` and `thumbnailAlt` **live** immediately so the public page always looks sharp and professional.
+- **Main Business Photo (Page Cover):** Owners can upload/change `thumbnail` & `thumbnailAlt` anytime with instant preview. Even when the listing is locked after 14 days, `runOwnerUpdatePipeline` applies `thumbnail` and `thumbnailAlt` **live** immediately so the public page always looks sharp and professional.
 - **Categorized Photo Gallery:**
   - Dynamic AI Category Chips: `loadNicheGalleryCategories` calls `getNicheGalleryCategories` to display niche-tailored category chips stored permanently in `nicheFields/{nicheSlug}.galleryCategories` (plus custom category input).
   - Multi-select file upload per category, editable AI alt text, remove photo/category buttons.
@@ -59,7 +59,7 @@ OWNER STORY — E-E-A-T AUTOMATIC AI CHAIN (V1.9 — Phase C)
 - Inside `runOwnerUpdatePipeline` (and on Draft Approval), if `ownerStory` changed and quota allows, Step 0 automatically calls `cleanOwnerStoryWithAI()` to polish typos, grammar, and paragraph structure without inventing facts, saving `ownerStory` (cleaned), `ownerStoryRaw` (original backup), and `ownerStoryCleanedAt` (timestamp), then chains **Summary → FAQs → Blog** using that story.
 - `ownerStory` is NOT printed raw on `kedirectory.co.ke`; it feeds the AI Summary, FAQs, Blog Review, and AI Chat Assistant behind the scenes.
 
-THE OWNER EDIT PIPELINE (V1.9)
+THE OWNER EDIT PIPELINE (V1.9.1)
 When an owner edits a listing and clicks Save:
 Typo Check: `sanitizeOwnerInput` Cloud Function (`pendingCorrections = result.data`) checks `name`, `summary`, `directions`, `hours` (`ownerStory` is cleaned automatically on the server).
 Single Write: Sends `{ directoryId, listingId, newData }` to `runOwnerUpdatePipeline` via Admin SDK.
@@ -70,7 +70,7 @@ Save confirmation: alerts and redirects to `dashboard.html` after ~2s.
 
 OWNER CAN EDIT
 Business Name
-Main Business Photo (Page Cover / Thumbnail)
+Main Business Photo (Page Cover / Thumbnail with instant preview & live update)
 Phone Number & WhatsApp Number
 Email & Website
 Social Links (Facebook, Instagram, Twitter)
@@ -78,7 +78,7 @@ Short Description, Written Directions, Operating Hours
 About the Business / Owner Story (auto-polished by AI; feeds Summary, FAQs, Blog, Chat AI)
 Niche-Specific Details (from `nicheFields/{nicheSlug}`)
 Coordinates (Latitude, Longitude) — with "Preview on Google Maps" button
-Categorized Photo Gallery (with AI-suggested & custom categories)
+Categorized Photo Gallery (with AI-suggested niche category chips & custom categories)
 
 OWNER CANNOT EDIT
 AI Summary, FAQs, Blog Article (auto-generated, read-only preview)
@@ -102,7 +102,7 @@ owner-dashboard/
 ├── index.html — Login / Registration
 ├── dashboard.html — My Listings, live Standing Banner, Draft/Payment badges, Pay Now modal
 ├── claim.html — Claim submission page
-├── edit-listing.html — Editor: Main Business Photo, Owner Story, dynamic AI gallery categories, Firestore-only niche fields, Draft Mode + Pay modal
+├── edit-listing.html — Editor: Main Business Photo, Owner Story, dynamic AI gallery chips, Firestore niche fields, Draft Mode + Pay modal
 ├── how-it-works.html — Owner guide (14-day trial, locking rules, SEO/AI value, M-Pesa payment steps)
 ├── firebase.json — Hosting config
 ├── .firebaserc — Target config
