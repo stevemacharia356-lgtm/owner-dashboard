@@ -15,7 +15,6 @@
     header h1 { margin: 0; font-size: 20px; color: var(--primary); }
     .header-links { display: flex; gap: 15px; align-items: center; }
     .header-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
-    .header-links a:hover { text-decoration: underline; }
     .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
     .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 20px; }
     h2, h3 { color: var(--primary); margin-top: 0; }
@@ -30,44 +29,34 @@
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-pay { background: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-pay:hover { background: #15803d; }
-    .btn-pay:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-secondary:hover { background: #f1f5f9; }
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
-    .btn-danger-sm:hover { background: #fecaca; }
     .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
-    .back-link:hover { text-decoration: underline; }
     #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
     .locked-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .locked-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
     .locked-banner.paid { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
-    .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
-    .preview-box p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
-    .preview-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
+    .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; font-size: 14px; line-height: 1.5; }
     .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; box-sizing: border-box; }
     .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
-    .modal h3 { margin-top: 0; }
     .modal-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
     .modal-actions .btn, .modal-actions .btn-pay { flex: 1; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #f8fafc; }
     .correction-item { background: #fef3c7; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
     .correction-item .original { text-decoration: line-through; color: #ef4444; }
     .correction-item .corrected { color: var(--success); font-weight: 600; }
     .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 14px 0; }
     .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 10px; }
     .copy-btn { background: #0f172a; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
-
-    /* Gallery styles */
     .gallery-add-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .gallery-add-bar input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
     .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
-    .preset-chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .preset-chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .preset-chip:hover { background: #dbeafe; }
     .gallery-cat-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #f8fafc; }
     .gallery-cat-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .gallery-cat-header h4 { margin: 0; color: var(--primary); font-size: 16px; }
     .gallery-upload-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .gallery-upload-status { font-size: 13px; color: #2563eb; font-weight: 600; }
     .gallery-thumbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
@@ -100,7 +89,6 @@
       </div>
 
       <form id="editForm" onsubmit="handleSave(event)">
-        
         <!-- Basic Info -->
         <div class="card">
           <h2>Basic Information</h2>
@@ -160,7 +148,7 @@
           </div>
           <div class="form-group">
             <label>Operating Hours</label>
-            <textarea id="bizHours" placeholder="e.g.,&#10;Monday - Friday: 8:00 AM - 6:00 PM&#10;Saturday: 9:00 AM - 4:00 PM&#10;Sunday: Closed"></textarea>
+            <textarea id="bizHours" placeholder="e.g.,&#10;Monday - Friday: 8:00 AM - 6:00 PM&#10;Saturday: 9:00 AM - 4:00 PM"></textarea>
           </div>
         </div>
 
@@ -168,8 +156,7 @@
         <div class="card">
           <h2>📍 Business Location (Map)</h2>
           <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
-            Enter the exact decimal coordinates of your business so customers can open it in Google Maps.
-            On Google Maps: right-click your business and copy the two numbers (latitude, longitude).
+            Enter decimal coordinates from Google Maps (right-click location and copy latitude, longitude).
           </p>
           <div class="form-row">
             <div class="form-group">
@@ -192,27 +179,22 @@
           </div>
         </div>
 
-        <!-- Photo Gallery (Phase B) -->
+        <!-- Photo Gallery (Phase B — Dynamic AI Categories) -->
         <div class="card">
           <h2>📸 Photo Gallery</h2>
           <p style="font-size: 14px; color: #64748b; margin-bottom: 12px;">
-            Organize your photos into categories (e.g., Exterior, Rooms, Facilities). Remember to click <strong>Save</strong> at the bottom after uploading or removing photos.
+            Organize photos into categories. Click any AI-suggested category below or add your own custom one. Click <strong>Save Changes</strong> at the bottom when finished.
           </p>
           <p id="galleryLockedNote" style="display:none; font-size:13px; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:10px 12px; border-radius:6px; margin-bottom:14px;">
-            🔒 Your listing is locked — photo changes here save to your Draft until payment is approved (and full-size public gallery viewing unlocks after approval).
+            🔒 Your listing is locked — photo uploads save to your Draft until payment is approved.
           </p>
 
           <div class="gallery-add-bar">
-            <input type="text" id="newCategoryInput" placeholder="Enter category name (e.g., Exterior, Rooms, Dining)">
+            <input type="text" id="newCategoryInput" placeholder="Enter custom category name...">
             <button type="button" class="btn-secondary" onclick="addGalleryCategoryFromInput()">+ Add Category</button>
           </div>
-          <div class="preset-chips">
-            <button type="button" class="preset-chip" onclick="addGalleryCategory('Exterior')">+ Exterior</button>
-            <button type="button" class="preset-chip" onclick="addGalleryCategory('Interior')">+ Interior</button>
-            <button type="button" class="preset-chip" onclick="addGalleryCategory('Rooms')">+ Rooms</button>
-            <button type="button" class="preset-chip" onclick="addGalleryCategory('Bathroom')">+ Bathroom</button>
-            <button type="button" class="preset-chip" onclick="addGalleryCategory('Amenities')">+ Amenities</button>
-            <button type="button" class="preset-chip" onclick="addGalleryCategory('Services')">+ Services</button>
+          <div class="preset-chips" id="presetChipsContainer">
+            <span style="font-size:12px; color:#64748b;">Loading category suggestions...</span>
           </div>
 
           <div id="galleryCategoriesContainer">
@@ -227,9 +209,6 @@
           <p><strong>Summary:</strong> <span id="previewSummary">Loading...</span></p>
           <p><strong>FAQs:</strong> <span id="previewFaqs">Loading...</span></p>
           <p><strong>Blog:</strong> <span id="previewBlog">Loading...</span></p>
-          <p style="font-size: 12px; color: #64748b; margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 10px;">
-            * This shows the live content currently published on your listing. When your listing is unlocked, saving edits updates this via the AI pipeline (up to 5 updates/month). When locked, your edits save safely as a draft until payment is approved.
-          </p>
         </div>
 
         <button type="submit" class="btn" id="saveBtn">Save Changes</button>
@@ -302,9 +281,6 @@
   </div>
 
   <script>
-    // ==========================================
-    // 1. FIREBASE INITIALIZATION
-    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
       authDomain: "directory-engine-7a41f.firebaseapp.com",
@@ -324,6 +300,7 @@
     const listingId = urlParams.get('id');
     let currentListing = null;
     let currentDirNiche = '';
+    let currentNicheSlug = '';
     let isLockedListing = false;
     let nicheFormController = null;
     let pendingCorrections = null;
@@ -331,22 +308,16 @@
     let activeGalleryUploads = 0;
 
     function getOwnerStandingDetails(listing) {
-      if (!listing || listing.verified !== true) {
-        return { isLocked: false, mode: 'open', label: '' };
-      }
+      if (!listing || listing.verified !== true) return { isLocked: false, mode: 'open', label: '' };
       const nowMs = Date.now();
       const rawLock = listing.actionsLocked;
 
-      if (rawLock === true) {
-        return { isLocked: true, mode: 'locked', label: 'Locked by Admin' };
-      }
+      if (rawLock === true) return { isLocked: true, mode: 'locked', label: 'Locked by Admin' };
       if (rawLock === false) {
         if (listing.actionsUnlockedUntil) {
           const unlockMs = new Date(listing.actionsUnlockedUntil).getTime();
           const dateStr = new Date(listing.actionsUnlockedUntil).toLocaleDateString('en-KE');
-          if (Number.isFinite(unlockMs) && nowMs > unlockMs) {
-            return { isLocked: true, mode: 'locked', label: `Annual plan expired on ${dateStr}` };
-          }
+          if (Number.isFinite(unlockMs) && nowMs > unlockMs) return { isLocked: true, mode: 'locked', label: `Annual plan expired on ${dateStr}` };
           return { isLocked: false, mode: 'paid', label: `Unlocked until ${dateStr}` };
         }
         return { isLocked: false, mode: 'paid', label: 'Active subscription' };
@@ -356,20 +327,14 @@
         const trialMs = new Date(listing.trialEndsAt).getTime();
         if (Number.isFinite(trialMs)) {
           const diffMs = trialMs - nowMs;
-          if (diffMs <= 0) {
-            return { isLocked: true, mode: 'locked', label: 'Your 14-day free trial has ended' };
-          }
+          if (diffMs <= 0) return { isLocked: true, mode: 'locked', label: 'Your 14-day free trial has ended' };
           const daysLeft = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
-          return { isLocked: false, mode: 'trial', daysLeft: daysLeft, label: `${daysLeft} day${daysLeft === 1 ? '' : 's'} left in your 14-day free trial` };
+          return { isLocked: false, mode: 'trial', daysLeft: daysLeft, label: `${daysLeft} day${daysLeft === 1 ? '' : 's'} left in your free trial` };
         }
       }
-
       return { isLocked: false, mode: 'paid', label: 'Verified owner' };
     }
 
-    // ==========================================
-    // 2. NICHE FIELDS LOGIC (PURE FIRESTORE)
-    // ==========================================
     async function loadNicheFieldsFromFirestore(nicheSlug) {
       try {
         const doc = await db.collection('nicheFields').doc(nicheSlug).get();
@@ -387,21 +352,18 @@
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
       const cleanSlug = nicheSlug.toLowerCase().trim();
-      console.log("🔍 Attempting to load niche fields for:", cleanSlug);
       let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
-        containerElement.innerHTML = '<p style="color:#64748b;">No specific fields found for "' + cleanSlug + '". You can still edit basic details above.</p>';
+        containerElement.innerHTML = '<p style="color:#64748b;">No specific fields found for "' + cleanSlug + '".</p>';
         return { getValues: () => ({}) };
       }
 
-      const excludedKeywords = ['price', 'cost', 'rate', 'fee', 'pricing'];
-      fields = fields.filter(field => {
-        const name = (field.fieldName || '').toLowerCase();
-        const label = (field.label || '').toLowerCase();
-        if (excludedKeywords.some(kw => name.includes(kw) || label.includes(kw))) return false;
-        if (field.inputType === 'toggle') return false;
-        return true;
+      const excluded = ['price', 'cost', 'rate', 'fee', 'pricing'];
+      fields = fields.filter(f => {
+        const n = (f.fieldName || '').toLowerCase();
+        const l = (f.label || '').toLowerCase();
+        return !excluded.some(kw => n.includes(kw) || l.includes(kw)) && f.inputType !== 'toggle';
       });
 
       containerElement.innerHTML = '';
@@ -416,7 +378,6 @@
           const input = document.createElement('input');
           input.type = field.inputType;
           input.name = field.fieldName;
-          input.placeholder = field.placeholder || '';
           if (field.required) input.required = true;
           if (existingData && existingData[field.nicheSpecificKey] !== undefined) input.value = existingData[field.nicheSpecificKey];
           formGroup.appendChild(input);
@@ -433,27 +394,21 @@
           });
           formGroup.appendChild(select);
         } else if (field.inputType === 'checkbox-group') {
-          const checkboxContainer = document.createElement('div');
-          checkboxContainer.style.display = 'flex';
-          checkboxContainer.style.flexWrap = 'wrap';
-          checkboxContainer.style.gap = '0.5rem';
+          const cbBox = document.createElement('div');
+          cbBox.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.5rem;';
           (field.options || []).forEach(opt => {
-            const checkboxLabel = document.createElement('label');
-            checkboxLabel.style.display = 'flex';
-            checkboxLabel.style.alignItems = 'center';
-            checkboxLabel.style.gap = '0.25rem';
-            checkboxLabel.style.fontWeight = 'normal';
-            checkboxLabel.style.fontSize = '0.9rem';
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.value = opt;
-            checkbox.name = field.fieldName;
-            if (existingData && existingData[field.nicheSpecificKey] && existingData[field.nicheSpecificKey].includes(opt)) checkbox.checked = true;
-            checkboxLabel.appendChild(checkbox);
-            checkboxLabel.appendChild(document.createTextNode(opt));
-            checkboxContainer.appendChild(checkboxLabel);
+            const cbLabel = document.createElement('label');
+            cbLabel.style.cssText = 'display:flex; align-items:center; gap:0.25rem; font-weight:normal; font-size:0.9rem;';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = opt;
+            cb.name = field.fieldName;
+            if (existingData && existingData[field.nicheSpecificKey] && existingData[field.nicheSpecificKey].includes(opt)) cb.checked = true;
+            cbLabel.appendChild(cb);
+            cbLabel.appendChild(document.createTextNode(opt));
+            cbBox.appendChild(cbLabel);
           });
-          formGroup.appendChild(checkboxContainer);
+          formGroup.appendChild(cbBox);
         }
         containerElement.appendChild(formGroup);
       });
@@ -477,9 +432,6 @@
       };
     }
 
-    // ==========================================
-    // 3. COORDINATES HELPERS
-    // ==========================================
     function readCoordinates() {
       const latRaw = document.getElementById('bizLat').value.trim();
       const lngRaw = document.getElementById('bizLng').value.trim();
@@ -487,25 +439,23 @@
       const lat = parseFloat(latRaw);
       const lng = parseFloat(lngRaw);
       if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        return { ok: false, error: 'Coordinates are not valid. Latitude must be between -90 and 90, Longitude between -180 and 180.' };
+        return { ok: false, error: 'Coordinates are not valid. Lat (-90 to 90), Lng (-180 to 180).' };
       }
-      return { ok: true, value: { lat: lat, lng: lng } };
+      return { ok: true, value: { lat, lng } };
     }
 
     function previewMap() {
       const c = readCoordinates();
-      if (!c.ok) { alert(c.error); return; }
-      if (!c.value) { alert('Enter latitude and longitude first.'); return; }
+      if (!c.ok) return alert(c.error);
+      if (!c.value) return alert('Enter latitude and longitude first.');
       window.open('https://www.google.com/maps?q=' + c.value.lat + ',' + c.value.lng, '_blank');
     }
 
-    // ==========================================
-    // 4. GALLERY HELPERS (PHASE B — IMAGES PROJECT)
-    // ==========================================
-    function compressImageToBase64(file, maxWidth = 800, quality = 0.7) {
+    // High quality client compression: 1600px wide, JPEG 0.88
+    function compressImageToBase64(file, maxWidth = 1600, quality = 0.88) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Could not read selected file.'));
+        reader.onerror = () => reject(new Error('Could not read image file.'));
         reader.onload = (e) => {
           const img = new Image();
           img.onerror = () => reject(new Error('Invalid image file.'));
@@ -521,8 +471,7 @@
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve(dataUrl.split(',')[1]);
+            resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
           };
           img.src = e.target.result;
         };
@@ -530,13 +479,33 @@
       });
     }
 
+    async function loadNicheGalleryCategories(nicheSlug, nicheName) {
+      const chipsBox = document.getElementById('presetChipsContainer');
+      try {
+        const fn = functions.httpsCallable('getNicheGalleryCategories');
+        const res = await fn({ nicheSlug, nicheName });
+        const cats = (res.data && res.data.categories) || [];
+        if (cats.length === 0) {
+          chipsBox.innerHTML = '<span style="font-size:12px; color:#64748b;">Type a category name above to start your gallery.</span>';
+          return;
+        }
+        chipsBox.innerHTML = cats.map(c => `
+          <button type="button" class="preset-chip" onclick="addGalleryCategory('${c.replace(/'/g, "\\'")}')">+ ${c}</button>
+        `).join('');
+      } catch (err) {
+        console.warn('Could not load AI categories:', err);
+        chipsBox.innerHTML = `
+          <button type="button" class="preset-chip" onclick="addGalleryCategory('Exterior')">+ Exterior</button>
+          <button type="button" class="preset-chip" onclick="addGalleryCategory('Interior')">+ Interior</button>
+          <button type="button" class="preset-chip" onclick="addGalleryCategory('Services')">+ Services</button>
+        `;
+      }
+    }
+
     function addGalleryCategoryFromInput() {
       const input = document.getElementById('newCategoryInput');
       const name = (input.value || '').trim();
-      if (!name) {
-        alert('Please enter a category name first.');
-        return;
-      }
+      if (!name) return alert('Enter category name first.');
       addGalleryCategory(name);
       input.value = '';
     }
@@ -544,21 +513,15 @@
     function addGalleryCategory(categoryName) {
       const cleanName = String(categoryName || '').trim();
       if (!cleanName) return null;
-
       const container = document.getElementById('galleryCategoriesContainer');
-      const existingCards = container.querySelectorAll('.gallery-cat-card');
-
-      // Avoid duplicate category cards (case-insensitive)
-      for (const card of existingCards) {
+      const existing = container.querySelectorAll('.gallery-cat-card');
+      for (const card of existing) {
         if ((card.dataset.category || '').toLowerCase() === cleanName.toLowerCase()) {
           card.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return card;
         }
       }
-
-      if (existingCards.length === 0) {
-        container.innerHTML = '';
-      }
+      if (existing.length === 0) container.innerHTML = '';
 
       const card = document.createElement('div');
       card.className = 'gallery-cat-card';
@@ -566,25 +529,10 @@
 
       const header = document.createElement('div');
       header.className = 'gallery-cat-header';
-
-      const title = document.createElement('h4');
-      title.textContent = cleanName;
-
-      const removeCatBtn = document.createElement('button');
-      removeCatBtn.type = 'button';
-      removeCatBtn.className = 'btn-danger-sm';
-      removeCatBtn.textContent = 'Remove Category';
-      removeCatBtn.onclick = () => {
-        const count = card.querySelectorAll('.gallery-thumb-item').length;
-        if (count > 0 && !confirm(`Remove "${cleanName}" and its ${count} photo(s)?`)) return;
-        card.remove();
-        if (container.querySelectorAll('.gallery-cat-card').length === 0) {
-          container.innerHTML = '<p style="color:#64748b; font-size:14px;">No photo categories yet. Click a suggestion above or add your own category.</p>';
-        }
-      };
-
-      header.appendChild(title);
-      header.appendChild(removeCatBtn);
+      header.innerHTML = `
+        <h4 style="margin:0; color:var(--primary); font-size:16px;">${cleanName}</h4>
+        <button type="button" class="btn-danger-sm" onclick="removeCategoryCard(this, '${cleanName}')">Remove Category</button>
+      `;
 
       const uploadRow = document.createElement('div');
       uploadRow.className = 'gallery-upload-row';
@@ -616,36 +564,29 @@
       card.appendChild(header);
       card.appendChild(uploadRow);
       card.appendChild(grid);
-
       container.appendChild(card);
       return card;
+    }
+
+    function removeCategoryCard(btn, name) {
+      const card = btn.closest('.gallery-cat-card');
+      const count = card.querySelectorAll('.gallery-thumb-item').length;
+      if (count > 0 && !confirm(`Remove "${name}" and its ${count} photo(s)?`)) return;
+      card.remove();
+      const container = document.getElementById('galleryCategoriesContainer');
+      if (container.querySelectorAll('.gallery-cat-card').length === 0) {
+        container.innerHTML = '<p style="color:#64748b; font-size:14px;">No photo categories yet. Click a suggestion above or add your own category.</p>';
+      }
     }
 
     function appendThumb(grid, src, alt) {
       const item = document.createElement('div');
       item.className = 'gallery-thumb-item';
-
-      const removeBtn = document.createElement('button');
-      removeBtn.type = 'button';
-      removeBtn.className = 'gallery-remove-photo';
-      removeBtn.title = 'Remove photo';
-      removeBtn.textContent = '×';
-      removeBtn.onclick = () => item.remove();
-
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = alt || '';
-      img.loading = 'lazy';
-
-      const altInput = document.createElement('input');
-      altInput.type = 'text';
-      altInput.className = 'alt-input';
-      altInput.placeholder = 'Photo description (alt text)';
-      altInput.value = alt || '';
-
-      item.appendChild(removeBtn);
-      item.appendChild(img);
-      item.appendChild(altInput);
+      item.innerHTML = `
+        <button type="button" class="gallery-remove-photo" title="Remove photo" onclick="this.parentElement.remove()">×</button>
+        <img src="${src}" alt="${alt || ''}" loading="lazy">
+        <input type="text" class="alt-input" placeholder="Photo description" value="${alt || ''}">
+      `;
       grid.appendChild(item);
     }
 
@@ -658,14 +599,14 @@
       if (saveBtn) saveBtn.disabled = true;
 
       const uploadFn = functions.httpsCallable('uploadGalleryPhotoToImages');
-      const bizName = (document.getElementById('bizName').value || (currentListing && currentListing.name) || '').trim();
+      const bizName = (document.getElementById('bizName').value || '').trim();
 
       try {
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
           statusSpan.textContent = `Uploading ${i + 1} of ${files.length}...`;
           try {
-            const base64 = await compressImageToBase64(file, 800, 0.7);
+            const base64 = await compressImageToBase64(file, 1600, 0.88);
             const result = await uploadFn({
               directoryId: dirId,
               listingId: listingId,
@@ -687,9 +628,7 @@
       } finally {
         fileInput.value = '';
         activeGalleryUploads = Math.max(0, activeGalleryUploads - 1);
-        if (activeGalleryUploads === 0 && saveBtn) {
-          saveBtn.disabled = false;
-        }
+        if (activeGalleryUploads === 0 && saveBtn) saveBtn.disabled = false;
       }
     }
 
@@ -705,10 +644,8 @@
         const card = addGalleryCategory(cat.category);
         if (!card) return;
         const grid = card.querySelector('.gallery-thumbs-grid');
-        (cat.photos || []).forEach(photo => {
-          if (photo && photo.src) {
-            appendThumb(grid, photo.src, photo.alt || cat.category);
-          }
+        (cat.photos || []).forEach(p => {
+          if (p && p.src) appendThumb(grid, p.src, p.alt || cat.category);
         });
       });
     }
@@ -730,16 +667,11 @@
             });
           }
         });
-        if (photos.length > 0) {
-          gallery.push({ category, photos });
-        }
+        if (photos.length > 0) gallery.push({ category, photos });
       });
       return gallery;
     }
 
-    // ==========================================
-    // 5. INITIALIZATION & DATA LOADING
-    // ==========================================
     auth.onAuthStateChanged(async user => {
       if (!user) return window.location.href = 'index.html';
       if (!dirId || !listingId) return alert("Invalid link.");
@@ -750,6 +682,7 @@
         
         const dirData = dirDoc.data();
         currentDirNiche = dirData.nicheDisplay || '';
+        currentNicheSlug = String(dirData.nicheSlug || dirData.niche || dirData.directory || dirId).toLowerCase().trim();
         currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
         
         if (!currentListing) return alert("Listing not found.");
@@ -779,14 +712,14 @@
 
           if (draftData) {
             const cnt = Number(draftData.editCount || 1);
-            bannerTextEl.textContent = `You are editing your pending draft (${cnt} saved edit${cnt === 1 ? '' : 's'}). Changes will publish when payment is approved.`;
+            bannerTextEl.textContent = `Editing pending draft (${cnt} saved edit${cnt === 1 ? '' : 's'}). Publishes when payment is approved.`;
           } else {
-            bannerTextEl.textContent = 'Any changes you save here will be stored as a draft until your annual payment is approved.';
+            bannerTextEl.textContent = 'Changes you save will be stored as a draft until annual payment is approved.';
           }
         } else if (standing.mode === 'trial') {
           bannerEl.className = 'locked-banner trial';
           bannerTitleEl.textContent = `⏳ Free Trial Active — ${standing.label}`;
-          bannerTextEl.textContent = 'Your page is live! You can already pay for your annual subscription whenever you are ready.';
+          bannerTextEl.textContent = 'Your page is live! You can activate your 1-year plan whenever you are ready.';
           bannerPayBtn.textContent = '💳 Pay Now';
           bottomPayBtn.textContent = '💳 Pay Now (Activate 1-Year Plan)';
         } else {
@@ -796,10 +729,6 @@
           bannerPayBtn.textContent = '💳 Renew / Pay';
           bottomPayBtn.textContent = '💳 Renew / Pay Annual Plan';
         }
-
-        let nicheSlug = dirData.nicheSlug || dirData.niche || dirData.directory || dirData.slug || dirId;
-        nicheSlug = String(nicheSlug).toLowerCase().trim();
-        console.log("🎯 Extracted Niche Slug:", nicheSlug);
 
         document.getElementById('bizName').value = formSource.name || '';
         document.getElementById('bizPhone').value = formSource.phone || '';
@@ -819,69 +748,34 @@
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        const nicheDataSource = formSource.nicheSpecific || currentListing.nicheSpecific || {};
-        if (nicheSlug) {
-          nicheFormController = await renderNicheForm(nicheSlug, document.getElementById('nicheFieldsContainer'), nicheDataSource);
-        } else {
-          document.getElementById('nicheFieldsContainer').innerHTML = '<p style="color: #64748b;">No niche specified for this listing.</p>';
-        }
+        nicheFormController = await renderNicheForm(currentNicheSlug, document.getElementById('nicheFieldsContainer'), formSource.nicheSpecific || currentListing.nicheSpecific || {});
 
-        // Load gallery (from draft if locked and draft has gallery, otherwise live gallery)
-        const gallerySource = (draftData && Array.isArray(draftData.gallery))
-          ? draftData.gallery
-          : (currentListing.gallery || []);
+        // Load AI / Firestore dynamic gallery categories for this niche
+        loadNicheGalleryCategories(currentNicheSlug, currentDirNiche);
+
+        // Populate gallery (draft gallery if locked & draft exists, else live)
+        const gallerySource = (draftData && Array.isArray(draftData.gallery)) ? draftData.gallery : (currentListing.gallery || []);
         populateGallery(gallerySource);
 
-        // Preview always shows LIVE published content
-        const summaryText = currentListing.summary;
-        const faqsText = currentListing.faqs;
-        const blogText = currentListing.blog;
-
-        document.getElementById('previewSummary').textContent = summaryText ? (summaryText.length > 150 ? summaryText.substring(0, 150) + '...' : summaryText) : 'No summary provided.';
-
-        let faqsDisplay = 'No FAQs provided.';
-        if (faqsText) {
-            if (Array.isArray(faqsText)) {
-                faqsDisplay = faqsText.map(f => f.q || f.question || '').filter(Boolean).join('; ');
-            } else if (typeof faqsText === 'string') {
-                faqsDisplay = faqsText.length > 150 ? faqsText.substring(0, 150) + '...' : faqsText;
-            } else {
-                faqsDisplay = 'FAQs data present.';
-            }
-        }
-        document.getElementById('previewFaqs').textContent = faqsDisplay;
-
-        document.getElementById('previewBlog').textContent = blogText ? (typeof blogText === 'string' ? (blogText.length > 100 ? blogText.substring(0, 100) + '...' : blogText) : 'Blog data present.') : 'No blog provided.';
+        document.getElementById('previewSummary').textContent = currentListing.summary || 'No summary provided.';
+        document.getElementById('previewFaqs').textContent = (currentListing.faqs && currentListing.faqs.length) ? `${currentListing.faqs.length} FAQs loaded.` : 'No FAQs.';
+        document.getElementById('previewBlog').textContent = currentListing.blog?.title || 'No blog review.';
 
         document.getElementById('loading').style.display = 'none';
         document.getElementById('formCard').style.display = 'block';
-        
       } catch (err) {
         console.error(err);
         alert("Error loading listing: " + err.message);
       }
     });
 
-    // ==========================================
-    // 6. SAVE FLOW
-    // ==========================================
     async function handleSave(e) {
       e.preventDefault();
-
-      if (activeGalleryUploads > 0) {
-        alert('Please wait for your photo uploads to finish before saving.');
-        return;
-      }
+      if (activeGalleryUploads > 0) return alert('Please wait for photo uploads to finish before saving.');
       
       const coordsResult = readCoordinates();
-      if (!coordsResult.ok) {
-        alert(coordsResult.error);
-        return;
-      }
+      if (!coordsResult.ok) return alert(coordsResult.error);
 
-      const nicheValues = nicheFormController ? nicheFormController.getValues() : {};
-      const galleryValues = getGalleryData();
-      
       formDataBeforeTypoCheck = {
         name: document.getElementById('bizName').value.trim(),
         phone: document.getElementById('bizPhone').value.trim(),
@@ -897,8 +791,8 @@
           instagram: document.getElementById('socialInstagram').value.trim(),
           twitter: document.getElementById('socialTwitter').value.trim()
         },
-        nicheSpecific: nicheValues,
-        gallery: galleryValues
+        nicheSpecific: nicheFormController ? nicheFormController.getValues() : {},
+        gallery: getGalleryData()
       };
 
       const btn = document.getElementById('saveBtn');
@@ -927,32 +821,19 @@
           await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
         }
       } catch (err) {
-        console.error("Typo check failed, proceeding with original data:", err);
+        console.warn("Typo check skipped:", err);
         await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
       }
     }
 
     function showTypoModal(issues) {
       const list = document.getElementById('typoCorrectionsList');
-      list.innerHTML = '';
-      issues.forEach(c => {
-        const div = document.createElement('div');
-        div.className = 'correction-item';
-        const strong = document.createElement('strong');
-        strong.textContent = (c.field || '') + ':';
-        const origSpan = document.createElement('span');
-        origSpan.className = 'original';
-        origSpan.textContent = c.original || '';
-        const corrSpan = document.createElement('span');
-        corrSpan.className = 'corrected';
-        corrSpan.textContent = c.corrected || '';
-        div.appendChild(strong);
-        div.appendChild(document.createElement('br'));
-        div.appendChild(origSpan);
-        div.appendChild(document.createTextNode(' → '));
-        div.appendChild(corrSpan);
-        list.appendChild(div);
-      });
+      list.innerHTML = issues.map(c => `
+        <div class="correction-item">
+          <strong>${c.field}:</strong><br>
+          <span class="original">${c.original}</span> → <span class="corrected">${c.corrected}</span>
+        </div>
+      `).join('');
       document.getElementById('typoModal').style.display = 'flex';
     }
 
@@ -964,18 +845,12 @@
     function acceptCorrections() {
       document.getElementById('typoModal').style.display = 'none';
       if (pendingCorrections && pendingCorrections.corrected) {
-        const corrected = pendingCorrections.corrected;
-        if (corrected.name) formDataBeforeTypoCheck.name = corrected.name;
-        if (corrected.summary) formDataBeforeTypoCheck.summary = corrected.summary;
-        if (corrected.directions) formDataBeforeTypoCheck.directions = corrected.directions;
-        if (corrected.hours) formDataBeforeTypoCheck.hours = corrected.hours;
+        const c = pendingCorrections.corrected;
+        if (c.name) { formDataBeforeTypoCheck.name = c.name; document.getElementById('bizName').value = c.name; }
+        if (c.summary) { formDataBeforeTypoCheck.summary = c.summary; document.getElementById('bizDesc').value = c.summary; }
+        if (c.directions) { formDataBeforeTypoCheck.directions = c.directions; document.getElementById('bizDirections').value = c.directions; }
+        if (c.hours) { formDataBeforeTypoCheck.hours = c.hours; document.getElementById('bizHours').value = c.hours; }
       }
-      
-      document.getElementById('bizName').value = formDataBeforeTypoCheck.name;
-      document.getElementById('bizDesc').value = formDataBeforeTypoCheck.summary;
-      document.getElementById('bizDirections').value = formDataBeforeTypoCheck.directions;
-      document.getElementById('bizHours').value = formDataBeforeTypoCheck.hours;
-      
       executeSaveAndAIPipeline(formDataBeforeTypoCheck);
     }
 
@@ -986,14 +861,13 @@
 
       if (isLockedListing) {
         document.getElementById('loadingModalTitle').textContent = '💾 Saving Draft...';
-        document.getElementById('loadingModalBody').textContent = 'Storing your updates safely in your draft.';
-        document.getElementById('loadingModalSub').textContent = 'They will go live as soon as payment is approved.';
+        document.getElementById('loadingModalBody').textContent = 'Storing updates safely in your draft.';
+        document.getElementById('loadingModalSub').textContent = 'They will go live once payment is approved.';
       } else {
         document.getElementById('loadingModalTitle').textContent = '🔄 Updating Content...';
-        document.getElementById('loadingModalBody').textContent = 'Saving your data and regenerating Summary, FAQs, and Blog.';
+        document.getElementById('loadingModalBody').textContent = 'Saving data and regenerating Summary, FAQs, and Blog.';
         document.getElementById('loadingModalSub').textContent = 'This may take up to 30 seconds.';
       }
-
       document.getElementById('aiLoadingModal').style.display = 'flex';
 
       try {
@@ -1023,15 +897,12 @@
         if (pipelineResult.data && pipelineResult.data.savedAsDraft) {
           alert("Changes saved as draft! They will publish automatically when payment is approved.");
         } else if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
-          alert("Data saved successfully! \n\nNote: You have reached your 5 AI updates/month quota. Your content will update next month, but your core data changes are live.");
+          alert("Data saved successfully! (Monthly AI limit reached, core data & gallery are live.)");
         } else {
-          alert("Changes saved and content is regenerating! Your page will update within 6 hours.");
+          alert("Changes saved! Your public page and gallery will update shortly.");
         }
 
-        setTimeout(() => {
-          window.location.href = 'dashboard.html';
-        }, 3000);
-
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
       } catch (err) {
         console.error(err);
         document.getElementById('aiLoadingModal').style.display = 'none';
@@ -1041,9 +912,6 @@
       }
     }
 
-    // ==========================================
-    // 7. PAY TO UNLOCK / SUBSCRIBE MODAL
-    // ==========================================
     function openPayModal() {
       if (!currentListing) return;
       const amount = Number(currentListing.annualPriceKES) > 0 ? Number(currentListing.annualPriceKES) : 5000;
@@ -1051,11 +919,8 @@
       document.getElementById('payAmountText').textContent = 'KES ' + amount.toLocaleString('en-KE') + ' / year';
       document.getElementById('mpesaRefInput').value = '';
       document.getElementById('copyMpesaBtn').textContent = 'Copy';
-
-      const confirmBtn = document.getElementById('confirmPaidBtn');
-      confirmBtn.disabled = false;
-      confirmBtn.textContent = 'I have paid — notify Kedirectory';
-
+      document.getElementById('confirmPaidBtn').disabled = false;
+      document.getElementById('confirmPaidBtn').textContent = 'I have paid — notify Kedirectory';
       document.getElementById('payModal').style.display = 'flex';
     }
 
@@ -1070,9 +935,7 @@
         navigator.clipboard.writeText(num).then(() => {
           btn.textContent = 'Copied!';
           setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-        }).catch(() => {
-          alert('M-Pesa Number: 0741 986 556');
-        });
+        }).catch(() => alert('M-Pesa Number: 0741 986 556'));
       } else {
         alert('M-Pesa Number: 0741 986 556');
       }
@@ -1082,21 +945,15 @@
       const btn = document.getElementById('confirmPaidBtn');
       btn.disabled = true;
       btn.textContent = 'Sending notification...';
-
       try {
         const refCode = document.getElementById('mpesaRefInput').value.trim();
         const submitFn = functions.httpsCallable('submitPaymentRequest');
-        const res = await submitFn({
-          directoryId: dirId,
-          listingId: listingId,
-          mpesaReference: refCode
-        });
-
+        const res = await submitFn({ directoryId: dirId, listingId: listingId, mpesaReference: refCode });
         closePayModal();
-        alert((res.data && res.data.message) || 'Payment notification submitted! Our team will verify and unlock your listing shortly.');
+        alert((res.data && res.data.message) || 'Payment notification submitted!');
       } catch (err) {
-        console.error('Error submitting payment request:', err);
-        alert('Could not submit payment notification: ' + err.message);
+        console.error('Payment request error:', err);
+        alert('Could not submit notification: ' + err.message);
         btn.disabled = false;
         btn.textContent = 'I have paid — notify Kedirectory';
       }
