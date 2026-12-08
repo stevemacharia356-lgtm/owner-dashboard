@@ -170,6 +170,19 @@
           </div>
         </div>
 
+        <!-- About the Business / Owner Story (Phase C — Auto-chained E-E-A-T) -->
+        <div class="card">
+          <h2>📖 About the Business (Your Story)</h2>
+          <p style="font-size: 14px; color: #64748b; margin-bottom: 12px;">
+            Share your real experience — how you started, what you specialize in, local tips, or what makes guests feel welcome.
+            <strong>When you click Save, our AI automatically polishes your text</strong> and uses it behind the scenes to enrich your Summary, FAQs, Review Article, and AI Chat Assistant (never displayed raw on your public page).
+          </p>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="bizOwnerStory">Tell us your story (optional)</label>
+            <textarea id="bizOwnerStory" style="min-height: 140px;" placeholder="e.g., We started in 2018 as a family-run business. Customers love our fresh local meals, quiet environment, and friendly service..."></textarea>
+          </div>
+        </div>
+
         <!-- Location / Map -->
         <div class="card">
           <h2>📍 Business Location (Map)</h2>
@@ -254,7 +267,7 @@
   <div class="modal-overlay" id="aiLoadingModal">
     <div class="modal" style="text-align: center;">
       <h3 id="loadingModalTitle">🔄 Updating Content...</h3>
-      <p id="loadingModalBody">Saving your data and regenerating Summary, FAQs, and Blog.</p>
+      <p id="loadingModalBody">Polishing your story and regenerating Summary, FAQs, and Blog.</p>
       <p id="loadingModalSub" style="font-size: 12px; color: #64748b;">This may take up to 30 seconds.</p>
     </div>
   </div>
@@ -471,7 +484,6 @@
       window.open('https://www.google.com/maps?q=' + c.value.lat + ',' + c.value.lng, '_blank');
     }
 
-    // High quality client compression: 1600px wide, JPEG 0.88
     function compressImageToBase64(file, maxWidth = 1600, quality = 0.88) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -597,7 +609,7 @@
       header.className = 'gallery-cat-header';
       header.innerHTML = `
         <h4 style="margin:0; color:var(--primary); font-size:16px;">${cleanName}</h4>
-        <button type="button" class="btn-danger-sm" onclick="removeCategoryCard(this, '${cleanName}')">Remove Category</button>
+        <button type="button" class="btn-danger-sm" onclick="removeCategoryCard(this, '${cleanName.replace(/'/g, "\\'")}')">Remove Category</button>
       `;
 
       const uploadRow = document.createElement('div');
@@ -804,6 +816,7 @@
         document.getElementById('bizDesc').value = formSource.summary || '';
         document.getElementById('bizDirections').value = formSource.directions || '';
         document.getElementById('bizHours').value = formSource.hours || '';
+        document.getElementById('bizOwnerStory').value = formSource.ownerStory || formSource.ownerStoryRaw || '';
 
         const coords = formSource.coordinates || currentListing.coordinates || {};
         document.getElementById('bizLat').value = (coords.lat !== undefined && coords.lat !== null) ? coords.lat : '';
@@ -814,17 +827,13 @@
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        // Render main business photo (thumbnail)
         currentHeroThumbnail = currentListing.thumbnail || '';
         currentHeroThumbnailAlt = currentListing.thumbnailAlt || '';
         renderHeroThumbnailPreview(currentHeroThumbnail, currentHeroThumbnailAlt);
 
         nicheFormController = await renderNicheForm(currentNicheSlug, document.getElementById('nicheFieldsContainer'), formSource.nicheSpecific || currentListing.nicheSpecific || {});
-
-        // Load AI / Firestore dynamic gallery categories for this niche
         loadNicheGalleryCategories(currentNicheSlug, currentDirNiche);
 
-        // Populate gallery (draft gallery if locked & draft exists, else live)
         const gallerySource = (draftData && Array.isArray(draftData.gallery)) ? draftData.gallery : (currentListing.gallery || []);
         populateGallery(gallerySource);
 
@@ -856,6 +865,7 @@
         summary: document.getElementById('bizDesc').value.trim(),
         directions: document.getElementById('bizDirections').value.trim(),
         hours: document.getElementById('bizHours').value.trim(),
+        ownerStory: document.getElementById('bizOwnerStory').value.trim(),
         coordinates: coordsResult.value,
         socialLinks: {
           facebook: document.getElementById('socialFacebook').value.trim(),
@@ -938,7 +948,7 @@
         document.getElementById('loadingModalSub').textContent = 'They will go live once payment is approved.';
       } else {
         document.getElementById('loadingModalTitle').textContent = '🔄 Updating Content...';
-        document.getElementById('loadingModalBody').textContent = 'Saving data and regenerating Summary, FAQs, and Blog.';
+        document.getElementById('loadingModalBody').textContent = 'Polishing your story and regenerating Summary, FAQs, and Blog.';
         document.getElementById('loadingModalSub').textContent = 'This may take up to 30 seconds.';
       }
       document.getElementById('aiLoadingModal').style.display = 'flex';
@@ -957,6 +967,7 @@
             summary: data.summary,
             directions: data.directions,
             hours: data.hours,
+            ownerStory: data.ownerStory,
             ...(data.coordinates ? { coordinates: data.coordinates } : {}),
             socialLinks: data.socialLinks,
             nicheSpecific: data.nicheSpecific,
@@ -974,7 +985,7 @@
         } else if (pipelineResult.data && pipelineResult.data.quotaExceeded) {
           alert("Data saved successfully! (Monthly AI limit reached, core data & photos are live.)");
         } else {
-          alert("Changes saved! Your public page and gallery will update shortly.");
+          alert("Changes saved! Your story, summary, FAQs, review, and gallery are updating.");
         }
 
         setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
