@@ -3,57 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory | Owner Portal</title>
+  <title>Kedirectory Owners | Login</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .login-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-    h1 { color: var(--primary); margin-top: 0; font-size: 24px; text-align: center; }
-    p.subtitle { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 14px; }
-    .input-group { margin-bottom: 20px; }
-    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: var(--primary); }
-    input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; box-sizing: border-box; }
-    button { width: 100%; padding: 14px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-    button:hover { background-color: #1d4ed8; }
-    .divider { text-align: center; margin: 20px 0; color: #94a3b8; font-size: 12px; font-weight: 600; }
-    .secondary-btn { background-color: white; color: var(--primary); border: 1px solid var(--border); }
+    :root { 
+      --primary: #0f172a; 
+      --accent: #0066cc; 
+      --accent-hover: #004999;
+      --bg: #f8fafc; 
+      --text: #1e293b; 
+      --border: #e2e8f0; 
+      --radius: 12px;
+      --shadow: 0 4px 15px rgba(15, 23, 42, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+    
+    header { background: white; padding: 1.25rem 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); text-align: center; }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; gap: 0.5rem; }
+    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
+    
+    .container { max-width: 440px; margin: 3rem auto; padding: 0 1.25rem; width: 100%; flex: 1; }
+    
+    .login-card { background: white; padding: 2.25rem 2rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
+    h2 { color: var(--primary); margin-top: 0; font-size: 1.5rem; text-align: center; font-weight: 700; margin-bottom: 0.35rem; }
+    p.subtitle { text-align: center; color: #64748b; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    
+    .input-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--primary); }
+    input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; box-sizing: border-box; outline: none; transition: border-color 0.15s; }
+    input:focus { border-color: var(--accent); }
+    
+    button { width: 100%; padding: 13px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    button:hover { background-color: var(--accent-hover); }
+    button:disabled { background-color: #94a3b8; cursor: not-allowed; }
+    
+    .divider { text-align: center; margin: 18px 0; color: #94a3b8; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; }
+    
+    .secondary-btn { background-color: white; color: var(--primary); border: 1px solid var(--border); font-size: 0.95rem; }
     .secondary-btn:hover { background-color: #f1f5f9; }
-    .message { margin-top: 20px; padding: 12px; border-radius: 8px; font-size: 14px; text-align: center; display: none; }
-    .message.error { background: #fef2f2; color: #b91c1c; display: block; }
-    .message.success { background: #f0fdf4; color: #15803d; display: block; }
+    
+    .message { margin-top: 1.25rem; padding: 12px; border-radius: 8px; font-size: 0.9rem; text-align: center; display: none; }
+    .message.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; display: block; }
+    .message.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; display: block; }
+
+    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
+    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
+    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: white; }
   </style>
 </head>
 <body>
 
-  <div class="login-card">
-    <h1 id="formTitle">Welcome Back</h1>
-    <p class="subtitle" id="formSubtitle">Log in to manage your listings</p>
+  <header>
+    <h1><span>KE</span>Directory Owners</h1>
+  </header>
 
-    <div class="input-group">
-      <label>Email Address</label>
-      <input type="email" id="email" placeholder="you@example.com">
+  <div class="container">
+    <div class="login-card">
+      <h2 id="formTitle">Welcome Back</h2>
+      <p class="subtitle" id="formSubtitle">Log in to manage your listings</p>
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com">
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+      </div>
+
+      <button id="mainBtn" onclick="handleAuth()">Sign In</button>
+      
+      <div class="divider">OR</div>
+      
+      <button class="secondary-btn" onclick="sendMagicLink()">Email me a Magic Link</button>
+
+      <div style="text-align: center; margin-top: 1.25rem; font-size: 0.92rem;">
+        <span id="toggleText" style="color: #64748b;">Don't have an account? </span>
+        <a href="#" id="toggleLink" onclick="toggleAuthMode(event)" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign Up</a>
+      </div>
+
+      <div id="message" class="message"></div>
     </div>
-
-    <div class="input-group">
-      <label>Password</label>
-      <input type="password" id="password" placeholder="••••••••">
-    </div>
-
-    <button id="mainBtn" onclick="handleAuth()">Sign In</button>
-    
-    <div class="divider">OR</div>
-    
-    <button class="secondary-btn" onclick="sendMagicLink()">Email me a Magic Link</button>
-
-    <div style="text-align: center; margin-top: 20px; font-size: 14px;">
-      <span id="toggleText">Don't have an account? </span>
-      <a href="#" id="toggleLink" onclick="toggleAuthMode(event)" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign Up</a>
-    </div>
-
-    <div id="message" class="message"></div>
   </div>
+
+  <!-- Identical Kedirectory Navy Footer -->
+  <footer>
+    <div style="margin-bottom: 1.5rem;">
+      <h3>Kedirectory Helpline</h3>
+      <p>Need assistance finding a business or managing your listing?</p>
+      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
+    </div>
+
+    <div class="footer-bottom">
+      <div>
+        © 2026 Kedirectory. All rights reserved.
+      </div>
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
+        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
+        <a href="how-it-works.html" style="color: #38bdf8; font-weight: 600;">How It Works (Owner Guide)</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const firebaseConfig = {
@@ -74,7 +134,7 @@
       e.preventDefault();
       isSignUp = !isSignUp;
       document.getElementById('formTitle').textContent = isSignUp ? 'Create an Account' : 'Welcome Back';
-      document.getElementById('formSubtitle').textContent = isSignUp ? 'Start your 30-day free trial' : 'Log in to manage your listings';
+      document.getElementById('formSubtitle').textContent = isSignUp ? 'Start your 14-day free trial' : 'Log in to manage your listings';
       document.getElementById('mainBtn').textContent = isSignUp ? 'Sign Up' : 'Sign In';
       document.getElementById('toggleText').textContent = isSignUp ? 'Already have an account? ' : "Don't have an account? ";
       document.getElementById('toggleLink').textContent = isSignUp ? 'Log In' : 'Sign Up';
@@ -88,7 +148,7 @@
     }
 
     function handleAuth() {
-      const email = document.getElementById('email').value;
+      const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       if (!email || !password) return showMessage('Please enter email and password.', 'error');
 
@@ -107,7 +167,7 @@
     }
 
     function sendMagicLink() {
-      const email = document.getElementById('email').value;
+      const email = document.getElementById('email').value.trim();
       if (!email) return showMessage('Please enter your email address.', 'error');
       document.getElementById('mainBtn').disabled = true;
       const actionCodeSettings = { url: 'https://owner-dashboard-d723e.web.app/dashboard.html', handleCodeInApp: true };
