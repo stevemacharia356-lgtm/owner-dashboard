@@ -3,65 +3,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory | My Dashboard</title>
+  <title>Kedirectory Owners | My Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
-    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 12px; }
-    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
-    .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
-    .nav-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
-    .nav-link:hover { text-decoration: underline; }
-    button.logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    :root { 
+      --primary: #0f172a; 
+      --accent: #0066cc; 
+      --accent-hover: #004999;
+      --bg: #f8fafc; 
+      --text: #1e293b; 
+      --border: #e2e8f0; 
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.65; }
     
-    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 16px 20px; border-radius: 10px; margin-bottom: 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header { background: white; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
+    
+    .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .nav-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    .nav-link:hover { text-decoration: underline; }
+    button.logout { background: #ef4444; color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: background 0.15s; }
+    button.logout:hover { background: #dc2626; }
+    
+    .container { max-width: 900px; margin: 2.5rem auto; padding: 0 1.25rem; min-height: 60vh; }
+    
+    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.95rem; box-shadow: var(--shadow); }
     .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
     .status-banner.locked { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
     
-    .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
     .card-info { flex: 1; min-width: 240px; }
-    .card-info h3 { margin: 0 0 6px 0; color: var(--primary); }
-    .card-info p { margin: 4px 0; color: #64748b; font-size: 14px; }
-    .card-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 14px; display: inline-block; }
-    .btn:hover { background: #1d4ed8; }
+    .card-info h3 { margin: 0 0 0.35rem 0; color: var(--primary); font-size: 1.2rem; }
+    .card-info p { margin: 3px 0; color: #64748b; font-size: 0.9rem; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    
+    .btn { background: var(--accent); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.92rem; display: inline-block; transition: background 0.15s; }
+    .btn:hover { background: var(--accent-hover); }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-pay { background: #16a34a; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; }
     .btn-pay:hover { background: #15803d; }
-    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 9px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; }
     .btn-outline:hover { background: #f1f5f9; }
     
-    .badge-draft { display: inline-block; background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 6px; }
-    .badge-pending { display: inline-block; background: #fef3c7; color: #92400e; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 6px; }
-    .badge-rejected { display: inline-block; background: #fee2e2; color: #b91c1c; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+    .badge-draft { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
+    .badge-pending { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
+    .badge-rejected { display: inline-block; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
 
-    .no-listings { text-align: center; padding: 40px; background: white; border-radius: 12px; border: 2px dashed var(--border); }
+    .no-listings { text-align: center; padding: 3rem 2rem; background: white; border-radius: var(--radius); border: 2px dashed var(--border); box-shadow: var(--shadow); }
     .no-listings a { color: var(--accent); text-decoration: none; font-weight: 600; }
-    #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
+    #loading { text-align: center; padding: 4rem; font-size: 1.05rem; color: #64748b; }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; box-sizing: border-box; }
-    .modal { background: white; padding: 28px; border-radius: 12px; max-width: 460px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
-    .modal h3 { margin-top: 0; color: var(--primary); }
-    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 14px 0; }
-    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 10px; }
-    .copy-btn { background: #0f172a; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .form-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; box-sizing: border-box; margin-top: 6px; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; box-sizing: border-box; }
+    .modal { background: white; padding: 2rem; border-radius: 16px; max-width: 460px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+    .modal h3 { margin-top: 0; color: var(--primary); font-size: 1.3rem; }
+    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0; gap: 10px; font-size: 0.92rem; }
+    .copy-btn { background: var(--primary); color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .form-input { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; margin-top: 6px; outline: none; }
+    .form-input:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.25rem; flex-wrap: wrap; }
     .modal-actions button { flex: 1; }
+
+    /* Footer styled identical to kedirectory.co.ke */
+    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
+    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
+    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: white; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Kedirectory Owners</h1>
+    <h1><span>KE</span>Directory Owners</h1>
     <div class="user-info">
       <a href="how-it-works.html" class="nav-link">How It Works</a>
-      <span id="userEmail" style="font-size: 14px; color: #64748b;"></span>
+      <span id="userEmail" style="font-size: 0.9rem; color: #64748b;"></span>
       <button class="logout" onclick="logout()">Log Out</button>
     </div>
   </header>
@@ -72,32 +100,53 @@
     <div id="dashboardContent" style="display: none;">
       <div id="trialBanner" class="status-banner trial" style="display: none;"></div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2>My Listings</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.4rem; color: var(--primary);">My Claimed Listings</h2>
       </div>
 
       <div id="listingsContainer"></div>
     </div>
   </div>
 
+  <!-- Identical Kedirectory Navy Footer -->
+  <footer>
+    <div style="margin-bottom: 1.5rem;">
+      <h3>Kedirectory Helpline</h3>
+      <p>Need assistance managing your business listing or subscription?</p>
+      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
+    </div>
+
+    <div class="footer-bottom">
+      <div>
+        © 2026 Kedirectory. All rights reserved.
+      </div>
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
+        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
+        <a href="how-it-works.html" style="color: #38bdf8; font-weight: 600;">How It Works (Owner Guide)</a>
+      </div>
+    </div>
+  </footer>
+
   <!-- Pay to Unlock / Subscribe Modal -->
   <div class="modal-overlay" id="payModal">
     <div class="modal">
       <h3>💳 Pay for Annual Subscription</h3>
       <p id="payModalListingName" style="font-weight: 600; color: var(--primary); margin-bottom: 6px;"></p>
-      <p style="font-size: 14px; color: #475569; margin-top: 0;">
+      <p style="font-size: 0.9rem; color: #64748b; margin-top: 0;">
         Send your annual subscription via M-Pesa, then click the confirmation button below.
       </p>
 
       <div class="mpesa-box">
         <div class="mpesa-row">
           <span>Amount Due:</span>
-          <strong id="payAmountText" style="font-size: 17px; color: #15803d;">KES 5,000 / year</strong>
+          <strong id="payAmountText" style="font-size: 1.1rem; color: #15803d;">KES 5,000 / year</strong>
         </div>
         <div class="mpesa-row">
           <span>M-Pesa Number:</span>
           <span>
-            <strong style="font-size: 16px;">0741 986 556</strong>
+            <strong style="font-size: 1.05rem;">0741 986 556</strong>
             <button type="button" class="copy-btn" id="copyMpesaBtn" onclick="copyMpesaNumber()">Copy</button>
           </span>
         </div>
@@ -108,7 +157,7 @@
       </div>
 
       <div>
-        <label for="mpesaRefInput" style="font-size: 13px; font-weight: 600;">M-Pesa Confirmation Code (optional)</label>
+        <label for="mpesaRefInput" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">M-Pesa Confirmation Code (optional)</label>
         <input type="text" id="mpesaRefInput" class="form-input" placeholder="e.g., TLA8X29KPQ">
       </div>
 
@@ -166,7 +215,6 @@
         return { isLocked: false, mode: 'paid', label: '✅ Verified Owner — Active' };
       }
 
-      // rawLock null/undefined -> trial date decides
       if (listing.trialEndsAt) {
         const trialMs = new Date(listing.trialEndsAt).getTime();
         if (Number.isFinite(trialMs)) {
@@ -212,7 +260,6 @@
           });
         });
 
-        // Fetch owner's payment requests to show pending/rejected status cleanly
         let requestsByKey = {};
         try {
           const reqSnap = await db.collection('paymentRequests').where('ownerUid', '==', uid).get();
@@ -293,7 +340,7 @@
 
       banner.innerHTML = `
         <span>✅ <strong>All your claimed listings are active and unlocked.</strong></span>
-        <a href="how-it-works.html" style="color:#15803d; font-weight:600;">How Kedirectory Works →</a>
+        <a href="how-it-works.html" style="color:#15803d; font-weight:600;">How It Works →</a>
       `;
     }
 
