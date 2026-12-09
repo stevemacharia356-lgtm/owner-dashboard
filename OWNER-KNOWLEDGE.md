@@ -1,4 +1,4 @@
-# KNOWLEDGE.md — KEDIRECTORY OWNER DASHBOARD V1.9.1 (CURRENT STATE)
+# KNOWLEDGE.md — KEDIRECTORY OWNER DASHBOARD V1.9.2 (CURRENT STATE)
 
 PROJECT OVERVIEW
 A dedicated web app for Business Owners to claim their listings on Kedirectory, view their page, and manage their presence.
@@ -16,6 +16,12 @@ AUTHENTICATION
 Firebase Auth (Email/Password + Magic Link).
 Registration is open to anyone, but they cannot see or edit anything until they successfully claim a listing and it is approved by the Admin.
 
+ECOSYSTEM BRANDING (V1.9.2)
+All 5 Owner Dashboard pages (`index.html`, `dashboard.html`, `edit-listing.html`, `claim.html`, `how-it-works.html`) share the unified Kedirectory visual identity matching `kedirectory.co.ke`:
+- `KE` SVG favicon and white sticky-style header with blue `KE` badge (`#0066cc`) + `Directory Owners` branding.
+- Shared CSS design tokens (`--primary: #0f172a`, `--accent: #0066cc`, `--bg: #f8fafc`, `--border: #e2e8f0`, `--radius: 12px`, `--shadow`).
+- Identical dark navy (`#0f172a`) footer across every page featuring the Kedirectory Helpline (`0741 986 556`), copyright, and links to the Public Site, About, Privacy, and Owner Guide (`how-it-works.html`).
+
 THE CLAIM WORKFLOW
 Public Site: Owner sees their business on `kedirectory.co.ke` and clicks the orange "Claim this business" button.
 Redirect: Sent to `owners.kedirectory.co.ke/claim.html?dir={directoryId}&id={listingId}`.
@@ -24,11 +30,11 @@ Admin Approval: Admin reviews in Admin Dashboard and clicks "Approve". Triggers 
 Ownership: The Cloud Function injects the owner's `uid` into the listing's `ownerUid`, sets `verified: true`, starts the 14-day trial (`trialStartedAt`, `trialEndsAt`), sets `actionsLocked: null` (so Day 15 auto-locks unless paid), and initializes `aiUpdateCount: 0`.
 
 OWNER DASHBOARD PAGES
-`index.html` (Login/Register): Email/Password + Magic Link.
-`claim.html` (Claim Form): Fetches listing from URL params. Checks if already claimed. Submits claim to Firestore.
-`dashboard.html` (My Listings): Fetches directories + owner's `paymentRequests` (`firebase-functions-compat.js` 9.23.0). Shows live Standing Banner, listing cards with Position, Standing badges, Draft & Payment status badges, **Pay Now / Renew** buttons (visible on all claimed listings, even during active 14-day trial), **Pay for Annual Subscription** modal (`submitPaymentRequest`), and header link to `how-it-works.html`.
-`edit-listing.html` (Editor): Full form to edit Name, Main Business Photo (Cover/Thumbnail with live preview & immediate live update even when locked), Phone, WhatsApp, Email, Website, Hours, Social Links, Description, Directions, **About the Business (Your Story)**, Niche-Specific Fields, Coordinates (Lat/Lng), and Categorized Photo Gallery (with AI-suggested dynamic category chips). Supports Draft Mode when locked.
-`how-it-works.html` (Guide): Explains the 14-day free trial, what locks vs. what stays live on Google/kedirectory.co.ke, SEO & AI value, how to pay via M-Pesa (`0741 986 556`, Steve Macharia), and support contact details.
+`index.html` (Login/Register): Email/Password + Magic Link (`sendSignInLinkToEmail` + `isSignInWithEmailLink`), branded with `KE` header & navy footer.
+`claim.html` (Claim Form): Fetches listing from URL params. Checks if already claimed. Submits claim to Firestore (`claims` collection), branded with `KE` header & navy footer.
+`dashboard.html` (My Listings): Fetches directories + owner's `paymentRequests` (`firebase-functions-compat.js` 9.23.0). Shows live Standing Banner, listing cards with Position, Standing badges, Draft & Payment status badges, **Pay Now / Renew** buttons (visible on all claimed listings, even during active 14-day trial), **Pay for Annual Subscription** modal (`submitPaymentRequest`), and header link to `how-it-works.html`, branded with `KE` header & navy footer.
+`edit-listing.html` (Editor): Full form to edit Name, Main Business Photo (Cover/Thumbnail with live preview & immediate live update even when locked), Phone, WhatsApp, Email, Website, Hours, Social Links, Description, Directions, **About the Business (Your Story)**, Niche-Specific Fields, Coordinates (Lat/Lng), and Categorized Photo Gallery (with AI-suggested dynamic category chips). Supports Draft Mode when locked. Branded with `KE` header & navy footer.
+`how-it-works.html` (Guide): Explains the 14-day free trial, what locks vs. what stays live on Google/kedirectory.co.ke, SEO & AI value, how to pay via M-Pesa (`0741 986 556`, Steve Macharia), and support contact details, branded with dark hero, `KE` header & navy footer.
 
 NICHE FIELD SOURCE (V1.6)
 `edit-listing.html` reads niche-specific fields purely from Firestore `nicheFields/{nicheSlug}`. There are no hardcoded field arrays in the Owner Dashboard.
@@ -99,11 +105,11 @@ AI QUOTA TRACKING
 
 FOLDER STRUCTURE
 owner-dashboard/
-├── index.html — Login / Registration
-├── dashboard.html — My Listings, live Standing Banner, Draft/Payment badges, Pay Now modal
-├── claim.html — Claim submission page
-├── edit-listing.html — Editor: Main Business Photo, Owner Story, dynamic AI gallery chips, Firestore niche fields, Draft Mode + Pay modal
-├── how-it-works.html — Owner guide (14-day trial, locking rules, SEO/AI value, M-Pesa payment steps)
+├── index.html — Branded Login / Registration (Password + Magic Link)
+├── dashboard.html — Branded My Listings, live Standing Banner, Draft/Payment badges, Pay Now modal
+├── claim.html — Branded Claim submission page
+├── edit-listing.html — Branded Editor: Main Business Photo, Owner Story, dynamic AI gallery chips, Firestore niche fields, Draft Mode + Pay modal
+├── how-it-works.html — Branded Owner guide (14-day trial, locking rules, SEO/AI value, M-Pesa payment steps)
 ├── firebase.json — Hosting config
 ├── .firebaserc — Target config
 └── OWNER-KNOWLEDGE.md — This file
