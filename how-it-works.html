@@ -3,41 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory | How It Works</title>
+  <title>Kedirectory Owners | How It Works</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
-    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
-    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
-    .nav-links { display: flex; gap: 12px; align-items: center; }
-    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+    :root { 
+      --primary: #0f172a; 
+      --accent: #0066cc; 
+      --accent-hover: #004999;
+      --bg: #f8fafc; 
+      --text: #1e293b; 
+      --border: #e2e8f0; 
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.65; }
+    
+    header { background: white; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
+    
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
     .nav-links a:hover { text-decoration: underline; }
-    .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
-    .hero-card { background: white; border-radius: 12px; padding: 30px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    .hero-card h2 { margin-top: 0; color: var(--primary); font-size: 26px; }
-    .card { background: white; border-radius: 12px; padding: 25px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    .card h3 { margin-top: 0; color: var(--primary); font-size: 18px; }
-    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
-    .box-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; }
-    .box-red { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; }
-    .box-blue { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; }
-    .box-green h4 { margin: 0 0 8px 0; color: #15803d; }
-    .box-red h4 { margin: 0 0 8px 0; color: #b91c1c; }
-    .box-blue h4 { margin: 0 0 8px 0; color: #1d4ed8; }
-    ul { margin: 0; padding-left: 18px; }
-    li { margin-bottom: 6px; }
-    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
-    .steps li { counter-increment: step; padding: 10px 12px 10px 44px; position: relative; border-bottom: 1px solid #f1f5f9; }
+    
+    .container { max-width: 860px; margin: 2.5rem auto; padding: 0 1.25rem; min-height: 60vh; }
+    
+    .hero-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 2.5rem 2rem; color: white; box-shadow: 0 10px 30px rgba(15,23,42,0.15); margin-bottom: 1.5rem; }
+    .hero-card h2 { margin-top: 0; color: white; font-size: 1.75rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.75rem; }
+    .hero-card p { color: #94a3b8; font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 680px; }
+    
+    .card { background: white; border-radius: var(--radius); padding: 1.75rem; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+    .card h3 { margin-top: 0; color: var(--primary); font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; }
+    
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .box-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.25rem; }
+    .box-red { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 1.25rem; }
+    .box-blue { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1.25rem; }
+    .box-green h4 { margin: 0 0 0.5rem 0; color: #15803d; font-size: 1.05rem; }
+    .box-red h4 { margin: 0 0 0.5rem 0; color: #b91c1c; font-size: 1.05rem; }
+    .box-blue h4 { margin: 0 0 0.5rem 0; color: #1d4ed8; font-size: 1.05rem; }
+    
+    ul { margin: 0; padding-left: 1.25rem; }
+    li { margin-bottom: 0.4rem; font-size: 0.95rem; color: #334155; }
+    
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0.5rem 0 0 0; }
+    .steps li { counter-increment: step; padding: 0.75rem 0.75rem 0.75rem 3rem; position: relative; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; color: #334155; }
     .steps li:last-child { border-bottom: none; }
-    .steps li::before { content: counter(step); position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: white; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-    .btn { display: inline-block; background: var(--accent); color: white; padding: 11px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-    .btn:hover { background: #1d4ed8; }
+    .steps li::before { content: counter(step); position: absolute; left: 0.5rem; top: 0.75rem; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: white; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+    
+    .btn { display: inline-block; background: var(--accent); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: background 0.15s; }
+    .btn:hover { background: var(--accent-hover); }
+    
+    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
+    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
+    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: white; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Kedirectory Owners</h1>
+    <h1><span>KE</span>Directory Owners</h1>
     <div class="nav-links">
       <a href="dashboard.html">My Dashboard</a>
       <a href="index.html">Owner Login</a>
@@ -49,20 +79,21 @@
     <div class="hero-card">
       <h2>How Kedirectory Works for Business Owners</h2>
       <p>
-        Kedirectory connects Kenyan customers directly to verified local businesses through Google search,
+        Kedirectory connects Kenyan customers directly to verified local businesses through Google Search,
         clean location guides, and our AI Assistant — without middlemen or per-lead commissions.
       </p>
-      <a href="dashboard.html" class="btn">← Go to My Dashboard</a>
+      <a href="dashboard.html" class="btn">← Back to My Dashboard</a>
     </div>
 
     <div class="card">
       <h3>1. Your 14-Day Free Trial</h3>
-      <p>
+      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">
         Once your claim is approved by our team, your listing is <strong>100% unlocked for 14 days</strong>.
         During the trial you can:
       </p>
       <ul>
-        <li>Edit your business name, phone, WhatsApp, hours, directions, map pin, and niche amenities.</li>
+        <li>Edit your business name, cover photo, phone, WhatsApp, hours, directions, coordinates, and niche amenities.</li>
+        <li>Organize your photo gallery into custom or AI-suggested categories.</li>
         <li>Have our AI automatically write and update your Business Summary, FAQs, and full Review Article.</li>
         <li>Receive unlimited direct phone calls, WhatsApp chats, and Google Maps visits from customers.</li>
       </ul>
@@ -70,12 +101,13 @@
 
     <div class="card">
       <h3>2. What Locks vs. What Stays Live After Day 14</h3>
-      <p>If your 14-day trial (or annual plan) ends before renewal, your Google ranking is never deleted:</p>
+      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">If your 14-day trial (or annual plan) ends before renewal, your Google ranking is never deleted:</p>
       <div class="split">
         <div class="box-green">
           <h4>✅ What Stays Live</h4>
           <ul>
             <li>Your business page remains published on <strong>kedirectory.co.ke</strong> and Google Search.</li>
+            <li>Your main cover photo and gallery thumbnails stay visible so your page stays professional.</li>
             <li>Customers can still read your summary, amenities, FAQs, and review.</li>
             <li>Any edits you make in your dashboard are safely saved as a <strong>Draft</strong> so you never lose your work.</li>
           </ul>
@@ -84,8 +116,9 @@
           <h4>🔒 What Locks Until Renewal</h4>
           <ul>
             <li>Direct Call, WhatsApp, and Map direction links pause on the public page (visitors see the Kedirectory Helpline instead).</li>
+            <li>Full-size gallery photos pause behind the preview modal.</li>
             <li>The AI Chat Assistant stops sharing your phone/WhatsApp number.</li>
-            <li>New edits wait in your Draft until annual payment is approved.</li>
+            <li>New text and gallery edits wait in your Draft until annual payment is approved.</li>
           </ul>
         </div>
       </div>
@@ -106,9 +139,9 @@
 
     <div class="card">
       <h3>4. How to Unlock (Annual Payment via M-Pesa)</h3>
-      <p>The standard annual subscription is shown on your dashboard (typically <strong>KES 5,000 / year</strong>, or your custom listing rate).</p>
+      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">The standard annual subscription is shown on your dashboard (typically <strong>KES 5,000 / year</strong>, or your custom listing rate).</p>
       <ol class="steps">
-        <li>Log in to your <a href="dashboard.html">Owner Dashboard</a> and click <strong>Pay Now</strong> (or <strong>Pay to Unlock</strong> while editing).</li>
+        <li>Log in to your <a href="dashboard.html" style="color:var(--accent); font-weight:600;">Owner Dashboard</a> and click <strong>Pay Now</strong> (or <strong>Pay to Unlock</strong> while editing).</li>
         <li>Send the annual amount shown via M-Pesa to <strong>0741 986 556</strong> (Account Name: <strong>Steve Macharia</strong>).</li>
         <li>Click <strong>"I have paid — notify Kedirectory"</strong> inside the payment box (you can optionally paste your M-Pesa code).</li>
         <li>Our team verifies your payment and unlocks your page for <strong>1 full year</strong>. Any pending draft edits go live automatically!</li>
@@ -117,13 +150,34 @@
 
     <div class="card">
       <h3>5. Contact & Support</h3>
-      <p>Have questions about claiming, editing, or unlocking your listing? Reach us directly:</p>
+      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">Have questions about claiming, editing, or unlocking your listing? Reach us directly:</p>
       <ul>
         <li><strong>WhatsApp / Phone:</strong> 0741 986 556</li>
         <li><strong>Email:</strong> stevehungi356@gmail.com</li>
       </ul>
     </div>
   </div>
+
+  <!-- Identical Kedirectory Navy Footer -->
+  <footer>
+    <div style="margin-bottom: 1.5rem;">
+      <h3>Kedirectory Helpline</h3>
+      <p>Need assistance managing your business listing or subscription?</p>
+      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
+    </div>
+
+    <div class="footer-bottom">
+      <div>
+        © 2026 Kedirectory. All rights reserved.
+      </div>
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
+        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
+        <a href="dashboard.html" style="color: #38bdf8; font-weight: 600;">My Dashboard</a>
+      </div>
+    </div>
+  </footer>
 
 </body>
 </html>
