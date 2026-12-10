@@ -14,6 +14,7 @@
       --primary: #0f172a; 
       --accent: #0066cc; 
       --accent-hover: #004999;
+      --booking: #ea580c;
       --bg: #f8fafc; 
       --text: #1e293b; 
       --border: #e2e8f0; 
@@ -34,13 +35,27 @@
     button.logout { background: #ef4444; color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: background 0.15s; }
     button.logout:hover { background: #dc2626; }
     
-    .container { max-width: 900px; margin: 2.5rem auto; padding: 0 1.25rem; min-height: 60vh; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; min-height: 60vh; }
     
-    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.95rem; box-shadow: var(--shadow); }
+    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.95rem; box-shadow: var(--shadow); }
     .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
     .status-banner.locked { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-    
+
+    /* Wallet Summary Strip */
+    .wallet-strip { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border-radius: var(--radius); padding: 1.15rem 1.4rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow); }
+    .wallet-strip-metrics { display: flex; gap: 1.75rem; flex-wrap: wrap; align-items: center; }
+    .wallet-metric-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .wallet-metric-val { font-size: 1.35rem; font-weight: 800; color: white; }
+
+    /* Tabs */
+    .tabs-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
+    .tab-btn { background: transparent; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 700; font-size: 0.94rem; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: all 0.15s; }
+    .tab-btn:hover { background: #e2e8f0; color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .tab-badge { background: var(--booking); color: white; font-size: 0.75rem; padding: 0.1rem 0.48rem; border-radius: 999px; font-weight: 800; }
+
     .card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .card-stack { background: white; border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1rem; border: 1px solid var(--border); }
     .card-info { flex: 1; min-width: 240px; }
     .card-info h3 { margin: 0 0 0.35rem 0; color: var(--primary); font-size: 1.2rem; }
     .card-info p { margin: 3px 0; color: #64748b; font-size: 0.9rem; }
@@ -51,19 +66,35 @@
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; }
     .btn-pay:hover { background: #15803d; }
-    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; }
+    .btn-booking { background: var(--booking); color: white; border: none; padding: 0.6rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .btn-booking:hover { background: #c2410c; }
+    .btn-danger { background: #dc2626; color: white; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
     .btn-outline:hover { background: #f1f5f9; }
-    
+    .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.84rem; }
+
     .badge-draft { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
     .badge-pending { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
     .badge-rejected { display: inline-block; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
+    .badge-green { display: inline-block; background: #dcfce7; color: #15803d; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .badge-amber { display: inline-block; background: #fef3c7; color: #92400e; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .badge-blue { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .badge-gray { display: inline-block; background: #e2e8f0; color: #475569; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+
+    .filter-pills { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .pill-btn { background: white; border: 1px solid var(--border); padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: #475569; cursor: pointer; }
+    .pill-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .amt-chip { background: #f1f5f9; border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--primary); }
+    .amt-chip:hover { background: #e2e8f0; }
 
     .no-listings { text-align: center; padding: 3rem 2rem; background: white; border-radius: var(--radius); border: 2px dashed var(--border); box-shadow: var(--shadow); }
     .no-listings a { color: var(--accent); text-decoration: none; font-weight: 600; }
     #loading { text-align: center; padding: 4rem; font-size: 1.05rem; color: #64748b; }
 
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; box-sizing: border-box; }
-    .modal { background: white; padding: 2rem; border-radius: 16px; max-width: 460px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+    .modal { background: white; padding: 2rem; border-radius: 16px; max-width: 470px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
     .modal h3 { margin-top: 0; color: var(--primary); font-size: 1.3rem; }
     .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
     .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0; gap: 10px; font-size: 0.92rem; }
@@ -95,16 +126,77 @@
   </header>
 
   <div class="container">
-    <div id="loading">Loading your listings...</div>
+    <div id="loading">Loading your dashboard...</div>
     
     <div id="dashboardContent" style="display: none;">
       <div id="trialBanner" class="status-banner trial" style="display: none;"></div>
+      <div id="noWalletBookingBanner" class="status-banner locked" style="display: none;"></div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-        <h2 style="font-size: 1.4rem; color: var(--primary);">My Claimed Listings</h2>
+      <!-- SMS Wallet Strip -->
+      <div class="wallet-strip">
+        <div class="wallet-strip-metrics">
+          <div>
+            <div class="wallet-metric-label">SMS Wallet Balance</div>
+            <div class="wallet-metric-val" id="stripWalletBal">KES 0.00</div>
+          </div>
+          <div>
+            <div class="wallet-metric-label">Est. SMS Alerts Left</div>
+            <div class="wallet-metric-val" id="stripSmsLeft">0</div>
+          </div>
+          <div>
+            <div class="wallet-metric-label">SMS Sent This Month</div>
+            <div class="wallet-metric-val" id="stripSmsMonth">0</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up Wallet</button>
+          <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.1); color:white; border-color:rgba(255,255,255,0.25);" onclick="switchOwnerTab('wallet')">Statement →</button>
+        </div>
       </div>
 
-      <div id="listingsContainer"></div>
+      <!-- Navigation Tabs -->
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" id="tabBtnListings" onclick="switchOwnerTab('listings')">🏢 My Listings</button>
+        <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">📅 Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
+        <button type="button" class="tab-btn" id="tabBtnWallet" onclick="switchOwnerTab('wallet')">💳 SMS Wallet &amp; Statement</button>
+      </div>
+
+      <!-- TAB 1: MY LISTINGS -->
+      <div id="tabListings">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem;">
+          <h2 style="font-size: 1.35rem; color: var(--primary);">My Claimed Listings</h2>
+        </div>
+        <div id="listingsContainer"></div>
+      </div>
+
+      <!-- TAB 2: BOOKINGS -->
+      <div id="tabBookings" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
+          <h2 style="font-size: 1.35rem; color: var(--primary);">Customer Bookings</h2>
+          <button type="button" class="btn-outline btn-sm" onclick="refreshBookingsAndWallet()">↻ Refresh</button>
+        </div>
+        <div class="filter-pills" id="bookingFiltersBar"></div>
+        <div id="bookingsListContainer"></div>
+      </div>
+
+      <!-- TAB 3: WALLET & STATEMENT -->
+      <div id="tabWallet" style="display: none;">
+        <div class="card-stack">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h2 style="font-size:1.35rem; color:var(--primary); margin-bottom:0.25rem;">SMS Alert Wallet</h2>
+              <p style="color:#64748b; font-size:0.9rem;">Prepaid SMS credits are used only when booking alerts are texted to you and your customers. AI Chat remains free.</p>
+            </div>
+            <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up via M-Pesa</button>
+          </div>
+          <div id="walletPendingRequestsBox" style="margin-top:1rem;"></div>
+        </div>
+
+        <div class="card-stack">
+          <h3 style="margin-bottom:0.85rem; color:var(--primary);">Wallet Usage Statement</h3>
+          <div id="walletStatementContainer"><p style="color:#64748b;">Loading statement...</p></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -117,9 +209,7 @@
     </div>
 
     <div class="footer-bottom">
-      <div>
-        © 2026 Kedirectory. All rights reserved.
-      </div>
+      <div>© 2026 Kedirectory. All rights reserved.</div>
       <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
         <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
         <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
@@ -147,7 +237,7 @@
           <span>M-Pesa Number:</span>
           <span>
             <strong style="font-size: 1.05rem;">0741 986 556</strong>
-            <button type="button" class="copy-btn" id="copyMpesaBtn" onclick="copyMpesaNumber()">Copy</button>
+            <button type="button" class="copy-btn" id="copyMpesaBtn" onclick="copyMpesaNumber('copyMpesaBtn')">Copy</button>
           </span>
         </div>
         <div class="mpesa-row">
@@ -168,6 +258,70 @@
     </div>
   </div>
 
+  <!-- SMS Wallet Top-Up Modal -->
+  <div class="modal-overlay" id="walletTopUpModal">
+    <div class="modal">
+      <h3>📲 Top Up SMS Wallet</h3>
+      <p style="font-size: 0.9rem; color: #64748b; margin-top: 4px;">
+        Send any amount (min KES 10) via M-Pesa so you and your customers receive instant booking SMS alerts.
+      </p>
+
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.85rem;">
+        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(50)">KES 50</button>
+        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(100)">KES 100</button>
+        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(200)">KES 200</button>
+        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(500)">KES 500</button>
+      </div>
+
+      <div style="margin-top:0.75rem;">
+        <label for="walletTopUpAmtInput" style="font-size:0.85rem; font-weight:600; color:var(--primary);">Top-Up Amount (KES) *</label>
+        <input type="number" id="walletTopUpAmtInput" class="form-input" min="10" max="50000" value="100">
+      </div>
+
+      <div class="mpesa-box">
+        <div class="mpesa-row">
+          <span>M-Pesa Number:</span>
+          <span>
+            <strong style="font-size: 1.05rem;">0741 986 556</strong>
+            <button type="button" class="copy-btn" id="copyMpesaWalletBtn" onclick="copyMpesaNumber('copyMpesaWalletBtn')">Copy</button>
+          </span>
+        </div>
+        <div class="mpesa-row">
+          <span>Account Name:</span>
+          <strong>Steve Macharia</strong>
+        </div>
+        <div class="mpesa-row">
+          <span>SMS Rate:</span>
+          <strong id="modalSmsRateText">KES 1.00 / SMS</strong>
+        </div>
+      </div>
+
+      <div>
+        <label for="walletMpesaRefInput" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">M-Pesa Confirmation Code *</label>
+        <input type="text" id="walletMpesaRefInput" class="form-input" placeholder="e.g., UBK4X92P1">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="closeWalletTopUpModal()">Cancel</button>
+        <button type="button" class="btn-booking" id="confirmWalletTopUpBtn" onclick="submitWalletTopUpNotification()">I have paid — Top Up Wallet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Low Wallet Booking Response Modal -->
+  <div class="modal-overlay" id="lowWalletBookingModal">
+    <div class="modal">
+      <h3>⚠️ SMS Wallet Empty</h3>
+      <p id="lowWalletBookingText" style="font-size: 0.92rem; color: #475569; margin: 0.65rem 0 1rem 0;"></p>
+      <div style="display:flex; flex-direction:column; gap:0.65rem;">
+        <button type="button" class="btn-booking" onclick="closeLowWalletBookingModal(); openWalletTopUpModal();">💳 Top Up Wallet First</button>
+        <button type="button" class="btn-pay" id="btnConfirmViaWhatsApp" onclick="proceedBookingViaWhatsApp()">💬 Update Status &amp; Message Customer on WhatsApp (Free)</button>
+        <button type="button" class="btn-outline" id="btnConfirmWithoutSms" onclick="proceedBookingWithoutSms()">Update Status Without Sending SMS</button>
+        <button type="button" class="btn-outline" onclick="closeLowWalletBookingModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
@@ -184,7 +338,14 @@
     const functions = firebase.functions();
     let currentUser = null;
     let cachedListings = [];
+    let cachedBookings = [];
+    let cachedWallet = { balanceKES: 0, smsPriceKES: 1.00, smsSentThisMonth: 0 };
+    let cachedTransactions = [];
+    let cachedTopUps = [];
     let selectedPayListing = null;
+    let currentOwnerTab = 'listings';
+    let bookingFilter = 'all';
+    let pendingBookingActionContext = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -234,61 +395,372 @@
       if (user) {
         currentUser = user;
         document.getElementById('userEmail').textContent = user.email;
-        loadMyListings(user.uid);
+        loadAllOwnerData(user.uid);
       } else {
         window.location.href = 'index.html';
       }
     });
 
-    async function loadMyListings(uid) {
+    async function loadAllOwnerData(uid) {
       try {
-        const dirsSnapshot = await db.collection('directories').get();
-        let myListings = [];
-
-        dirsSnapshot.forEach(doc => {
-          const d = doc.data();
-          const listings = d.listings || [];
-          
-          listings.forEach(listing => {
-            if (listing.ownerUid === uid) {
-              myListings.push({ 
-                directoryId: doc.id, 
-                directoryName: (d.nicheDisplay || '') + ' in ' + (d.locationDisplay || ''), 
-                ...listing 
-              });
-            }
-          });
-        });
-
-        let requestsByKey = {};
-        try {
-          const reqSnap = await db.collection('paymentRequests').where('ownerUid', '==', uid).get();
-          const allReqs = [];
-          reqSnap.forEach(doc => allReqs.push({ id: doc.id, ...doc.data() }));
-          allReqs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-          allReqs.forEach(req => {
-            const key = req.directoryId + '::' + req.listingId;
-            if (!requestsByKey[key]) requestsByKey[key] = req;
-          });
-        } catch (reqErr) {
-          console.warn('Could not load payment requests:', reqErr);
-        }
-
-        cachedListings = myListings.map(l => ({
-          ...l,
-          standing: getListingStanding(l),
-          latestRequest: requestsByKey[l.directoryId + '::' + (l.id || l.slug)] || requestsByKey[l.directoryId + '::' + l.slug] || null
-        }));
-
-        renderStatusBanner(cachedListings);
-        renderListings(cachedListings);
+        await Promise.all([
+          loadMyListings(uid),
+          loadWalletAndStatement(uid),
+          loadOwnerBookings(uid)
+        ]);
         document.getElementById('loading').style.display = 'none';
         document.getElementById('dashboardContent').style.display = 'block';
       } catch (err) {
-        console.error("Error fetching listings:", err);
-        document.getElementById('loading').textContent = "Error loading listings. Please refresh.";
+        console.error('Dashboard load error:', err);
+        document.getElementById('loading').textContent = 'Error loading dashboard. Please refresh.';
       }
+    }
+
+    async function refreshBookingsAndWallet() {
+      if (!currentUser) return;
+      await Promise.all([
+        loadWalletAndStatement(currentUser.uid),
+        loadOwnerBookings(currentUser.uid)
+      ]);
+    }
+
+    function switchOwnerTab(tab) {
+      currentOwnerTab = tab;
+      document.getElementById('tabListings').style.display = tab === 'listings' ? 'block' : 'none';
+      document.getElementById('tabBookings').style.display = tab === 'bookings' ? 'block' : 'none';
+      document.getElementById('tabWallet').style.display = tab === 'wallet' ? 'block' : 'none';
+
+      document.getElementById('tabBtnListings').classList.toggle('active', tab === 'listings');
+      document.getElementById('tabBtnBookings').classList.toggle('active', tab === 'bookings');
+      document.getElementById('tabBtnWallet').classList.toggle('active', tab === 'wallet');
+    }
+
+    async function loadMyListings(uid) {
+      const dirsSnapshot = await db.collection('directories').get();
+      let myListings = [];
+
+      dirsSnapshot.forEach(doc => {
+        const d = doc.data();
+        const listings = d.listings || [];
+        listings.forEach(listing => {
+          if (listing.ownerUid === uid) {
+            myListings.push({
+              directoryId: doc.id,
+              directoryName: (d.nicheDisplay || '') + ' in ' + (d.locationDisplay || ''),
+              ...listing
+            });
+          }
+        });
+      });
+
+      let requestsByKey = {};
+      try {
+        const reqSnap = await db.collection('paymentRequests').where('ownerUid', '==', uid).get();
+        const allReqs = [];
+        reqSnap.forEach(doc => allReqs.push({ id: doc.id, ...doc.data() }));
+        allReqs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        allReqs.forEach(req => {
+          const key = req.directoryId + '::' + req.listingId;
+          if (!requestsByKey[key]) requestsByKey[key] = req;
+        });
+      } catch (reqErr) {
+        console.warn('Could not load payment requests:', reqErr);
+      }
+
+      cachedListings = myListings.map(l => ({
+        ...l,
+        standing: getListingStanding(l),
+        latestRequest: requestsByKey[l.directoryId + '::' + (l.id || l.slug)] || requestsByKey[l.directoryId + '::' + l.slug] || null
+      }));
+
+      renderStatusBanner(cachedListings);
+      renderListings(cachedListings);
+    }
+
+    async function loadWalletAndStatement(uid) {
+      try {
+        const [wDoc, txSnap, topUpSnap] = await Promise.all([
+          db.collection('wallets').doc(uid).get(),
+          db.collection('walletTransactions').where('ownerUid', '==', uid).limit(100).get(),
+          db.collection('walletTopUpRequests').where('ownerUid', '==', uid).limit(30).get()
+        ]);
+
+        cachedWallet = wDoc.exists ? wDoc.data() : { balanceKES: 0, smsPriceKES: 1.00, smsSentThisMonth: 0 };
+        cachedTransactions = [];
+        txSnap.forEach(doc => cachedTransactions.push({ id: doc.id, ...doc.data() }));
+        cachedTransactions.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+        cachedTopUps = [];
+        topUpSnap.forEach(doc => cachedTopUps.push({ id: doc.id, ...doc.data() }));
+        cachedTopUps.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      } catch (err) {
+        console.warn('Could not load wallet data:', err);
+      }
+
+      renderWalletStripAndTab();
+    }
+
+    function renderWalletStripAndTab() {
+      const bal = Number(cachedWallet.balanceKES || 0);
+      const price = Number(cachedWallet.smsPriceKES || 1.00) > 0 ? Number(cachedWallet.smsPriceKES || 1.00) : 1.00;
+      const curMonth = new Date().toISOString().slice(0, 7);
+      const smsMonth = cachedWallet.monthKey === curMonth ? Number(cachedWallet.smsSentThisMonth || 0) : 0;
+      const smsLeft = Math.floor(bal / price);
+
+      document.getElementById('stripWalletBal').textContent = 'KES ' + bal.toFixed(2);
+      document.getElementById('stripSmsLeft').textContent = String(smsLeft);
+      document.getElementById('stripSmsMonth').textContent = String(smsMonth);
+      document.getElementById('modalSmsRateText').textContent = 'KES ' + price.toFixed(2) + ' / SMS';
+
+      // Top-up requests status
+      const topBox = document.getElementById('walletPendingRequestsBox');
+      const pendingTopUps = cachedTopUps.filter(t => t.status === 'pending');
+      if (pendingTopUps.length > 0) {
+        topBox.innerHTML = pendingTopUps.map(t => `
+          <div style="background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:0.75rem 1rem; border-radius:8px; margin-bottom:0.5rem; font-size:0.9rem;">
+            ⏳ <strong>Top-Up Pending Verification:</strong> KES ${Number(t.amountKES || 0).toFixed(2)} (M-Pesa: ${escapeHtml(t.mpesaReference || '-')})
+          </div>
+        `).join('');
+      } else {
+        topBox.innerHTML = '';
+      }
+
+      // Statement
+      const stmtBox = document.getElementById('walletStatementContainer');
+      if (cachedTransactions.length === 0) {
+        stmtBox.innerHTML = '<p style="color:#64748b;">No wallet transactions yet. Once you top up or receive SMS alerts, every entry appears here.</p>';
+        return;
+      }
+
+      stmtBox.innerHTML = cachedTransactions.map(tx => {
+        const isCredit = tx.type === 'credit';
+        const sign = isCredit ? '+' : '-';
+        const color = isCredit ? '#15803d' : '#b91c1c';
+        const dt = tx.createdAt ? new Date(tx.createdAt).toLocaleString('en-KE') : '-';
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.75rem 0; border-bottom:1px solid var(--border); font-size:0.9rem;">
+            <div>
+              <strong style="color:${color};">${sign}KES ${Number(tx.amountKES || 0).toFixed(2)}</strong>
+              <span style="margin-left:0.5rem; color:var(--primary);">${escapeHtml(tx.description || '')}</span>
+            </div>
+            <div style="color:#64748b; font-size:0.84rem;">
+              Balance: <strong>KES ${Number(tx.balanceAfterKES || 0).toFixed(2)}</strong> · ${escapeHtml(dt)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadOwnerBookings(uid) {
+      try {
+        const snap = await db.collection('bookings').where('ownerUid', '==', uid).limit(100).get();
+        cachedBookings = [];
+        snap.forEach(doc => cachedBookings.push({ id: doc.id, ...doc.data() }));
+        cachedBookings.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      } catch (err) {
+        console.warn('Could not load bookings:', err);
+      }
+      renderBookingsTab();
+    }
+
+    function renderBookingsTab() {
+      const pendingCount = cachedBookings.filter(b => b.status === 'pending').length;
+      const badge = document.getElementById('pendingBookingsBadge');
+      if (pendingCount > 0) {
+        badge.style.display = 'inline-block';
+        badge.textContent = String(pendingCount);
+      } else {
+        badge.style.display = 'none';
+      }
+
+      // Check for bookings that arrived with empty wallet
+      const missedSmsBookings = cachedBookings.filter(b => b.status === 'pending' && b.smsOwnerStatus === 'no_wallet');
+      const alertBanner = document.getElementById('noWalletBookingBanner');
+      if (missedSmsBookings.length > 0 && Number(cachedWallet.balanceKES || 0) < Number(cachedWallet.smsPriceKES || 1)) {
+        alertBanner.style.display = 'flex';
+        alertBanner.innerHTML = `
+          <span>🔔 <strong>${missedSmsBookings.length} new booking${missedSmsBookings.length === 1 ? '' : 's'} arrived</strong> — but no SMS alert was sent because your wallet is empty.</span>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-sm" onclick="switchOwnerTab('bookings')">View Bookings</button>
+            <button type="button" class="btn-booking btn-sm" onclick="openWalletTopUpModal()">Top Up Wallet</button>
+          </div>
+        `;
+      } else {
+        alertBanner.style.display = 'none';
+      }
+
+      // Filter pills
+      const counts = {
+        all: cachedBookings.length,
+        pending: pendingCount,
+        confirmed: cachedBookings.filter(b => b.status === 'confirmed').length,
+        completed: cachedBookings.filter(b => b.status === 'completed').length,
+        declined: cachedBookings.filter(b => b.status === 'declined').length
+      };
+
+      const pillsBar = document.getElementById('bookingFiltersBar');
+      pillsBar.innerHTML = ['all', 'pending', 'confirmed', 'completed', 'declined'].map(st => {
+        const label = st.charAt(0).toUpperCase() + st.slice(1) + ` (${counts[st]})`;
+        return `<button type="button" class="pill-btn ${bookingFilter === st ? 'active' : ''}" onclick="setOwnerBookingFilter('${st}')">${label}</button>`;
+      }).join('');
+
+      const listContainer = document.getElementById('bookingsListContainer');
+      const filtered = bookingFilter === 'all'
+        ? cachedBookings
+        : cachedBookings.filter(b => b.status === bookingFilter);
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="no-listings">
+            <h3>No ${bookingFilter === 'all' ? '' : bookingFilter + ' '}bookings yet</h3>
+            <p style="color:#64748b; margin-top:0.5rem;">Make sure "Enable Bookings" is turned ON in your listing editor so customers can book directly on kedirectory.co.ke.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadges = {
+        pending: '<span class="badge-amber">⏳ Pending</span>',
+        confirmed: '<span class="badge-green">✅ Confirmed</span>',
+        completed: '<span class="badge-blue">✔ Completed</span>',
+        declined: '<span class="badge-rejected">❌ Declined</span>',
+        cancelled: '<span class="badge-gray">Cancelled</span>'
+      };
+
+      const smsLabelMap = {
+        sent: '✅ SMS Alert Sent',
+        no_wallet: '⚠️ No SMS (Wallet Empty)',
+        dry_run_no_key: '🧪 Test Mode (No SMS)',
+        failed: '⚠️ SMS Failed'
+      };
+
+      listContainer.innerHTML = filtered.map(b => {
+        const safeId = escapeHtml(b.id);
+        const createdStr = b.createdAt ? new Date(b.createdAt).toLocaleString('en-KE') : '-';
+        const schema = Array.isArray(b.formSchemaSnapshot) ? b.formSchemaSnapshot : [];
+        const answers = b.nicheAnswers || {};
+
+        let answersHtml = '';
+        if (schema.length > 0) {
+          schema.forEach(f => {
+            if (answers[f.fieldName] !== undefined && answers[f.fieldName] !== '') {
+              answersHtml += `<div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.35rem 0.65rem; border-radius:8px; font-size:0.86rem;"><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(answers[f.fieldName])}</div>`;
+            }
+          });
+        }
+
+        const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
+        const waConfirmText = encodeURIComponent(`Hello ${b.customerName || ''}, your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''} is CONFIRMED. Thank you!`);
+
+        return `
+          <div class="card-stack">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.3rem;">
+                  <strong style="font-size:1.05rem; color:var(--primary);">${escapeHtml(b.bookingRef || b.id)}</strong>
+                  ${statusBadges[b.status] || statusBadges.pending}
+                  <span style="font-size:0.82rem; color:#64748b;">${escapeHtml(createdStr)}</span>
+                </div>
+                <p style="font-size:0.9rem; color:#475569; margin-bottom:0.25rem;"><strong>Listing:</strong> ${escapeHtml(b.businessName || '')}</p>
+                <p style="font-size:0.95rem; color:var(--primary); font-weight:600;">
+                  👤 ${escapeHtml(b.customerName || '')} ·
+                  <a href="tel:${escapeHtml(b.customerPhone || '')}" style="color:var(--accent); text-decoration:none;">📞 ${escapeHtml(b.customerPhoneDisplay || b.customerPhone || '')}</a>
+                </p>
+                ${b.customerEmail ? `<p style="font-size:0.86rem; color:#64748b;">✉️ ${escapeHtml(b.customerEmail)}</p>` : ''}
+              </div>
+              <div style="font-size:0.8rem; color:#64748b;">
+                ${escapeHtml(smsLabelMap[b.smsOwnerStatus] || '')}
+              </div>
+            </div>
+
+            ${answersHtml ? `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem;">${answersHtml}</div>` : ''}
+            ${b.notes ? `<p style="margin-top:0.65rem; font-size:0.88rem; color:#475569; background:#f8fafc; padding:0.5rem 0.75rem; border-radius:8px;"><strong>Notes:</strong> ${escapeHtml(b.notes)}</p>` : ''}
+            ${b.declineReason ? `<p style="margin-top:0.5rem; font-size:0.85rem; color:#b91c1c;"><strong>Decline reason:</strong> ${escapeHtml(b.declineReason)}</p>` : ''}
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+              ${b.status === 'pending' ? `
+                <button type="button" class="btn-pay btn-sm" onclick="respondToBooking('${safeId}', 'confirm')">✅ Confirm</button>
+                <button type="button" class="btn-danger btn-sm" onclick="respondToBooking('${safeId}', 'decline')">❌ Decline</button>
+              ` : ''}
+              ${b.status === 'confirmed' ? `
+                <button type="button" class="btn btn-sm" onclick="respondToBooking('${safeId}', 'complete')">✔ Mark Completed</button>
+              ` : ''}
+              <a href="tel:${escapeHtml(b.customerPhone || '')}" class="btn-outline btn-sm">📞 Call Customer</a>
+              ${waNum ? `<a href="https://wa.me/${escapeHtml(waNum)}?text=${waConfirmText}" target="_blank" class="btn-outline btn-sm">💬 WhatsApp Customer</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setOwnerBookingFilter(st) {
+      bookingFilter = st;
+      renderBookingsTab();
+    }
+
+    async function respondToBooking(bookingId, action, skipSms = false, presetReason = null) {
+      let declineReason = presetReason || '';
+      if (action === 'decline' && presetReason === null) {
+        const r = prompt('Optional reason for declining (or leave blank):', 'Fully booked for this slot');
+        if (r === null) return;
+        declineReason = r.trim();
+      } else if (action === 'confirm' && !skipSms) {
+        if (!confirm('Confirm this booking and notify the customer via SMS?')) return;
+      }
+
+      try {
+        const fn = functions.httpsCallable('ownerRespondBooking');
+        const res = await fn({ bookingId, action, declineReason, skipSms });
+        const d = res.data || {};
+
+        if (d.needsTopUp) {
+          const booking = cachedBookings.find(b => b.id === bookingId);
+          pendingBookingActionContext = { bookingId, action, declineReason, booking };
+          document.getElementById('lowWalletBookingText').textContent =
+            `${d.message} You can top up your wallet first, update the booking and message the customer for free on WhatsApp, or update the booking without sending an SMS.`;
+          document.getElementById('lowWalletBookingModal').style.display = 'flex';
+          return;
+        }
+
+        if (action === 'confirm') {
+          alert(d.smsSent ? 'Booking confirmed! Confirmation SMS sent to customer.' : 'Booking confirmed!');
+        } else if (action === 'decline') {
+          alert(d.smsSent ? 'Booking declined and customer notified via SMS.' : 'Booking declined.');
+        } else {
+          alert('Booking marked as completed!');
+        }
+
+        await refreshBookingsAndWallet();
+      } catch (err) {
+        alert('Error updating booking: ' + err.message);
+      }
+    }
+
+    function closeLowWalletBookingModal() {
+      document.getElementById('lowWalletBookingModal').style.display = 'none';
+      pendingBookingActionContext = null;
+    }
+
+    async function proceedBookingWithoutSms() {
+      if (!pendingBookingActionContext) return;
+      const ctx = pendingBookingActionContext;
+      closeLowWalletBookingModal();
+      await respondToBooking(ctx.bookingId, ctx.action, true, ctx.declineReason);
+    }
+
+    async function proceedBookingViaWhatsApp() {
+      if (!pendingBookingActionContext) return;
+      const ctx = pendingBookingActionContext;
+      const b = ctx.booking || {};
+      const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
+      const text = ctx.action === 'confirm'
+        ? `Hello ${b.customerName || ''}, your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''} is CONFIRMED. Thank you!`
+        : `Hello ${b.customerName || ''}, sorry we cannot accept your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''}. Please reach out to arrange another time.`;
+      if (waNum) {
+        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(text)}`, '_blank');
+      }
+      closeLowWalletBookingModal();
+      await respondToBooking(ctx.bookingId, ctx.action, true, ctx.declineReason);
     }
 
     function renderStatusBanner(listings) {
@@ -307,10 +779,7 @@
       if (lockedListings.length > 0) {
         banner.classList.add('locked');
         const firstLocked = lockedListings[0];
-        const totalDraftEdits = lockedListings.reduce((sum, l) => {
-          if (l.draft) return sum + Number(l.draft.editCount || 1);
-          return sum;
-        }, 0);
+        const totalDraftEdits = lockedListings.reduce((sum, l) => l.draft ? sum + Number(l.draft.editCount || 1) : sum, 0);
         const hasPendingPayment = lockedListings.some(l => l.latestRequest && l.latestRequest.status === 'pending');
 
         let textHtml = '';
@@ -366,6 +835,11 @@
         const lid = listing.id || listing.slug;
 
         let badgesHtml = '';
+        if (listing.bookingsEnabled) {
+          badgesHtml += `<span class="badge-green" style="margin-top:6px; margin-right:6px;">📅 Bookings ON</span>`;
+        } else {
+          badgesHtml += `<span class="badge-gray" style="margin-top:6px; margin-right:6px;">Bookings OFF</span>`;
+        }
         if (listing.draft) {
           const cnt = Number(listing.draft.editCount || 1);
           badgesHtml += `<div><span class="badge-draft">📝 ${cnt} pending draft change${cnt === 1 ? '' : 's'} (publishes on approval)</span></div>`;
@@ -388,7 +862,7 @@
             <h3>${escapeHtml(listing.name || 'Unnamed Listing')}</h3>
             <p>${escapeHtml(listing.directoryName)} • Position #${listing.directoryPosition || 'N/A'}</p>
             <p style="margin-top: 6px; font-weight: 600; color: ${statusColor};">${escapeHtml(standing.label)}</p>
-            ${badgesHtml}
+            <div>${badgesHtml}</div>
           </div>
           <div class="card-actions">
             ${payButtonHtml}
@@ -422,16 +896,64 @@
       selectedPayListing = null;
     }
 
-    function copyMpesaNumber() {
+    function openWalletTopUpModal() {
+      document.getElementById('walletTopUpAmtInput').value = '100';
+      document.getElementById('walletMpesaRefInput').value = '';
+      document.getElementById('copyMpesaWalletBtn').textContent = 'Copy';
+      const btn = document.getElementById('confirmWalletTopUpBtn');
+      btn.disabled = false;
+      btn.textContent = 'I have paid — Top Up Wallet';
+      document.getElementById('walletTopUpModal').style.display = 'flex';
+    }
+
+    function closeWalletTopUpModal() {
+      document.getElementById('walletTopUpModal').style.display = 'none';
+    }
+
+    function setWalletTopUpAmount(amt) {
+      document.getElementById('walletTopUpAmtInput').value = String(amt);
+    }
+
+    async function submitWalletTopUpNotification() {
+      const amountKES = Number(document.getElementById('walletTopUpAmtInput').value);
+      const mpesaReference = document.getElementById('walletMpesaRefInput').value.trim();
+
+      if (!amountKES || amountKES < 10) {
+        alert('Please enter a valid top-up amount (at least KES 10).');
+        return;
+      }
+      if (!mpesaReference || mpesaReference.length < 4) {
+        alert('Please enter your M-Pesa confirmation code.');
+        return;
+      }
+
+      const btn = document.getElementById('confirmWalletTopUpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const fn = functions.httpsCallable('submitWalletTopUp');
+        const res = await fn({ amountKES, mpesaReference });
+        closeWalletTopUpModal();
+        alert((res.data && res.data.message) || 'Wallet top-up submitted!');
+        if (currentUser) await loadWalletAndStatement(currentUser.uid);
+      } catch (err) {
+        alert('Could not submit wallet top-up: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'I have paid — Top Up Wallet';
+      }
+    }
+
+    function copyMpesaNumber(btnId = 'copyMpesaBtn') {
       const num = '0741986556';
-      const btn = document.getElementById('copyMpesaBtn');
+      const btn = document.getElementById(btnId);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(num).then(() => {
-          btn.textContent = 'Copied!';
-          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-        }).catch(() => {
-          alert('M-Pesa Number: 0741 986 556');
-        });
+          if (btn) {
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+          }
+        }).catch(() => alert('M-Pesa Number: 0741 986 556'));
       } else {
         alert('M-Pesa Number: 0741 986 556');
       }

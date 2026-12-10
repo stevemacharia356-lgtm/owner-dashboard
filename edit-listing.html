@@ -9,7 +9,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
+    :root { --primary: #0f172a; --accent: #2563eb; --booking: #ea580c; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
     header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 20px; color: var(--primary); }
@@ -64,6 +64,15 @@
     .gallery-thumb-item img { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 6px; }
     .gallery-thumb-item input.alt-input { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; box-sizing: border-box; }
     .gallery-remove-photo { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: rgba(220, 38, 38, 0.9); color: white; border: none; font-weight: bold; cursor: pointer; line-height: 24px; text-align: center; padding: 0; }
+
+    /* Booking Toggle & Preview */
+    .booking-toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; padding: 16px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; }
+    .switch-wrap { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: var(--primary); }
+    .switch-wrap input { width: 20px; height: 20px; accent-color: var(--booking); cursor: pointer; }
+    .booking-preview-box { margin-top: 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .booking-preview-field { margin-bottom: 10px; font-size: 13px; }
+    .booking-preview-field label { display: block; font-weight: 600; margin-bottom: 4px; color: var(--primary); }
+    .booking-preview-dummy { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; color: #64748b; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -116,6 +125,22 @@
               <input type="url" id="bizWebsite" placeholder="https://www.business.co.ke">
             </div>
           </div>
+        </div>
+
+        <!-- Online Bookings Settings -->
+        <div class="card">
+          <h2>📅 Online Bookings ("Book Now" Button)</h2>
+          <p style="font-size: 14px; color: #64748b; margin-bottom: 14px;">
+            Let customers send booking requests right from your page on <strong>kedirectory.co.ke</strong>. You can receive instant SMS alerts when your SMS Wallet has credit (or reply for free on WhatsApp).
+          </p>
+          <div class="booking-toggle-row">
+            <label class="switch-wrap">
+              <input type="checkbox" id="bookingsEnabledToggle" onchange="handleBookingsToggle(this)">
+              <span id="bookingsToggleLabel">Enable Bookings on my listing</span>
+            </label>
+            <span id="bookingsToggleStatus" style="font-size: 13px; font-weight: 600; color: #64748b;"></span>
+          </div>
+          <div id="bookingFormPreviewContainer" class="booking-preview-box" style="display: none;"></div>
         </div>
 
         <!-- Main Business Cover Photo (Hero) -->
@@ -340,6 +365,15 @@
     let currentHeroThumbnail = '';
     let currentHeroThumbnailAlt = '';
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function getOwnerStandingDetails(listing) {
       if (!listing || listing.verified !== true) return { isLocked: false, mode: 'open', label: '' };
       const nowMs = Date.now();
@@ -366,6 +400,80 @@
         }
       }
       return { isLocked: false, mode: 'paid', label: 'Verified owner' };
+    }
+
+    function renderBookingFormPreview(fields) {
+      const box = document.getElementById('bookingFormPreviewContainer');
+      if (!box) return;
+      if (!document.getElementById('bookingsEnabledToggle').checked) {
+        box.style.display = 'none';
+        return;
+      }
+
+      const list = Array.isArray(fields) && fields.length > 0 ? fields : [
+        { label: 'Preferred Date', inputType: 'date', required: true },
+        { label: 'Preferred Time', inputType: 'time', required: false }
+      ];
+
+      let html = `
+        <div style="font-weight:700; color:var(--primary); margin-bottom:10px; font-size:14px;">
+          👀 This is what customers will see when they click "Book Now":
+        </div>
+      `;
+
+      list.forEach(f => {
+        const opts = (f.options && f.options.length) ? `Options: ${f.options.join(', ')}` : `Type: ${f.inputType}`;
+        html += `
+          <div class="booking-preview-field">
+            <label>${escapeHtml(f.label)} ${f.required ? '*' : ''}</label>
+            <div class="booking-preview-dummy">${escapeHtml(opts)}</div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="booking-preview-field">
+          <label>Full Name * · Phone Number * · Email (optional) · Special Requests (optional)</label>
+          <div class="booking-preview-dummy">Universal customer contact fields added automatically</div>
+        </div>
+        <p style="margin:8px 0 0 0; font-size:12px; color:#64748b;">
+          Note: Booking button changes appear on kedirectory.co.ke on the next site publish.
+        </p>
+      `;
+
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }
+
+    async function handleBookingsToggle(checkbox) {
+      const enabled = checkbox.checked;
+      const statusEl = document.getElementById('bookingsToggleStatus');
+      checkbox.disabled = true;
+      statusEl.style.color = '#2563eb';
+      statusEl.textContent = enabled ? 'Preparing your AI booking form...' : 'Turning off bookings...';
+
+      try {
+        const fn = functions.httpsCallable('toggleListingBookings');
+        const res = await fn({
+          targetType: 'listing',
+          directoryId: dirId,
+          listingId: listingId,
+          enabled: enabled
+        });
+
+        const fields = (res.data && res.data.bookingFormFields) || [];
+        renderBookingFormPreview(fields);
+        statusEl.style.color = enabled ? '#15803d' : '#64748b';
+        statusEl.textContent = enabled ? '✅ Bookings Enabled (goes live on next publish)' : 'Bookings Disabled';
+      } catch (err) {
+        console.error('Toggle bookings failed:', err);
+        checkbox.checked = !enabled;
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Failed: ' + err.message;
+        alert('Could not update booking settings: ' + err.message);
+      } finally {
+        checkbox.disabled = false;
+      }
     }
 
     async function loadNicheFieldsFromFirestore(nicheSlug) {
@@ -818,6 +926,21 @@
         document.getElementById('bizHours').value = formSource.hours || '';
         document.getElementById('bizOwnerStory').value = formSource.ownerStory || formSource.ownerStoryRaw || '';
 
+        // Bookings state + cached preview
+        const bookingsOn = currentListing.bookingsEnabled === true;
+        const toggleEl = document.getElementById('bookingsEnabledToggle');
+        toggleEl.checked = bookingsOn;
+        document.getElementById('bookingsToggleStatus').textContent = bookingsOn ? '✅ Bookings Enabled' : 'Bookings Disabled';
+        if (bookingsOn && currentNicheSlug) {
+          try {
+            const nfDoc = await db.collection('nicheFields').doc(currentNicheSlug).get();
+            const existingBookingFields = (nfDoc.exists && nfDoc.data().bookingFormFields) || [];
+            renderBookingFormPreview(existingBookingFields);
+          } catch (e) {
+            renderBookingFormPreview([]);
+          }
+        }
+
         const coords = formSource.coordinates || currentListing.coordinates || {};
         document.getElementById('bizLat').value = (coords.lat !== undefined && coords.lat !== null) ? coords.lat : '';
         document.getElementById('bizLng').value = (coords.lng !== undefined && coords.lng !== null) ? coords.lng : '';
@@ -913,8 +1036,8 @@
       const list = document.getElementById('typoCorrectionsList');
       list.innerHTML = issues.map(c => `
         <div class="correction-item">
-          <strong>${c.field}:</strong><br>
-          <span class="original">${c.original}</span> → <span class="corrected">${c.corrected}</span>
+          <strong>${escapeHtml(c.field)}:</strong><br>
+          <span class="original">${escapeHtml(c.original)}</span> → <span class="corrected">${escapeHtml(c.corrected)}</span>
         </div>
       `).join('');
       document.getElementById('typoModal').style.display = 'flex';
