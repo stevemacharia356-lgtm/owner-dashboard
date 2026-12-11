@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kedirectory | Edit Listing</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -29,6 +30,8 @@
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-pay { background: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-pay:hover { background: #15803d; }
+    .btn-booking { display: inline-block; background: var(--booking); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 14px; cursor: pointer; }
+    .btn-booking:hover { background: #c2410c; }
     .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-secondary:hover { background: #f1f5f9; }
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
@@ -67,6 +70,7 @@
 
     /* Booking Toggle & Preview */
     .booking-toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; padding: 16px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; }
+    .booking-catalog-cta { margin-top: 14px; padding: 16px; border-radius: 10px; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); border: 1px solid #fdba74; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .switch-wrap { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: var(--primary); }
     .switch-wrap input { width: 20px; height: 20px; accent-color: var(--booking); cursor: pointer; }
     .booking-preview-box { margin-top: 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
@@ -131,7 +135,7 @@
         <div class="card">
           <h2>📅 Online Bookings ("Book Now" Button)</h2>
           <p style="font-size: 14px; color: #64748b; margin-bottom: 14px;">
-            Let customers send booking requests right from your page on <strong>kedirectory.co.ke</strong>. You can receive instant SMS alerts when your SMS Wallet has credit (or reply for free on WhatsApp).
+            Let customers send booking requests right from your page on <strong>kedirectory.co.ke</strong>, complete with your own menu, rooms, services, prices (KES), and up to 3 photos per item.
           </p>
           <div class="booking-toggle-row">
             <label class="switch-wrap">
@@ -140,6 +144,15 @@
             </label>
             <span id="bookingsToggleStatus" style="font-size: 13px; font-weight: 600; color: #64748b;"></span>
           </div>
+
+          <div class="booking-catalog-cta">
+            <div style="flex:1; min-width:210px;">
+              <strong style="display:block; color:#9a3412; font-size:15px;">🛍️ Visual Booking Menu, Rooms &amp; Prices</strong>
+              <span id="bookingItemsSummaryText" style="font-size:13px; color:#7c2d12;">Add dishes, rooms, or service packages with KES prices &amp; photos.</span>
+            </div>
+            <a id="openBookingSetupBtn" href="booking-setup.html" class="btn-booking">🎨 Customize Booking Page →</a>
+          </div>
+
           <div id="bookingFormPreviewContainer" class="booking-preview-box" style="display: none;"></div>
         </div>
 
@@ -926,7 +939,14 @@
         document.getElementById('bizHours').value = formSource.hours || '';
         document.getElementById('bizOwnerStory').value = formSource.ownerStory || formSource.ownerStoryRaw || '';
 
-        // Bookings state + cached preview
+        // Bookings state + link to Custom Booking Page
+        const setupUrl = `booking-setup.html?dir=${encodeURIComponent(dirId)}&id=${encodeURIComponent(listingId)}`;
+        document.getElementById('openBookingSetupBtn').href = setupUrl;
+        const itemCount = Array.isArray(currentListing.bookingItems) ? currentListing.bookingItems.length : 0;
+        document.getElementById('bookingItemsSummaryText').textContent = itemCount > 0
+          ? `${itemCount} bookable item${itemCount === 1 ? '' : 's'} configured with prices & photos.`
+          : 'Add dishes, rooms, or service packages with KES prices & up to 3 photos each.';
+
         const bookingsOn = currentListing.bookingsEnabled === true;
         const toggleEl = document.getElementById('bookingsEnabledToggle');
         toggleEl.checked = bookingsOn;
