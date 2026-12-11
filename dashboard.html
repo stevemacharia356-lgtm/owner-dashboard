@@ -518,7 +518,6 @@
       document.getElementById('stripSmsMonth').textContent = String(smsMonth);
       document.getElementById('modalSmsRateText').textContent = 'KES ' + price.toFixed(2) + ' / SMS';
 
-      // Top-up requests status
       const topBox = document.getElementById('walletPendingRequestsBox');
       const pendingTopUps = cachedTopUps.filter(t => t.status === 'pending');
       if (pendingTopUps.length > 0) {
@@ -531,7 +530,6 @@
         topBox.innerHTML = '';
       }
 
-      // Statement
       const stmtBox = document.getElementById('walletStatementContainer');
       if (cachedTransactions.length === 0) {
         stmtBox.innerHTML = '<p style="color:#64748b;">No wallet transactions yet. Once you top up or receive SMS alerts, every entry appears here.</p>';
@@ -567,6 +565,26 @@
         console.warn('Could not load bookings:', err);
       }
       renderBookingsTab();
+    }
+
+    function renderBookingPaymentBadges(b) {
+      const prefMap = {
+        pay_on_arrival: { label: '💵 Pay on Arrival / Delivery', cls: 'badge-gray' },
+        pay_after_confirm: { label: '⏳ Pay After I Confirm', cls: 'badge-blue' },
+        paid_now: { label: '📱 Customer Marked Paid Now', cls: 'badge-green' }
+      };
+      const p = prefMap[b.paymentPreference] || prefMap.pay_on_arrival;
+
+      let html = `<div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.55rem;">`;
+      html += `<span class="${p.cls}">${p.label}</span>`;
+      if (b.customerMpesaCode) {
+        html += `<span class="badge-green">M-Pesa Ref: ${escapeHtml(b.customerMpesaCode)}</span>`;
+      }
+      if (b.acceptedRules) {
+        html += `<span class="badge-gray">✅ Rules Accepted</span>`;
+      }
+      html += `</div>`;
+      return html;
     }
 
     function renderSelectedItemsHtml(b) {
@@ -614,7 +632,6 @@
         badge.style.display = 'none';
       }
 
-      // Check for bookings that arrived with empty wallet
       const missedSmsBookings = cachedBookings.filter(b => b.status === 'pending' && b.smsOwnerStatus === 'no_wallet');
       const alertBanner = document.getElementById('noWalletBookingBanner');
       if (missedSmsBookings.length > 0 && Number(cachedWallet.balanceKES || 0) < Number(cachedWallet.smsPriceKES || 1)) {
@@ -630,7 +647,6 @@
         alertBanner.style.display = 'none';
       }
 
-      // Filter pills
       const counts = {
         all: cachedBookings.length,
         pending: pendingCount,
@@ -690,6 +706,7 @@
           });
         }
 
+        const payChoiceHtml = renderBookingPaymentBadges(b);
         const itemsHtml = renderSelectedItemsHtml(b);
         const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
         const waConfirmText = encodeURIComponent(`Hello ${b.customerName || ''}, your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''} is CONFIRMED. Thank you!`);
@@ -715,6 +732,7 @@
               </div>
             </div>
 
+            ${payChoiceHtml}
             ${itemsHtml}
             ${answersHtml ? `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem;">${answersHtml}</div>` : ''}
             ${b.notes ? `<p style="margin-top:0.65rem; font-size:0.88rem; color:#475569; background:#f8fafc; padding:0.5rem 0.75rem; border-radius:8px;"><strong>Notes:</strong> ${escapeHtml(b.notes)}</p>` : ''}

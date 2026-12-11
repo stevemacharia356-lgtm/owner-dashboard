@@ -57,6 +57,10 @@
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
     .form-group textarea { resize: vertical; min-height: 76px; }
 
+    .check-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1rem; }
+    .check-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: #f8fafc; border: 1px solid var(--border); padding: 0.5rem 0.85rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .check-pill input { width: 17px; height: 17px; accent-color: var(--success); }
+
     .btn { background: var(--accent); color: white; border: none; padding: 0.7rem 1.25rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
@@ -77,6 +81,11 @@
     .chip-btn:hover { background: #dbeafe; }
     .sample-chip { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.83rem; font-weight: 600; cursor: pointer; text-align: left; }
     .sample-chip:hover { background: #ffedd5; }
+
+    /* Custom Rules List */
+    .rule-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.85rem; margin-bottom: 0.45rem; font-size: 0.9rem; }
+    .rule-add-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.65rem; }
+    .rule-add-bar input { flex: 1; min-width: 210px; padding: 0.62rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
 
     /* Item Photos (0-3 max) */
     .photo-upload-box { border: 1px dashed #cbd5e1; border-radius: 10px; padding: 1rem; background: #f8fafc; }
@@ -106,6 +115,7 @@
     .preview-card-body { padding: 0.85rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; }
     .preview-price { color: var(--booking); font-weight: 800; font-size: 0.98rem; }
     .preview-form-pill { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.45rem 0.7rem; font-size: 0.82rem; color: #475569; margin-bottom: 0.45rem; }
+    .preview-box-panel { margin-top: 1rem; padding: 0.9rem; border-radius: 10px; background: white; border: 1px solid var(--border); font-size: 0.86rem; }
 
     footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
     footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
@@ -153,14 +163,14 @@
 
         <div class="form-group" style="margin-bottom:0;">
           <label for="bookingPageIntro">Short Welcome Note for Customers (optional)</label>
-          <textarea id="bookingPageIntro" placeholder="e.g., Fresh coastal dishes prepared daily, or cozy rooms ready for booking. Select what you need below!" maxlength="240"></textarea>
+          <textarea id="bookingPageIntro" placeholder="e.g., Fresh coastal dishes prepared daily, or cozy rooms ready for booking. Select what you need below!" maxlength="240" oninput="renderLivePreview()"></textarea>
         </div>
       </div>
 
       <!-- 2. AI Niche Catalog Blueprint -->
       <div class="card">
         <h2>✨ AI Niche Starter (<span id="aiNicheNameLabel">Your Niche</span>)</h2>
-        <p class="card-sub">Our AI prepared categories, price units, and examples specifically for your niche. Click any example below to pre-fill the form in 1 tap!</p>
+        <p class="card-sub">Our AI prepared categories, price units, examples, and booking rules specifically for your niche. Click any example below to pre-fill in 1 tap!</p>
         <div class="ai-box" id="aiTemplateBox">
           <p style="color:#64748b; font-size:0.9rem;">Loading AI niche suggestions...</p>
         </div>
@@ -241,10 +251,118 @@
         <div id="configuredItemsList"></div>
       </div>
 
-      <!-- 5. Live Customer Preview -->
+      <!-- 5. Direct Payment Setup (Manual — Never Blocks Booking) -->
+      <div class="card">
+        <h2>💳 Direct Payment Details (Manual — Paid Directly to You)</h2>
+        <p class="card-sub">
+          Customers pay <strong>directly to you</strong> (zero Kedirectory commission). Payment is <strong>optional to submit a booking</strong>—customers choose whether to pay on arrival, after you confirm, or upfront, and every booking always comes to you first to <strong>Accept or Decline</strong>.
+        </p>
+
+        <div class="check-row">
+          <label class="check-pill">
+            <input type="checkbox" id="acceptsPayOnArrival" checked onchange="renderLivePreview()">
+            Pay when arriving / on delivery
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="acceptsPayAfterConfirm" checked onchange="renderLivePreview()">
+            Pay after I confirm availability
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="acceptsPayBefore" checked onchange="renderLivePreview()">
+            Allow optional upfront M-Pesa payment
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="payTillNumber">Lipa Na M-Pesa Till Number (optional)</label>
+            <input type="text" id="payTillNumber" placeholder="e.g., 5248910" maxlength="30" oninput="renderLivePreview()">
+          </div>
+          <div class="form-group">
+            <label for="payMpesaPhone">M-Pesa Send Money / Pochi Phone (optional)</label>
+            <input type="text" id="payMpesaPhone" placeholder="e.g., 0712 345 678" maxlength="30" oninput="renderLivePreview()">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="payPaybillNumber">M-Pesa Paybill Number (optional)</label>
+            <input type="text" id="payPaybillNumber" placeholder="e.g., 247247" maxlength="30" oninput="renderLivePreview()">
+          </div>
+          <div class="form-group">
+            <label for="payPaybillAccount">Paybill Account Number (optional)</label>
+            <input type="text" id="payPaybillAccount" placeholder="e.g., 0123456789" maxlength="60" oninput="renderLivePreview()">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="payAccountName">Registered M-Pesa / Business Name</label>
+            <input type="text" id="payAccountName" placeholder="e.g., Mama Maendeleo Hotel" maxlength="80" oninput="renderLivePreview()">
+          </div>
+          <div class="form-group">
+            <label for="payNote">Payment Note for Customers (optional)</label>
+            <input type="text" id="payNote" placeholder="e.g., Cash &amp; M-Pesa accepted. Mention your Booking Ref." maxlength="240" oninput="renderLivePreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Business Booking Rules & Conditions -->
+      <div class="card">
+        <h2>📜 Your Booking Rules &amp; Conditions</h2>
+        <p class="card-sub">
+          Tell customers your exact rules and conditions upfront so everyone is clear before booking. Customers will tick to confirm they read your rules.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ruleAdvanceNotice">Advance Notice / Lead Time</label>
+            <select id="ruleAdvanceNotice" onchange="renderLivePreview()">
+              <option value="">No specific restriction</option>
+              <option value="Same-day / Instant booking welcome">Same-day / Instant booking welcome</option>
+              <option value="At least 1 hour advance notice">At least 1 hour advance notice</option>
+              <option value="At least 2 hours advance notice">At least 2 hours advance notice</option>
+              <option value="At least 24 hours advance notice">At least 24 hours advance notice</option>
+              <option value="At least 48 hours advance notice">At least 48 hours advance notice</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ruleServiceMode">Service / Order Mode</label>
+            <select id="ruleServiceMode" onchange="renderLivePreview()">
+              <option value="">Not specified</option>
+              <option value="On-site / Dine-in / Walk-in">On-site / Dine-in / Walk-in</option>
+              <option value="Pickup &amp; Delivery available">Pickup &amp; Delivery available</option>
+              <option value="On-site, Pickup &amp; Delivery">On-site, Pickup &amp; Delivery</option>
+              <option value="Mobile / Home Visit available">Mobile / Home Visit available</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ruleCancellation">Cancellation / Rescheduling Policy (optional)</label>
+          <input type="text" id="ruleCancellation" placeholder="e.g., Free cancellation or rescheduling if you notify us at least 2 hours early." maxlength="180" oninput="renderLivePreview()">
+        </div>
+
+        <div class="ai-box" id="aiSuggestedRulesBox" style="display:none; margin-bottom:0.85rem;"></div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Custom Rules &amp; Terms (<span id="rulesCountBadge">0</span>/12)</label>
+          <div id="customRulesList"></div>
+          <div class="rule-add-bar">
+            <input type="text" id="newRuleInput" placeholder="e.g., Check-in 2:00 PM, Check-out 10:00 AM / Original ID required..." maxlength="180">
+            <button type="button" class="btn-outline" onclick="addCustomRuleFromInput()">+ Add Rule</button>
+          </div>
+        </div>
+
+        <div style="margin-top:1.15rem;">
+          <button type="button" class="btn-success" onclick="persistBookingPage(true)">💾 Save Payment Details &amp; Rules</button>
+        </div>
+      </div>
+
+      <!-- 7. Live Customer Preview -->
       <div class="card">
         <h2>👀 Live Customer Preview (on kedirectory.co.ke)</h2>
-        <p class="card-sub">This is how visitors will browse your prices, photos, and booking form. Saved updates go live on the next site publish.</p>
+        <p class="card-sub">This is how visitors will browse your prices, photos, payment choices, rules, and booking form. Saved updates go live on the next site publish.</p>
         <div class="preview-shell" id="liveCustomerPreview"></div>
       </div>
 
@@ -258,7 +376,7 @@
   <footer>
     <div style="margin-bottom: 1.5rem;">
       <h3>Kedirectory Helpline</h3>
-      <p>Need assistance setting up your booking menu, rooms, or prices?</p>
+      <p>Need assistance setting up your booking menu, rooms, payments, or rules?</p>
       <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
     </div>
     <div class="footer-bottom">
@@ -297,12 +415,14 @@
     let currentLocation = '';
     let bookingItems = [];
     let bookingFormFields = [];
+    let customRules = [];
     let catalogTemplate = {
       sectionTitle: 'Services, Packages & Pricing',
       itemLabel: 'Item / Package',
       categories: ['Featured Offerings', 'Standard Packages'],
       unitOptions: ['per item', 'per plate', 'per night', 'per session', 'per person', 'flat rate'],
-      sampleItems: []
+      sampleItems: [],
+      suggestedRules: []
     };
     let editorPhotos = []; // max 3
     let editingItemIndex = -1;
@@ -361,11 +481,11 @@
         const banner = document.getElementById('lockedStandingBanner');
         if (locked) {
           banner.style.display = 'block';
-          banner.innerHTML = `🔒 <strong>Your listing is currently locked:</strong> You can set up and save your Booking Menu, Rooms &amp; Prices here anytime, and customers will be able to book on kedirectory.co.ke as soon as your annual plan is active.`;
+          banner.innerHTML = `🔒 <strong>Your listing is currently locked:</strong> You can set up your Booking Menu, Payment Details &amp; Rules here anytime, and customers will be able to book on kedirectory.co.ke as soon as your annual plan is active.`;
         } else {
           banner.className = 'status-banner info';
           banner.style.display = 'block';
-          banner.innerHTML = `💡 <strong>Tip:</strong> Add your real meals, rooms, or services with KES prices and up to 3 photos each. Saved updates appear on kedirectory.co.ke on the next site publish.`;
+          banner.innerHTML = `💡 <strong>Tip:</strong> Add your real meals, rooms, or services with KES prices, your M-Pesa/Cash details, and your rules. Saved updates appear on kedirectory.co.ke on the next site publish.`;
         }
 
         const bookingsOn = currentListing.bookingsEnabled === true;
@@ -380,11 +500,31 @@
             }))
           : [];
 
+        // Populate payment config
+        const payCfg = currentListing.bookingPaymentConfig || {};
+        document.getElementById('acceptsPayOnArrival').checked = payCfg.acceptsPayOnArrival !== false;
+        document.getElementById('acceptsPayAfterConfirm').checked = payCfg.acceptsPayAfterConfirm !== false;
+        document.getElementById('acceptsPayBefore').checked = payCfg.acceptsPayBefore !== false;
+        document.getElementById('payTillNumber').value = payCfg.tillNumber || '';
+        document.getElementById('payMpesaPhone').value = payCfg.mpesaPhone || '';
+        document.getElementById('payPaybillNumber').value = payCfg.paybillNumber || '';
+        document.getElementById('payPaybillAccount').value = payCfg.paybillAccount || '';
+        document.getElementById('payAccountName').value = payCfg.accountName || '';
+        document.getElementById('payNote').value = payCfg.paymentNote || '';
+
+        // Populate rules config
+        const rulesCfg = currentListing.bookingRulesConfig || {};
+        document.getElementById('ruleAdvanceNotice').value = rulesCfg.advanceNotice || '';
+        document.getElementById('ruleServiceMode').value = rulesCfg.serviceMode || '';
+        document.getElementById('ruleCancellation').value = rulesCfg.cancellationPolicy || '';
+        customRules = Array.isArray(rulesCfg.customRules) ? [...rulesCfg.customRules] : [];
+
         document.getElementById('loading').style.display = 'none';
         document.getElementById('builderContent').style.display = 'block';
 
         renderConfiguredItems();
         renderEditorPhotos();
+        renderCustomRules();
         await loadAiNicheTemplateAndForm();
         renderLivePreview();
       } catch (err) {
@@ -398,7 +538,11 @@
         const nfDoc = await db.collection('nicheFields').doc(currentNicheSlug).get();
         const data = nfDoc.exists ? nfDoc.data() : {};
         const hasFields = Array.isArray(data.bookingFormFields) && data.bookingFormFields.length > 0;
-        const hasCatalog = data.bookingCatalogTemplate && Array.isArray(data.bookingCatalogTemplate.categories) && data.bookingCatalogTemplate.categories.length > 0;
+        const hasCatalog = data.bookingCatalogTemplate
+          && Array.isArray(data.bookingCatalogTemplate.categories)
+          && data.bookingCatalogTemplate.categories.length > 0
+          && Array.isArray(data.bookingCatalogTemplate.suggestedRules)
+          && data.bookingCatalogTemplate.suggestedRules.length > 0;
 
         if (hasFields && hasCatalog) {
           bookingFormFields = data.bookingFormFields;
@@ -422,6 +566,7 @@
       }
 
       renderAiTemplateBox();
+      renderAiSuggestedRules();
       populateCategoryAndUnitSelects();
       renderLivePreview();
     }
@@ -450,6 +595,68 @@
           <div class="chips-row">${sampleChipsHtml}</div>
         ` : ''}
       `;
+    }
+
+    function renderAiSuggestedRules() {
+      const box = document.getElementById('aiSuggestedRulesBox');
+      const rules = Array.isArray(catalogTemplate.suggestedRules) ? catalogTemplate.suggestedRules : [];
+      if (rules.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="font-size:0.85rem; font-weight:700; color:#1e40af; margin-bottom:0.35rem;">
+          ✨ AI Suggested Rules for ${escapeHtml(currentDirNiche)} (click to add):
+        </div>
+        <div class="chips-row">
+          ${rules.map((r, idx) => `<button type="button" class="chip-btn" onclick="addSuggestedRule(${idx})">+ ${escapeHtml(r)}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function addSuggestedRule(idx) {
+      const r = (catalogTemplate.suggestedRules || [])[idx];
+      if (!r) return;
+      if (customRules.length >= 12) return alert('Maximum 12 custom rules allowed.');
+      if (!customRules.includes(r)) {
+        customRules.push(r);
+        renderCustomRules();
+        renderLivePreview();
+      }
+    }
+
+    function addCustomRuleFromInput() {
+      const inp = document.getElementById('newRuleInput');
+      const val = (inp.value || '').trim();
+      if (!val) return alert('Write a rule first.');
+      if (customRules.length >= 12) return alert('Maximum 12 custom rules allowed.');
+      customRules.push(val);
+      inp.value = '';
+      renderCustomRules();
+      renderLivePreview();
+    }
+
+    function removeCustomRule(idx) {
+      customRules.splice(idx, 1);
+      renderCustomRules();
+      renderLivePreview();
+    }
+
+    function renderCustomRules() {
+      document.getElementById('rulesCountBadge').textContent = String(customRules.length);
+      const box = document.getElementById('customRulesList');
+      if (customRules.length === 0) {
+        box.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin-bottom:0.4rem;">No custom rules added yet. Click an AI suggestion above or type your own below.</p>`;
+        return;
+      }
+      box.innerHTML = customRules.map((rule, idx) => `
+        <div class="rule-row">
+          <span>${idx + 1}. ${escapeHtml(rule)}</span>
+          <button type="button" class="btn-danger-sm" onclick="removeCustomRule(${idx})">Remove</button>
+        </div>
+      `).join('');
     }
 
     function populateCategoryAndUnitSelects(selectedCat = '', selectedUnit = '') {
@@ -537,6 +744,7 @@
         if (res.data && res.data.bookingCatalogTemplate) {
           catalogTemplate = res.data.bookingCatalogTemplate;
           renderAiTemplateBox();
+          renderAiSuggestedRules();
           populateCategoryAndUnitSelects();
         }
         statusEl.style.color = enabled ? '#15803d' : '#64748b';
@@ -680,6 +888,29 @@
       return sel || 'per item';
     }
 
+    function readPaymentConfigFromForm() {
+      return {
+        acceptsPayOnArrival: document.getElementById('acceptsPayOnArrival').checked,
+        acceptsPayAfterConfirm: document.getElementById('acceptsPayAfterConfirm').checked,
+        acceptsPayBefore: document.getElementById('acceptsPayBefore').checked,
+        tillNumber: document.getElementById('payTillNumber').value.trim(),
+        mpesaPhone: document.getElementById('payMpesaPhone').value.trim(),
+        paybillNumber: document.getElementById('payPaybillNumber').value.trim(),
+        paybillAccount: document.getElementById('payPaybillAccount').value.trim(),
+        accountName: document.getElementById('payAccountName').value.trim(),
+        paymentNote: document.getElementById('payNote').value.trim()
+      };
+    }
+
+    function readRulesConfigFromForm() {
+      return {
+        advanceNotice: document.getElementById('ruleAdvanceNotice').value.trim(),
+        serviceMode: document.getElementById('ruleServiceMode').value.trim(),
+        cancellationPolicy: document.getElementById('ruleCancellation').value.trim(),
+        customRules: customRules.slice(0, 12)
+      };
+    }
+
     async function saveItemFromEditor() {
       if (activeUploads > 0) return alert('Please wait for photo uploads to finish.');
 
@@ -816,6 +1047,8 @@
       const intro = document.getElementById('bookingPageIntro').value.trim();
       const availableItems = bookingItems.filter(it => it.available !== false);
       const sectionTitle = catalogTemplate.sectionTitle || 'Prices, Menu & Booking';
+      const payCfg = readPaymentConfigFromForm();
+      const rulesCfg = readRulesConfigFromForm();
 
       const cardsHtml = availableItems.length > 0
         ? `<div class="preview-grid">${availableItems.map(it => {
@@ -852,6 +1085,18 @@
         { label: 'Preferred Date', inputType: 'date', required: true }
       ]).map(f => `<div class="preview-form-pill"><strong>${escapeHtml(f.label)}${f.required ? ' *' : ''}</strong> (${escapeHtml(f.inputType)})</div>`).join('');
 
+      const payLines = [];
+      if (payCfg.tillNumber) payLines.push(`Lipa Na M-Pesa Till: <strong>${escapeHtml(payCfg.tillNumber)}</strong>`);
+      if (payCfg.paybillNumber) payLines.push(`Paybill: <strong>${escapeHtml(payCfg.paybillNumber)}</strong>${payCfg.paybillAccount ? ` (Acc: <strong>${escapeHtml(payCfg.paybillAccount)}</strong>)` : ''}`);
+      if (payCfg.mpesaPhone) payLines.push(`M-Pesa Phone: <strong>${escapeHtml(payCfg.mpesaPhone)}</strong>`);
+      if (payCfg.accountName) payLines.push(`Name: <strong>${escapeHtml(payCfg.accountName)}</strong>`);
+
+      const rulesLines = [];
+      if (rulesCfg.advanceNotice) rulesLines.push(`Advance Notice: ${rulesCfg.advanceNotice}`);
+      if (rulesCfg.serviceMode) rulesLines.push(`Service Mode: ${rulesCfg.serviceMode}`);
+      if (rulesCfg.cancellationPolicy) rulesLines.push(`Cancellation: ${rulesCfg.cancellationPolicy}`);
+      rulesCfg.customRules.forEach(r => rulesLines.push(r));
+
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <strong style="font-size:1.1rem; color:var(--primary);">📅 ${escapeHtml(sectionTitle)}</strong>
@@ -861,8 +1106,27 @@
         </div>
         ${intro ? `<p style="margin-top:0.4rem; color:#334155; font-size:0.9rem;">${escapeHtml(intro)}</p>` : ''}
         ${cardsHtml}
+
+        ${(payLines.length > 0 || payCfg.paymentNote) ? `
+          <div class="preview-box-panel">
+            <strong style="display:block; color:var(--primary); margin-bottom:0.35rem;">💳 Direct Payment Options (Optional — Customer Chooses):</strong>
+            <div>${payLines.join(' · ') || 'Pay on arrival / after confirmation'}</div>
+            ${payCfg.paymentNote ? `<div style="color:#475569; margin-top:0.25rem;">${escapeHtml(payCfg.paymentNote)}</div>` : ''}
+          </div>
+        ` : ''}
+
+        ${rulesLines.length > 0 ? `
+          <div class="preview-box-panel">
+            <strong style="display:block; color:var(--primary); margin-bottom:0.35rem;">📜 Booking Rules &amp; Conditions:</strong>
+            <ul style="padding-left:1.1rem; color:#334155;">
+              ${rulesLines.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+            </ul>
+            <div style="margin-top:0.4rem; font-size:0.8rem; color:#15803d; font-weight:600;">☑️ Customer ticks agreement before submitting</div>
+          </div>
+        ` : ''}
+
         <div style="margin-top:1.1rem; padding-top:0.9rem; border-top:1px solid #cbd5e1;">
-          <strong style="display:block; font-size:0.85rem; color:var(--primary); margin-bottom:0.45rem;">AI Booking Questions + Customer Name &amp; Phone:</strong>
+          <strong style="display:block; font-size:0.85rem; color:var(--primary); margin-bottom:0.45rem;">AI Booking Questions + Customer Name, Phone &amp; Payment Choice:</strong>
           ${fieldsHtml}
         </div>
       `;
@@ -886,6 +1150,8 @@
           listingId: listingId,
           bookingItems,
           bookingPageIntro: document.getElementById('bookingPageIntro').value.trim(),
+          bookingPaymentConfig: readPaymentConfigFromForm(),
+          bookingRulesConfig: readRulesConfigFromForm(),
           bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked
         });
 
@@ -897,7 +1163,7 @@
         hint.style.color = '#15803d';
         hint.textContent = `✓ Saved (${bookingItems.length} item${bookingItems.length === 1 ? '' : 's'})`;
         if (showAlert) {
-          alert(`Booking Page saved! (${bookingItems.length} item${bookingItems.length === 1 ? '' : 's'}). Updates appear on kedirectory.co.ke on the next publish.`);
+          alert(`Booking Page saved! (${bookingItems.length} item${bookingItems.length === 1 ? '' : 's'}, payment details & rules updated). Updates appear on kedirectory.co.ke on the next publish.`);
         }
       } catch (err) {
         console.error('Save booking items failed:', err);
