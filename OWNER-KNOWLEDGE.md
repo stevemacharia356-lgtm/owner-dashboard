@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.1 (CURRENT STATE)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.2 (CURRENT STATE)
 
 PROJECT OVERVIEW
 A dedicated web app for Business Owners to claim their listings on Kedirectory, view their page, manage customer bookings and SMS credits, edit their presence, set up direct manual payment details, and configure booking rules and visual catalogs.
@@ -16,8 +16,8 @@ AUTHENTICATION
 Firebase Auth (Email/Password + Magic Link).
 Registration is open to anyone, but they cannot see or edit anything until they successfully claim a listing and it is approved by the Admin.
 
-ECOSYSTEM BRANDING (V1.9.2)
-All Owner Dashboard pages share the unified Kedirectory visual identity matching `kedirectory.co.ke`:
+ECOSYSTEM BRANDING (V1.9.2 / V2.2)
+All Owner Dashboard pages (including `edit-listing.html`) share the unified Kedirectory visual identity matching `kedirectory.co.ke`:
 - `KE` SVG favicon and white sticky-style header with blue `KE` badge (`#0066cc`) + `Directory Owners` branding.
 - Shared CSS design tokens (`--primary: #0f172a`, `--accent: #0066cc`, `--booking: #ea580c`, `--bg: #f8fafc`, `--border: #e2e8f0`, `--radius: 12px`, `--shadow`).
 - Identical dark navy (`#0f172a`) footer across every page featuring the Kedirectory Helpline (`0741 986 556`), copyright, and links to the Public Site, About, Privacy, and Owner Guide (`how-it-works.html`).
@@ -25,26 +25,29 @@ All Owner Dashboard pages share the unified Kedirectory visual identity matching
 THE CLAIM WORKFLOW
 Public Site: Owner sees their business on `kedirectory.co.ke` and clicks the orange "Claim this business" button.
 Redirect: Sent to `owners.kedirectory.co.ke/claim.html?dir={directoryId}&id={listingId}`.
-Submission: They log in and submit the claim. A doc is created in `claims` collection with `status: "pending"`.
+Submission: They log in and submit the claim. `claim.html` checks `claims` for existing pending claims by the user (preventing duplicates), displays reassurance badges, and after submission shows a 3-step **"What happens next?"** guide + direct **Go to My Dashboard →** CTA.
 Admin Approval: Admin reviews in Admin Dashboard and clicks "Approve". Triggers `adminApproveClaim` Cloud Function.
 Ownership: The Cloud Function injects the owner's `uid` into the listing's `ownerUid`, sets `verified: true`, starts the 14-day trial (`trialStartedAt`, `trialEndsAt`), sets `actionsLocked: null`, and initializes `aiUpdateCount: 0`.
 
-OWNER DASHBOARD PAGES
+OWNER DASHBOARD PAGES (V2.2 FLOW STATE UX)
 `index.html` (Login/Register): Email/Password + Magic Link (`sendSignInLinkToEmail` + `isSignInWithEmailLink`).
-`claim.html` (Claim Form): Fetches listing from URL params, checks claim status, and submits claim to Firestore (`claims`).
-`dashboard.html` (My Dashboard): Fetches directories, owner's `paymentRequests`, `wallets/{ownerUid}`, `walletTransactions`, `walletTopUpRequests`, and `bookings`. Features:
+`claim.html` (Claim Form): Fetches listing from URL params, checks ownership & duplicate pending claims, submits claim to Firestore (`claims`), and shows 3-step post-claim next steps.
+`dashboard.html` (My Dashboard — Command Center): Fetches directories, owner's `claims` (displaying **Pending Approval** cards while awaiting review), `paymentRequests`, `wallets/{ownerUid}`, `walletTransactions`, `walletTopUpRequests`, and `bookings`. Features:
   - Live Standing Banner + Zero-Wallet Booking Alert Banner.
-  - Dark **SMS Wallet Strip** (`SMS Wallet Balance`, `Est. SMS Alerts Left`, `SMS Sent This Month`, `+ Top Up Wallet`, `Statement →`).
-  - 3 Tabs: **My Listings** (with `Bookings ON/OFF` badge, item count badge, `📅 Booking Page` button linking to `booking-setup.html`, Standing, Draft & Payment badges, **Pay Now / Renew** modal), **Bookings** (live pending counter badge, filter pills, customer-selected items & Est. Total KES, payment choice & M-Pesa reference badges, rules accepted indicator, dynamic niche answers, tap-to-call, `[Confirm]`, `[Decline]`, `[Mark Completed]`, free `[WhatsApp Customer]` fallback, and low-wallet modal), and **SMS Wallet & Statement** (pending top-up badges + M-Pesa-style usage statement ledger).
+  - Dark **SMS Wallet Strip** (`SMS Wallet Balance`, `Est. SMS Alerts Left`, `SMS Sent This Month`, `+ Top Up Wallet`, `Statement →`) with plain-English note that page & AI Chat remain free.
+  - 3 Tabs: **My Businesses** (cover thumbnail, `Bookings ON/OFF` & item count badges, dynamic **4-Step Setup Progress Checklist** with progress bar and deep-links `&step=1..4` / `booking-setup.html`, smart `Continue Setup` CTA, `📅 Booking Page`, `🌐 View Live Page ↗`, Standing/Draft/Payment badges, **Pay Now / Renew** modal), **Customer Bookings** (live pending counter badge, filter pills, customer-selected items & Est. Total KES, payment choice & M-Pesa reference badges, rules accepted indicator, dynamic niche answers, tap-to-call, `[Confirm]`, `[Decline]`, `[Mark Completed]`, free `[WhatsApp Customer]` fallback, and low-wallet modal), and **SMS Wallet & Statement** (pending top-up badges + M-Pesa-style usage statement ledger).
   - **Top Up SMS Wallet** modal (`submitWalletTopUp`): quick amount chips, manual M-Pesa (`0741 986 556`, Steve Macharia), M-Pesa code input.
-`edit-listing.html` (Editor): Full form to edit Name, Online Bookings toggle, prominent shortcut button (`🎨 Customize Booking Page →`), Main Business Photo (Cover/Thumbnail with instant preview & immediate live update even when locked), Phone, WhatsApp, Email, Website, Hours, Social Links, Description, Directions, **About the Business (Your Story)**, Niche-Specific Fields, Coordinates (Lat/Lng), and Categorized Photo Gallery with AI dynamic category chips. Supports Draft Mode when locked.
-`booking-setup.html` (Custom Booking Page Builder — V2.1): Dedicated builder accessible from `dashboard.html` and `edit-listing.html`:
-  - **Bookings ON/OFF Toggle** + Welcome Note input (`bookingPageIntro`).
-  - **AI Niche Starter (`bookingCatalogTemplate`):** AI generates tailored categories, price units, and example items/rules for the niche in Kenya.
-  - **Bookable Items Catalog (`bookingItems`):** Add/edit items (meals, rooms, services) with Category, Name, Price (KES), Unit, Description, Availability toggle, and **0 to 3 photos** uploaded & compressed via `uploadGalleryPhotoToImages` (`kedirectory-images` bucket).
-  - **Direct Manual Payment Setup (`bookingPaymentConfig`):** Owner configures manual payment options (`acceptsPayOnArrival`, `acceptsPayAfterConfirm`, `acceptsPayBefore`) and enters their Till Number, Paybill Number & Account, M-Pesa Phone, Account Name, and Custom Payment Note (zero Kedirectory commission; customer never forced to pay upfront).
-  - **Booking Rules & Conditions (`bookingRulesConfig`):** Owner selects advance notice, service mode, cancellation policy, and adds custom rules (with 1-tap AI rule suggestion chips).
-  - **Live Customer Preview:** Real-time preview showing how customers view items, photos, payment details, and rules.
+`edit-listing.html` (5-Step Guided Business Editor): Organized around human information flow (supporting `?step=1..5` deep links, clickable step tabs, `← Back` / `Next →`, and quick `Save Now` on every step, using `novalidate` + JS validation across hidden steps):
+  - **Step 1: Contacts & Hours** — Business Name, Phone, WhatsApp, Operating Hours, Email, Website, and Social Media Links.
+  - **Step 2: Story & Info** — Short Business Summary and **Your Business Story** (`#bizOwnerStory`) with writing prompts.
+  - **Step 3: Location & Details** — Written Directions, Google Maps Pin (`Lat/Lng` with 10-second copy guide + map preview), and **Specific Details for {Niche}** (`nicheFields`).
+  - **Step 4: Photos** — Main Business Cover Photo (instant preview & live immediate update even when locked) and Categorized Photo Gallery with AI dynamic category chips.
+  - **Step 5: Review & Save** — Live 5-item Review Checklist with `Edit` step-jump buttons, Read-Only Live AI Preview, Online Bookings toggle + shortcut to `booking-setup.html`, and final Save (Typo Check → `runOwnerUpdatePipeline` / Draft Mode).
+`booking-setup.html` (4-Step Custom Booking Page Builder): Keeps the **Turn ON "Book Now"** toggle and **Save Booking Page** button pinned at the top, organized into 4 clickable steps:
+  - **Step 1: Menu & Prices** — Welcome Note (`bookingPageIntro`), AI Niche Starter (`bookingCatalogTemplate` 1-tap categories & examples), Add/Edit bookable item form (`bookingItems`, KES price, unit, availability, 0–3 WebP photos via `uploadGalleryPhotoToImages`), and configured items list directly underneath.
+  - **Step 2: Direct Payments** — Manual payment options (`acceptsPayOnArrival`, `acceptsPayAfterConfirm`, `acceptsPayBefore`) + Till, Paybill & Account, M-Pesa Phone, Account Name, and Payment Note (zero Kedirectory commission; customer never forced to pay upfront).
+  - **Step 3: Booking Rules** — Advance notice, service mode, cancellation policy, AI rule suggestion chips, and up to 12 custom rules (`bookingRulesConfig`).
+  - **Step 4: Preview & Finish** — Real-time Live Customer Preview showing items, photos, payment details, rules, and AI booking questions.
 `how-it-works.html` (Guide): Explains the 14-day free trial, what locks vs. what stays live, SEO & AI value, how to pay via M-Pesa (`0741 986 556`), and support contact details.
 
 NICHE FIELD SOURCE (V1.6)
@@ -68,7 +71,7 @@ Photo hosting uses the second Firebase project (`kedirectory-images.firebasestor
 - Categorized Photo Gallery: AI category chips, multi-select upload per category, editable alt text. 14-day lock protection saves into `listing.draft.gallery`.
 
 OWNER STORY — E-E-A-T AUTOMATIC AI CHAIN (V1.9 — Phase C)
-`edit-listing.html` provides an **"About the Business (Your Story)"** textarea (`#bizOwnerStory`). When saved, `applyOwnerUpdateAndAI` automatically runs **Step 0 (`cleanOwnerStoryWithAI`)** first, then chains **Summary → FAQs → Blog** (up to 5/month quota). `ownerStory` feeds AI content behind the scenes and is never printed raw.
+`edit-listing.html` provides an **"About the Business (Your Story)"** textarea (`#bizOwnerStory`) inside Step 2. When saved, `applyOwnerUpdateAndAI` automatically runs **Step 0 (`cleanOwnerStoryWithAI`)** first, then chains **Summary → FAQs → Blog** (up to 5/month quota). `ownerStory` feeds AI content behind the scenes and is never printed raw.
 
 THE OWNER EDIT PIPELINE (V1.9.1 / V2.1)
 When an owner edits a listing and clicks Save:
@@ -92,10 +95,10 @@ AI QUOTA TRACKING
 FOLDER STRUCTURE
 owner-dashboard/
 ├── index.html — Branded Login / Registration
-├── dashboard.html — Branded My Listings, SMS Wallet strip, Bookings tab (with payment choice, M-Pesa ref & rules accepted), Wallet & Statement tab, Pay Now & Top Up modals
-├── claim.html — Branded Claim submission page
-├── edit-listing.html — Branded Editor with shortcut to `booking-setup.html`, Main Photo, Owner Story, dynamic gallery chips, Firestore niche fields, Draft Mode + Pay modal
-├── booking-setup.html — Branded Custom Booking Page Builder (AI niche starter, items with 0–3 photos, manual payment options, AI rule suggestions & live preview)
+├── dashboard.html — Branded Command Center: Pending claims, 4-step Setup Progress Checklist, SMS Wallet strip, Bookings tab, Wallet & Statement tab, Pay Now & Top Up modals
+├── claim.html — Branded Claim submission page with duplicate check & 3-step next-steps guide
+├── edit-listing.html — Branded 5-Step Guided Business Editor (`Contacts & Hours → Story & Info → Location & Details → Photos → Review & Save`)
+├── booking-setup.html — Branded 4-Step Custom Booking Page Builder (`Menu & Prices → Direct Payments → Booking Rules → Preview & Finish`)
 ├── how-it-works.html — Branded Owner guide
 ├── firebase.json — Hosting config
 ├── .firebaserc — Target config
