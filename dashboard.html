@@ -10,67 +10,91 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
-    :root { 
-      --primary: #0f172a; 
-      --accent: #0066cc; 
+    :root {
+      --primary: #0f172a;
+      --accent: #0066cc;
       --accent-hover: #004999;
       --booking: #ea580c;
-      --bg: #f8fafc; 
-      --text: #1e293b; 
-      --border: #e2e8f0; 
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --border: #e2e8f0;
       --success: #16a34a;
       --radius: 12px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.65; }
-    
-    header { background: white; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+
+    header { background: white; padding: 1.15rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
     header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
     header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
-    
-    .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+
+    .user-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .nav-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
     .nav-link:hover { text-decoration: underline; }
     button.logout { background: #ef4444; color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: background 0.15s; }
     button.logout:hover { background: #dc2626; }
-    
-    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; min-height: 60vh; }
-    
-    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.95rem; box-shadow: var(--shadow); }
+
+    .container { max-width: 940px; margin: 1.75rem auto; padding: 0 1.25rem; min-height: 60vh; }
+
+    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.94rem; box-shadow: var(--shadow); }
     .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
     .status-banner.locked { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 
     /* Wallet Summary Strip */
-    .wallet-strip { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border-radius: var(--radius); padding: 1.15rem 1.4rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow); }
+    .wallet-strip { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border-radius: var(--radius); padding: 1.15rem 1.4rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+    .wallet-strip-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
     .wallet-strip-metrics { display: flex; gap: 1.75rem; flex-wrap: wrap; align-items: center; }
-    .wallet-metric-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
-    .wallet-metric-val { font-size: 1.35rem; font-weight: 800; color: white; }
+    .wallet-metric-label { font-size: 0.76rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .wallet-metric-val { font-size: 1.32rem; font-weight: 800; color: white; }
+    .wallet-strip-note { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.82rem; color: #cbd5e1; }
 
     /* Tabs */
-    .tabs-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
+    .tabs-bar { display: flex; gap: 0.5rem; margin-bottom: 1.35rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
     .tab-btn { background: transparent; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 700; font-size: 0.94rem; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: all 0.15s; }
     .tab-btn:hover { background: #e2e8f0; color: var(--primary); }
     .tab-btn.active { background: var(--primary); color: white; }
     .tab-badge { background: var(--booking); color: white; font-size: 0.75rem; padding: 0.1rem 0.48rem; border-radius: 999px; font-weight: 800; }
 
-    .card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    /* Pending Claims Card */
+    .pending-claims-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 1.15rem 1.3rem; margin-bottom: 1.25rem; }
+    .pending-claims-box h3 { color: #92400e; font-size: 1.05rem; margin-bottom: 0.35rem; }
+    .pending-claim-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0; border-top: 1px dashed #fcd34d; font-size: 0.9rem; color: #78350f; }
+    .pending-claim-row:first-of-type { border-top: none; }
+
+    /* Business Listing Card */
+    .biz-card { background: white; border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid var(--border); }
+    .biz-card-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+    .biz-identity { display: flex; gap: 1rem; flex: 1; min-width: 240px; align-items: flex-start; }
+    .biz-thumb { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: #f1f5f9; }
+    .biz-thumb-empty { width: 72px; height: 72px; border-radius: 10px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #94a3b8; flex-shrink: 0; }
+    .biz-meta h3 { margin: 0 0 0.2rem 0; color: var(--primary); font-size: 1.22rem; line-height: 1.25; }
+    .biz-meta p { margin: 2px 0; color: #64748b; font-size: 0.88rem; }
+
+    /* Setup Progress Bar & Flow Pills */
+    .setup-box { margin-top: 1rem; padding: 0.95rem 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
+    .setup-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
+    .setup-bar-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 0.75rem; }
+    .setup-bar-fill { height: 100%; background: linear-gradient(90deg, #0066cc 0%, #16a34a 100%); border-radius: 999px; transition: width 0.3s ease; }
+    .setup-steps-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.5rem; }
+    .setup-step-link { display: flex; align-items: center; gap: 0.45rem; padding: 0.48rem 0.7rem; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--border); background: white; color: var(--primary); transition: border-color 0.15s, background 0.15s; }
+    .setup-step-link:hover { border-color: var(--accent); background: #eff6ff; }
+    .setup-step-link.done { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+
+    .biz-card-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; padding-top: 0.95rem; border-top: 1px solid var(--border); }
+
     .card-stack { background: white; border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1rem; border: 1px solid var(--border); }
-    .card-info { flex: 1; min-width: 240px; }
-    .card-info h3 { margin: 0 0 0.35rem 0; color: var(--primary); font-size: 1.2rem; }
-    .card-info p { margin: 3px 0; color: #64748b; font-size: 0.9rem; }
-    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    
-    .btn { background: var(--accent); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.92rem; display: inline-block; transition: background 0.15s; }
+
+    .btn { background: var(--accent); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: inline-block; transition: background 0.15s; }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; }
+    .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: background 0.15s; }
     .btn-pay:hover { background: #15803d; }
-    .btn-booking { background: var(--booking); color: white; border: none; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
+    .btn-booking { background: var(--booking); color: white; border: none; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
     .btn-booking:hover { background: #c2410c; }
     .btn-danger { background: #dc2626; color: white; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     .btn-danger:hover { background: #b91c1c; }
-    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
+    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.05rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
     .btn-outline:hover { background: #f1f5f9; }
     .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.84rem; }
 
@@ -95,13 +119,13 @@
     .amt-chip { background: #f1f5f9; border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--primary); }
     .amt-chip:hover { background: #e2e8f0; }
 
-    .no-listings { text-align: center; padding: 3rem 2rem; background: white; border-radius: var(--radius); border: 2px dashed var(--border); box-shadow: var(--shadow); }
-    .no-listings a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .no-listings { text-align: center; padding: 2.5rem 1.5rem; background: white; border-radius: var(--radius); border: 2px dashed var(--border); box-shadow: var(--shadow); }
+    .no-listings a.cta-site { display: inline-block; margin-top: 1rem; background: var(--accent); color: white; padding: 0.7rem 1.35rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
     #loading { text-align: center; padding: 4rem; font-size: 1.05rem; color: #64748b; }
 
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; box-sizing: border-box; }
-    .modal { background: white; padding: 2rem; border-radius: 16px; max-width: 470px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
-    .modal h3 { margin-top: 0; color: var(--primary); font-size: 1.3rem; }
+    .modal { background: white; padding: 1.75rem; border-radius: 16px; max-width: 470px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); max-height: 92vh; overflow-y: auto; }
+    .modal h3 { margin-top: 0; color: var(--primary); font-size: 1.25rem; }
     .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
     .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0; gap: 10px; font-size: 0.92rem; }
     .copy-btn { background: var(--primary); color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
@@ -110,7 +134,6 @@
     .modal-actions { display: flex; gap: 10px; margin-top: 1.25rem; flex-wrap: wrap; }
     .modal-actions button { flex: 1; }
 
-    /* Footer styled identical to kedirectory.co.ke */
     footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
     footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
     footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
@@ -118,6 +141,13 @@
     .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
     .footer-bottom a { color: #94a3b8; text-decoration: none; }
     .footer-bottom a:hover { color: white; }
+
+    @media (max-width: 640px) {
+      header { padding: 1rem 1.15rem; }
+      .container { padding: 0 0.9rem; margin: 1.15rem auto; }
+      .biz-card { padding: 1.1rem; }
+      .biz-thumb, .biz-thumb-empty { width: 58px; height: 58px; }
+    }
   </style>
 </head>
 <body>
@@ -126,51 +156,60 @@
     <h1><span>KE</span>Directory Owners</h1>
     <div class="user-info">
       <a href="how-it-works.html" class="nav-link">How It Works</a>
-      <span id="userEmail" style="font-size: 0.9rem; color: #64748b;"></span>
+      <span id="userEmail" style="font-size: 0.88rem; color: #64748b;"></span>
       <button class="logout" onclick="logout()">Log Out</button>
     </div>
   </header>
 
   <div class="container">
-    <div id="loading">Loading your dashboard...</div>
-    
+    <div id="loading">Loading your business dashboard...</div>
+
     <div id="dashboardContent" style="display: none;">
       <div id="trialBanner" class="status-banner trial" style="display: none;"></div>
       <div id="noWalletBookingBanner" class="status-banner locked" style="display: none;"></div>
 
       <!-- SMS Wallet Strip -->
       <div class="wallet-strip">
-        <div class="wallet-strip-metrics">
-          <div>
-            <div class="wallet-metric-label">SMS Wallet Balance</div>
-            <div class="wallet-metric-val" id="stripWalletBal">KES 0.00</div>
+        <div class="wallet-strip-top">
+          <div class="wallet-strip-metrics">
+            <div>
+              <div class="wallet-metric-label">SMS Wallet Balance</div>
+              <div class="wallet-metric-val" id="stripWalletBal">KES 0.00</div>
+            </div>
+            <div>
+              <div class="wallet-metric-label">Est. SMS Alerts Left</div>
+              <div class="wallet-metric-val" id="stripSmsLeft">0</div>
+            </div>
+            <div>
+              <div class="wallet-metric-label">SMS Sent This Month</div>
+              <div class="wallet-metric-val" id="stripSmsMonth">0</div>
+            </div>
           </div>
-          <div>
-            <div class="wallet-metric-label">Est. SMS Alerts Left</div>
-            <div class="wallet-metric-val" id="stripSmsLeft">0</div>
-          </div>
-          <div>
-            <div class="wallet-metric-label">SMS Sent This Month</div>
-            <div class="wallet-metric-val" id="stripSmsMonth">0</div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up Wallet</button>
+            <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.1); color:white; border-color:rgba(255,255,255,0.25);" onclick="switchOwnerTab('wallet')">Statement →</button>
           </div>
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up Wallet</button>
-          <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.1); color:white; border-color:rgba(255,255,255,0.25);" onclick="switchOwnerTab('wallet')">Statement →</button>
+        <div class="wallet-strip-note">
+          Used only for instant SMS alerts when customers send or receive booking updates. Your business page &amp; AI Assistant are always free.
         </div>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="tabs-bar">
-        <button type="button" class="tab-btn active" id="tabBtnListings" onclick="switchOwnerTab('listings')">🏢 My Listings</button>
-        <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">📅 Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
+        <button type="button" class="tab-btn active" id="tabBtnListings" onclick="switchOwnerTab('listings')">🏢 My Businesses</button>
+        <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">📅 Customer Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
         <button type="button" class="tab-btn" id="tabBtnWallet" onclick="switchOwnerTab('wallet')">💳 SMS Wallet &amp; Statement</button>
       </div>
 
-      <!-- TAB 1: MY LISTINGS -->
+      <!-- TAB 1: MY BUSINESSES -->
       <div id="tabListings">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem;">
-          <h2 style="font-size: 1.35rem; color: var(--primary);">My Claimed Listings</h2>
+        <div id="pendingClaimsContainer"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.5rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="font-size: 1.35rem; color: var(--primary);">My Claimed Businesses</h2>
+            <p style="font-size: 0.88rem; color: #64748b;">Follow the 4 simple steps below each business to get your page 100% ready for customers.</p>
+          </div>
         </div>
         <div id="listingsContainer"></div>
       </div>
@@ -344,6 +383,7 @@
     const functions = firebase.functions();
     let currentUser = null;
     let cachedListings = [];
+    let cachedClaims = [];
     let cachedBookings = [];
     let cachedWallet = { balanceKES: 0, smsPriceKES: 1.00, smsSentThisMonth: 0 };
     let cachedTransactions = [];
@@ -397,6 +437,31 @@
       return { isLocked: false, mode: 'paid', label: '✅ Verified Owner' };
     }
 
+    function computeSetupProgress(listing) {
+      const effective = listing.draft ? { ...listing, ...listing.draft } : listing;
+      const hasContacts = Boolean((effective.phone || effective.whatsapp) && effective.hours);
+      const hasStory = Boolean((effective.summary && effective.summary.trim().length > 10) || (effective.ownerStory && effective.ownerStory.trim().length > 10));
+      const hasPhotos = Boolean(listing.thumbnail || (Array.isArray(effective.gallery) && effective.gallery.some(g => Array.isArray(g.photos) && g.photos.length > 0)));
+      const hasBookings = Boolean(listing.bookingsEnabled && Array.isArray(listing.bookingItems) && listing.bookingItems.length > 0);
+
+      const lid = listing.id || listing.slug;
+      const editBase = `edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
+      const bookingUrl = `booking-setup.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
+
+      const steps = [
+        { key: 'contacts', label: '1. Contacts & Hours', done: hasContacts, url: `${editBase}&step=1` },
+        { key: 'story', label: '2. Story & Info', done: hasStory, url: `${editBase}&step=2` },
+        { key: 'photos', label: '3. Business Photos', done: hasPhotos, url: `${editBase}&step=4` },
+        { key: 'bookings', label: '4. Booking Page', done: hasBookings, url: bookingUrl }
+      ];
+
+      const completedCount = steps.filter(s => s.done).length;
+      const pct = Math.round((completedCount / steps.length) * 100);
+      const nextIncomplete = steps.find(s => !s.done) || null;
+
+      return { steps, completedCount, total: steps.length, pct, nextIncomplete };
+    }
+
     auth.onAuthStateChanged(user => {
       if (user) {
         currentUser = user;
@@ -411,9 +476,11 @@
       try {
         await Promise.all([
           loadMyListings(uid),
+          loadMyClaims(uid),
           loadWalletAndStatement(uid),
           loadOwnerBookings(uid)
         ]);
+        renderPendingClaims();
         document.getElementById('loading').style.display = 'none';
         document.getElementById('dashboardContent').style.display = 'block';
       } catch (err) {
@@ -441,6 +508,45 @@
       document.getElementById('tabBtnWallet').classList.toggle('active', tab === 'wallet');
     }
 
+    async function loadMyClaims(uid) {
+      try {
+        const snap = await db.collection('claims').where('ownerUid', '==', uid).get();
+        cachedClaims = [];
+        snap.forEach(doc => cachedClaims.push({ id: doc.id, ...doc.data() }));
+        cachedClaims.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      } catch (err) {
+        console.warn('Could not load claims:', err);
+        cachedClaims = [];
+      }
+    }
+
+    function renderPendingClaims() {
+      const box = document.getElementById('pendingClaimsContainer');
+      const ownedKeys = new Set(cachedListings.map(l => `${l.directoryId}::${l.id || l.slug}`));
+      const pending = cachedClaims.filter(c => c.status === 'pending' && !ownedKeys.has(`${c.directoryId}::${c.listingId}`));
+
+      if (pending.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="pending-claims-box">
+          <h3>⏳ Claim${pending.length === 1 ? '' : 's'} Pending Approval</h3>
+          <p style="font-size:0.86rem; color:#92400e; margin-bottom:0.5rem;">Our team reviews claims within 24 hours. Once approved, your business will appear below with full editing &amp; booking access.</p>
+          ${pending.map(c => {
+            const dt = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-KE') : '';
+            return `
+              <div class="pending-claim-row">
+                <strong>${escapeHtml(c.listingName || c.listingId)}</strong>
+                <span>Submitted ${escapeHtml(dt)} · Awaiting review</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     async function loadMyListings(uid) {
       const dirsSnapshot = await db.collection('directories').get();
       let myListings = [];
@@ -452,6 +558,7 @@
           if (listing.ownerUid === uid) {
             myListings.push({
               directoryId: doc.id,
+              directorySlug: d.directory || doc.id,
               directoryName: (d.nicheDisplay || '') + ' in ' + (d.locationDisplay || ''),
               ...listing
             });
@@ -670,7 +777,7 @@
         listContainer.innerHTML = `
           <div class="no-listings">
             <h3>No ${bookingFilter === 'all' ? '' : bookingFilter + ' '}bookings yet</h3>
-            <p style="color:#64748b; margin-top:0.5rem;">Open your <strong>Booking Page</strong> builder in "My Listings" to turn ON bookings and showcase your menu, rooms, or prices on kedirectory.co.ke.</p>
+            <p style="color:#64748b; margin-top:0.5rem;">Open your <strong>Booking Page</strong> builder under "My Businesses" to add your menu, rooms, or services and turn ON bookings on kedirectory.co.ke.</p>
           </div>
         `;
         return;
@@ -869,7 +976,7 @@
       }
 
       banner.innerHTML = `
-        <span>✅ <strong>All your claimed listings are active and unlocked.</strong></span>
+        <span>✅ <strong>All your claimed businesses are active and unlocked.</strong></span>
         <a href="how-it-works.html" style="color:#15803d; font-weight:600;">How It Works →</a>
       `;
     }
@@ -881,9 +988,9 @@
       if (listings.length === 0) {
         container.innerHTML = `
           <div class="no-listings">
-            <h3>You don't have any claimed listings yet.</h3>
-            <p>To manage your business, find it on the main site and click "Claim this business".</p>
-            <p><a href="https://kedirectory.co.ke" target="_blank">Go to Kedirectory.co.ke →</a></p>
+            <h3>No approved businesses yet</h3>
+            <p style="color:#64748b; margin-top:0.45rem;">Find your business on Kedirectory and click the orange <strong>"Claim this business"</strong> button to start managing your page.</p>
+            <a href="https://kedirectory.co.ke" target="_blank" class="cta-site">Browse Kedirectory.co.ke →</a>
           </div>
         `;
         return;
@@ -894,15 +1001,20 @@
         const req = listing.latestRequest;
         const statusColor = standing.isLocked ? '#b91c1c' : (standing.mode === 'trial' ? '#b45309' : '#15803d');
         const lid = listing.id || listing.slug;
+        const slug = listing.slug || lid;
         const bookingItemsCount = Array.isArray(listing.bookingItems) ? listing.bookingItems.length : 0;
+        const setup = computeSetupProgress(listing);
+        const livePageUrl = `https://kedirectory.co.ke/${encodeURIComponent(listing.directorySlug || listing.directoryId)}/${encodeURIComponent(slug)}/`;
+        const editPageUrl = `edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
+        const bookingPageUrl = `booking-setup.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
 
         let badgesHtml = '';
         if (listing.bookingsEnabled) {
-          badgesHtml += `<span class="badge-green" style="margin-top:6px; margin-right:6px;">📅 Bookings ON</span>`;
+          badgesHtml += `<span class="badge-green" style="margin-right:6px;">📅 Bookings ON</span>`;
         } else {
-          badgesHtml += `<span class="badge-gray" style="margin-top:6px; margin-right:6px;">Bookings OFF</span>`;
+          badgesHtml += `<span class="badge-gray" style="margin-right:6px;">Bookings OFF</span>`;
         }
-        badgesHtml += `<span class="badge-orange" style="margin-top:6px; margin-right:6px;">🛍️ ${bookingItemsCount} Bookable Item${bookingItemsCount === 1 ? '' : 's'}</span>`;
+        badgesHtml += `<span class="badge-orange">🛍️ ${bookingItemsCount} Bookable Item${bookingItemsCount === 1 ? '' : 's'}</span>`;
 
         if (listing.draft) {
           const cnt = Number(listing.draft.editCount || 1);
@@ -919,19 +1031,51 @@
         const payBtnLabel = standing.mode === 'paid' ? 'Renew / Pay' : 'Pay Now';
         const payButtonHtml = `<button type="button" class="${payBtnClass}" onclick="openPayModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">${payBtnLabel}</button>`;
 
+        const primaryCtaHref = setup.nextIncomplete ? setup.nextIncomplete.url : editPageUrl;
+        const primaryCtaLabel = setup.nextIncomplete ? `▶ Continue Setup (${setup.completedCount}/${setup.total})` : '✏️ Edit Business Info';
+
+        const thumbHtml = listing.thumbnail
+          ? `<img src="${escapeHtml(listing.thumbnail)}" alt="${escapeHtml(listing.name || '')}" class="biz-thumb">`
+          : `<div class="biz-thumb-empty">🏢</div>`;
+
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'biz-card';
         card.innerHTML = `
-          <div class="card-info">
-            <h3>${escapeHtml(listing.name || 'Unnamed Listing')}</h3>
-            <p>${escapeHtml(listing.directoryName)} • Position #${listing.directoryPosition || 'N/A'}</p>
-            <p style="margin-top: 6px; font-weight: 600; color: ${statusColor};">${escapeHtml(standing.label)}</p>
-            <div>${badgesHtml}</div>
+          <div class="biz-card-top">
+            <div class="biz-identity">
+              ${thumbHtml}
+              <div class="biz-meta">
+                <h3>${escapeHtml(listing.name || 'Unnamed Listing')}</h3>
+                <p>${escapeHtml(listing.directoryName)} · Position #${listing.directoryPosition || 'N/A'}</p>
+                <p style="margin-top: 4px; font-weight: 700; color: ${statusColor};">${escapeHtml(standing.label)}</p>
+                <div style="margin-top: 6px;">${badgesHtml}</div>
+              </div>
+            </div>
           </div>
-          <div class="card-actions">
+
+          <div class="setup-box">
+            <div class="setup-head">
+              <strong style="color:var(--primary);">${setup.completedCount === setup.total ? '🌟 Page Setup Complete!' : `Setup Progress: ${setup.completedCount} of ${setup.total} steps done`}</strong>
+              <span style="color:#64748b; font-weight:700;">${setup.pct}%</span>
+            </div>
+            <div class="setup-bar-track">
+              <div class="setup-bar-fill" style="width:${setup.pct}%;"></div>
+            </div>
+            <div class="setup-steps-row">
+              ${setup.steps.map(s => `
+                <a href="${s.url}" class="setup-step-link ${s.done ? 'done' : ''}">
+                  <span>${s.done ? '✅' : '○'}</span>
+                  <span>${escapeHtml(s.label)}</span>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="biz-card-actions">
+            <a href="${primaryCtaHref}" class="btn">${primaryCtaLabel}</a>
+            <a href="${bookingPageUrl}" class="btn-booking">📅 Booking Page</a>
+            <a href="${livePageUrl}" target="_blank" class="btn-outline">🌐 View Live Page ↗</a>
             ${payButtonHtml}
-            <a href="booking-setup.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}" class="btn-booking">📅 Booking Page</a>
-            <a href="edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}" class="btn">Edit Page</a>
           </div>
         `;
         container.appendChild(card);
@@ -1050,8 +1194,8 @@
       }
     }
 
-    function logout() { 
-      auth.signOut().then(() => window.location.href = 'index.html'); 
+    function logout() {
+      auth.signOut().then(() => window.location.href = 'index.html');
     }
   </script>
 </body>

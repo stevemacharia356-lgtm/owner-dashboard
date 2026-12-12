@@ -3,300 +3,486 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory | Edit Listing</title>
+  <title>Kedirectory Owners | Edit Business Page</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
-    :root { --primary: #0f172a; --accent: #2563eb; --booking: #ea580c; --bg: #f8fafc; --text: #334155; --border: #e2e8f0; --success: #10b981; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
-    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
-    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
-    .header-links { display: flex; gap: 15px; align-items: center; }
-    .header-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
-    .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
-    .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 20px; }
-    h2, h3 { color: var(--primary); margin-top: 0; }
-    .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
-    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
-    .form-group textarea { resize: vertical; min-height: 100px; }
-    .form-row { display: flex; gap: 15px; }
-    .form-row .form-group { flex: 1; }
-    .btn { background: var(--accent); color: white; border: none; padding: 14px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; width: 100%; }
-    .btn:hover { background: #1d4ed8; }
-    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-pay { background: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
-    .btn-pay:hover { background: #15803d; }
-    .btn-booking { display: inline-block; background: var(--booking); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 14px; cursor: pointer; }
-    .btn-booking:hover { background: #c2410c; }
-    .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
-    .btn-secondary:hover { background: #f1f5f9; }
-    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
-    .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
-    #loading { text-align: center; padding: 50px; font-size: 18px; color: #64748b; }
-    .locked-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    :root {
+      --primary: #0f172a;
+      --accent: #0066cc;
+      --accent-hover: #004999;
+      --booking: #ea580c;
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.65; }
+
+    header { background: white; padding: 1.15rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
+    .header-links { display: flex; gap: 1.15rem; align-items: center; flex-wrap: wrap; }
+    .header-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    .header-links a:hover { text-decoration: underline; }
+
+    .container { max-width: 860px; margin: 1.75rem auto; padding: 0 1.25rem; min-height: 62vh; }
+    #loading { text-align: center; padding: 4rem 1rem; font-size: 1.05rem; color: #64748b; }
+
+    .locked-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow); }
     .locked-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
     .locked-banner.paid { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
-    .preview-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 20px; font-size: 14px; line-height: 1.5; }
-    .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; box-sizing: border-box; }
-    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
-    .modal-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
-    .modal-actions .btn, .modal-actions .btn-pay { flex: 1; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .correction-item { background: #fef3c7; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
-    .correction-item .original { text-decoration: line-through; color: #ef4444; }
-    .correction-item .corrected { color: var(--success); font-weight: 600; }
-    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 14px 0; }
-    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 10px; }
-    .copy-btn { background: #0f172a; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* Flow Stepper */
+    .wizard-top { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem 1.25rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+    .wizard-title-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .wizard-biz-name { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .wizard-step-counter { font-size: 0.84rem; font-weight: 700; color: var(--accent); background: #eff6ff; padding: 0.25rem 0.7rem; border-radius: 999px; }
+    .stepper-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+    .step-tab { border: 1px solid var(--border); background: #f8fafc; color: #475569; border-radius: 10px; padding: 0.55rem 0.5rem; cursor: pointer; text-align: left; transition: all 0.15s; display: flex; flex-direction: column; gap: 2px; }
+    .step-tab:hover { border-color: var(--accent); background: #eff6ff; }
+    .step-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .step-tab-num { font-size: 0.72rem; font-weight: 700; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.03em; }
+    .step-tab-label { font-size: 0.83rem; font-weight: 700; line-height: 1.2; }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 1.15rem; }
+    .card h2 { color: var(--primary); font-size: 1.25rem; margin-bottom: 0.3rem; }
+    .card-sub { font-size: 0.9rem; color: #64748b; margin-bottom: 1.15rem; }
+    .sub-section-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin: 1.25rem 0 0.75rem 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+    .form-group { margin-bottom: 1.05rem; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 0.38rem; font-size: 0.9rem; color: var(--primary); }
+    .field-hint { font-size: 0.8rem; color: #64748b; margin-top: 0.25rem; display: block; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 0.72rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.95rem; font-family: inherit; background: white; outline: none; transition: border-color 0.15s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 96px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+
+    .tip-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.85rem 1rem; font-size: 0.86rem; color: #1e3a8a; margin-bottom: 1rem; }
+    .tip-box ol, .tip-box ul { padding-left: 1.15rem; margin-top: 0.3rem; }
+
+    .step-nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+    .step-nav-right { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-left: auto; }
+
+    .btn { background: var(--accent); color: white; border: none; padding: 0.75rem 1.35rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-pay { background: var(--success); color: white; border: none; padding: 0.72rem 1.25rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; }
+    .btn-pay:hover { background: #15803d; }
+    .btn-booking { display: inline-block; background: var(--booking); color: white; border: none; padding: 0.68rem 1.15rem; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.9rem; cursor: pointer; }
+    .btn-booking:hover { background: #c2410c; }
+    .btn-secondary { background: white; color: var(--text); border: 1px solid #cbd5e1; padding: 0.68rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-secondary:hover { background: #f1f5f9; }
+    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
+
+    /* Review Checklist */
+    .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .review-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .review-item.ok { background: #f0fdf4; border-color: #bbf7d0; }
+    .review-edit-btn { background: white; border: 1px solid #cbd5e1; color: var(--accent); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .preview-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem; font-size: 0.9rem; line-height: 1.55; margin-bottom: 1.15rem; }
+    .preview-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; margin-bottom: 0.55rem; }
+
+    /* Gallery & Photos */
     .gallery-add-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .gallery-add-bar input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
-    .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .gallery-add-bar input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
     .preset-chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .preset-chip:hover { background: #dbeafe; }
     .gallery-cat-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #f8fafc; }
     .gallery-cat-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .gallery-upload-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .gallery-upload-status { font-size: 13px; color: #2563eb; font-weight: 600; }
-    .gallery-thumbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .gallery-upload-status { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .gallery-thumbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
     .gallery-thumb-item { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 8px; position: relative; }
     .gallery-thumb-item img { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 6px; }
-    .gallery-thumb-item input.alt-input { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; box-sizing: border-box; }
+    .gallery-thumb-item input.alt-input { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; }
     .gallery-remove-photo { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: rgba(220, 38, 38, 0.9); color: white; border: none; font-weight: bold; cursor: pointer; line-height: 24px; text-align: center; padding: 0; }
 
-    /* Booking Toggle & Preview */
-    .booking-toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; padding: 16px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; }
-    .booking-catalog-cta { margin-top: 14px; padding: 16px; border-radius: 10px; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); border: 1px solid #fdba74; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    /* Bookings box */
+    .booking-toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; padding: 1rem; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; }
+    .booking-catalog-cta { margin-top: 0.9rem; padding: 1rem; border-radius: 10px; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); border: 1px solid #fdba74; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .switch-wrap { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: var(--primary); }
     .switch-wrap input { width: 20px; height: 20px; accent-color: var(--booking); cursor: pointer; }
-    .booking-preview-box { margin-top: 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .booking-preview-field { margin-bottom: 10px; font-size: 13px; }
-    .booking-preview-field label { display: block; font-weight: 600; margin-bottom: 4px; color: var(--primary); }
-    .booking-preview-dummy { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; color: #64748b; font-size: 13px; }
+    .booking-preview-box { margin-top: 0.9rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .booking-preview-field { margin-bottom: 8px; font-size: 13px; }
+    .booking-preview-field label { display: block; font-weight: 600; margin-bottom: 3px; color: var(--primary); }
+    .booking-preview-dummy { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; color: #64748b; font-size: 13px; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
+    .modal { background: white; padding: 1.75rem; border-radius: 14px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); max-height: 92vh; overflow-y: auto; }
+    .modal h3 { margin-bottom: 0.65rem; color: var(--primary); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.25rem; flex-wrap: wrap; }
+    .modal-actions button { flex: 1; }
+    .correction-item { background: #fef3c7; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+    .correction-item .original { text-decoration: line-through; color: #ef4444; }
+    .correction-item .corrected { color: var(--success); font-weight: 600; }
+    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem; margin: 0.9rem 0; }
+    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 0.45rem 0; gap: 10px; font-size: 0.92rem; }
+    .copy-btn { background: var(--primary); color: white; border: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
+    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
+    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: white; }
+
+    @media (max-width: 720px) {
+      header { padding: 1rem 1.15rem; }
+      .container { padding: 0 0.9rem; margin: 1.15rem auto; }
+      .stepper-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card { padding: 1.15rem; }
+    }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Kedirectory Owners</h1>
+    <h1><span>KE</span>Directory Owners</h1>
     <div class="header-links">
       <a href="how-it-works.html">How It Works</a>
-      <a href="dashboard.html">My Dashboard</a>
+      <a href="dashboard.html">← My Dashboard</a>
     </div>
   </header>
 
   <div class="container">
-    <div id="loading">Loading your listing...</div>
-    
+    <div id="loading">Loading your business editor...</div>
+
     <div id="formCard" style="display: none;">
       <div id="lockedEditBanner" class="locked-banner" style="display: none;">
         <div style="flex:1; min-width:220px;">
           <strong id="lockedBannerTitle" style="display:block; margin-bottom:4px;">🔒 Your listing is currently locked</strong>
-          <span id="lockedBannerText" style="font-size:14px;"></span>
+          <span id="lockedBannerText" style="font-size:0.9rem;"></span>
         </div>
         <button type="button" class="btn-pay" id="bannerPayBtn" onclick="openPayModal()">🔓 Pay to Unlock</button>
       </div>
 
-      <form id="editForm" onsubmit="handleSave(event)">
-        <!-- Basic Info -->
-        <div class="card">
-          <h2>Basic Information</h2>
-          <div class="form-group">
-            <label>Business Name *</label>
-            <input type="text" id="bizName" required>
-          </div>
-          <div class="form-row">
+      <!-- Guided 5-Step Flow Bar -->
+      <div class="wizard-top">
+        <div class="wizard-title-row">
+          <div class="wizard-biz-name" id="wizardBizTitle">Edit Business Page</div>
+          <span class="wizard-step-counter" id="wizardStepCounter">Step 1 of 5</span>
+        </div>
+        <div class="stepper-tabs">
+          <button type="button" class="step-tab active" data-step="1" onclick="goToStep(1)">
+            <span class="step-tab-num">Step 1</span>
+            <span class="step-tab-label">Contacts &amp; Hours</span>
+          </button>
+          <button type="button" class="step-tab" data-step="2" onclick="goToStep(2)">
+            <span class="step-tab-num">Step 2</span>
+            <span class="step-tab-label">Story &amp; Info</span>
+          </button>
+          <button type="button" class="step-tab" data-step="3" onclick="goToStep(3)">
+            <span class="step-tab-num">Step 3</span>
+            <span class="step-tab-label">Location &amp; Details</span>
+          </button>
+          <button type="button" class="step-tab" data-step="4" onclick="goToStep(4)">
+            <span class="step-tab-num">Step 4</span>
+            <span class="step-tab-label">Photos</span>
+          </button>
+          <button type="button" class="step-tab" data-step="5" onclick="goToStep(5)">
+            <span class="step-tab-num">Step 5</span>
+            <span class="step-tab-label">Review &amp; Save</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="editForm" novalidate onsubmit="handleSave(event)">
+
+        <!-- STEP 1: CONTACTS & HOURS -->
+        <div class="step-panel active" id="stepPanel1">
+          <div class="card">
+            <h2>1. How Customers Reach You</h2>
+            <p class="card-sub">Make sure customers have your right phone number, WhatsApp, and opening hours.</p>
+
             <div class="form-group">
-              <label>Phone Number</label>
-              <input type="text" id="bizPhone" placeholder="e.g., 0712345678">
+              <label for="bizName">Business Name *</label>
+              <input type="text" id="bizName" placeholder="Your exact business name">
             </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bizPhone">Phone Number (Calls)</label>
+                <input type="text" id="bizPhone" placeholder="e.g., 0712 345 678">
+              </div>
+              <div class="form-group">
+                <label for="bizWhatsapp">WhatsApp Number</label>
+                <input type="text" id="bizWhatsapp" placeholder="e.g., 0712 345 678">
+              </div>
+            </div>
+
             <div class="form-group">
-              <label>WhatsApp Number</label>
-              <input type="text" id="bizWhatsapp" placeholder="e.g., 0712345678">
+              <label for="bizHours">Operating Hours</label>
+              <textarea id="bizHours" placeholder="e.g.,&#10;Monday - Saturday: 8:00 AM - 8:00 PM&#10;Sunday: 10:00 AM - 6:00 PM"></textarea>
+            </div>
+
+            <div class="sub-section-title">Email, Website &amp; Social Links (Optional)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bizEmail">Email Address</label>
+                <input type="email" id="bizEmail" placeholder="info@business.co.ke">
+              </div>
+              <div class="form-group">
+                <label for="bizWebsite">Website</label>
+                <input type="url" id="bizWebsite" placeholder="https://www.business.co.ke">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="socialFacebook">Facebook Link</label>
+                <input type="url" id="socialFacebook" placeholder="https://facebook.com/yourpage">
+              </div>
+              <div class="form-group">
+                <label for="socialInstagram">Instagram Link</label>
+                <input type="url" id="socialInstagram" placeholder="https://instagram.com/yourpage">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="socialTwitter">Twitter / X Link</label>
+              <input type="url" id="socialTwitter" placeholder="https://twitter.com/yourpage">
             </div>
           </div>
-          <div class="form-row">
+
+          <div class="step-nav-bar">
+            <a href="dashboard.html" class="btn-secondary" style="text-decoration:none;">← Dashboard</a>
+            <div class="step-nav-right">
+              <button type="button" class="btn-secondary quick-save-btn" onclick="triggerQuickSave()">💾 Save Now</button>
+              <button type="button" class="btn" onclick="goToStep(2)">Next: Story &amp; Info →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: STORY & DESCRIPTION -->
+        <div class="step-panel" id="stepPanel2">
+          <div class="card">
+            <h2>2. Tell Customers Why to Choose You</h2>
+            <p class="card-sub">Speak naturally in your own words — our AI helps polish your text and answer customer questions accurately.</p>
+
             <div class="form-group">
-              <label>Email Address</label>
-              <input type="email" id="bizEmail" placeholder="info@business.co.ke">
+              <label for="bizDesc">Short Business Summary (2–3 sentences)</label>
+              <textarea id="bizDesc" placeholder="e.g., A quiet, clean family-friendly place just 5 minutes from town, known for fresh Swahili meals and reliable Wi-Fi."></textarea>
             </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bizOwnerStory">📖 Your Business Story (Optional — Boosts Google &amp; AI Assistant)</label>
+              <div class="tip-box" style="margin-bottom:0.65rem;">
+                <strong>Ideas to write (just 3–5 sentences is enough):</strong>
+                <ul>
+                  <li>When did you start and who runs the business?</li>
+                  <li>What do customers love most about your place or service?</li>
+                  <li>Any special care, safety, or local tips visitors should know?</li>
+                </ul>
+              </div>
+              <textarea id="bizOwnerStory" style="min-height: 150px;" placeholder="e.g., We started in 2018 as a family-run business. Customers love our fresh local meals, quiet environment, and friendly service..."></textarea>
+              <span class="field-hint">This is never printed raw — our AI uses it behind the scenes to write a stronger Summary, FAQs, Review, and Chat answers for you.</span>
+            </div>
+          </div>
+
+          <div class="step-nav-bar">
+            <button type="button" class="btn-secondary" onclick="goToStep(1)">← Back</button>
+            <div class="step-nav-right">
+              <button type="button" class="btn-secondary quick-save-btn" onclick="triggerQuickSave()">💾 Save Now</button>
+              <button type="button" class="btn" onclick="goToStep(3)">Next: Location &amp; Details →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: LOCATION & SPECIFIC DETAILS -->
+        <div class="step-panel" id="stepPanel3">
+          <div class="card">
+            <h2>3. Where You Are Located</h2>
+            <p class="card-sub">Help first-time visitors find your door easily without getting lost.</p>
+
             <div class="form-group">
-              <label>Website</label>
-              <input type="url" id="bizWebsite" placeholder="https://www.business.co.ke">
+              <label for="bizDirections">Written Directions (Landmarks &amp; Stage)</label>
+              <textarea id="bizDirections" placeholder="e.g., 200 meters off the main tarmac road, turn left right after the petrol station..."></textarea>
+            </div>
+
+            <div class="sub-section-title">📍 Google Maps Pin (Optional)</div>
+            <div class="tip-box">
+              <strong>How to copy your pin in 10 seconds:</strong>
+              <ol>
+                <li>Open Google Maps and tap &amp; hold on your business building.</li>
+                <li>Copy the two numbers that appear (e.g., <code>-2.2717, 40.9020</code>).</li>
+                <li>Paste the first number in <strong>Latitude</strong> and the second in <strong>Longitude</strong>.</li>
+              </ol>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bizLat">Latitude</label>
+                <input type="number" step="any" id="bizLat" placeholder="e.g., -2.2717">
+              </div>
+              <div class="form-group">
+                <label for="bizLng">Longitude</label>
+                <input type="number" step="any" id="bizLng" placeholder="e.g., 40.9020">
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="previewMap()">🗺️ Test Pin on Google Maps</button>
+          </div>
+
+          <div class="card">
+            <h2 id="nicheDetailsHeading">Specific Business Details</h2>
+            <p class="card-sub">Customers filter and ask the AI about these exact features.</p>
+            <div id="nicheFieldsContainer">
+              <p style="color: #64748b;">Loading details...</p>
+            </div>
+          </div>
+
+          <div class="step-nav-bar">
+            <button type="button" class="btn-secondary" onclick="goToStep(2)">← Back</button>
+            <div class="step-nav-right">
+              <button type="button" class="btn-secondary quick-save-btn" onclick="triggerQuickSave()">💾 Save Now</button>
+              <button type="button" class="btn" onclick="goToStep(4)">Next: Photos →</button>
             </div>
           </div>
         </div>
 
-        <!-- Online Bookings Settings -->
-        <div class="card">
-          <h2>📅 Online Bookings ("Book Now" Button)</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 14px;">
-            Let customers send booking requests right from your page on <strong>kedirectory.co.ke</strong>, complete with your own menu, rooms, services, prices (KES), and up to 3 photos per item.
-          </p>
-          <div class="booking-toggle-row">
-            <label class="switch-wrap">
-              <input type="checkbox" id="bookingsEnabledToggle" onchange="handleBookingsToggle(this)">
-              <span id="bookingsToggleLabel">Enable Bookings on my listing</span>
-            </label>
-            <span id="bookingsToggleStatus" style="font-size: 13px; font-weight: 600; color: #64748b;"></span>
-          </div>
-
-          <div class="booking-catalog-cta">
-            <div style="flex:1; min-width:210px;">
-              <strong style="display:block; color:#9a3412; font-size:15px;">🛍️ Visual Booking Menu, Rooms &amp; Prices</strong>
-              <span id="bookingItemsSummaryText" style="font-size:13px; color:#7c2d12;">Add dishes, rooms, or service packages with KES prices &amp; photos.</span>
+        <!-- STEP 4: PHOTOS -->
+        <div class="step-panel" id="stepPanel4">
+          <div class="card">
+            <h2>4A. Main Business Photo (Page Cover)</h2>
+            <p class="card-sub">
+              This is the #1 photo shown at the top of your page and in Google Search.
+              <strong>Updates live immediately, even if your listing is locked!</strong>
+            </p>
+            <div style="margin-bottom: 14px; border-radius: 10px; overflow: hidden; max-height: 260px; background: #f1f5f9; border: 1px solid var(--border); text-align: center;">
+              <img id="heroThumbnailPreview" src="" alt="Main photo preview" style="max-height: 260px; width: 100%; object-fit: cover; display: none;">
+              <div id="heroThumbnailPlaceholder" style="padding: 36px; color: #64748b;">No main cover photo uploaded yet.</div>
             </div>
-            <a id="openBookingSetupBtn" href="booking-setup.html" class="btn-booking">🎨 Customize Booking Page →</a>
-          </div>
-
-          <div id="bookingFormPreviewContainer" class="booking-preview-box" style="display: none;"></div>
-        </div>
-
-        <!-- Main Business Cover Photo (Hero) -->
-        <div class="card">
-          <h2>🖼️ Main Business Photo (Page Cover)</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
-            This photo is displayed at the top of your business page and in Google Search cards.
-            <strong>This photo updates live immediately, even if your listing is currently locked!</strong>
-          </p>
-          <div style="margin-bottom: 15px; border-radius: 8px; overflow: hidden; max-height: 260px; background: #f1f5f9; border: 1px solid var(--border); text-align: center;">
-            <img id="heroThumbnailPreview" src="" alt="Main photo preview" style="max-height: 260px; width: 100%; object-fit: cover; display: none;">
-            <div id="heroThumbnailPlaceholder" style="padding: 40px; color: #64748b;">No main photo uploaded yet.</div>
-          </div>
-          <input type="file" id="heroPhotoInput" accept="image/*" style="display: none;" onchange="handleHeroPhotoSelection(this.files)">
-          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="btn-secondary" onclick="document.getElementById('heroPhotoInput').click()">📷 Upload / Change Main Photo</button>
-            <span id="heroUploadStatus" style="font-size: 13px; color: #2563eb; font-weight: 600;"></span>
-          </div>
-        </div>
-
-        <!-- Social Links -->
-        <div class="card">
-          <h2>Social Media</h2>
-          <div class="form-group">
-            <label>Facebook URL</label>
-            <input type="url" id="socialFacebook" placeholder="https://facebook.com/yourpage">
-          </div>
-          <div class="form-group">
-            <label>Instagram URL</label>
-            <input type="url" id="socialInstagram" placeholder="https://instagram.com/yourpage">
-          </div>
-          <div class="form-group">
-            <label>Twitter/X URL</label>
-            <input type="url" id="socialTwitter" placeholder="https://twitter.com/yourpage">
-          </div>
-        </div>
-
-        <!-- Details -->
-        <div class="card">
-          <h2>Business Details</h2>
-          <div class="form-group">
-            <label>Short Description</label>
-            <textarea id="bizDesc" placeholder="Tell customers what makes your business special..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Written Directions</label>
-            <textarea id="bizDirections" placeholder="e.g., From the main road, turn left at the mosque..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Operating Hours</label>
-            <textarea id="bizHours" placeholder="e.g.,&#10;Monday - Friday: 8:00 AM - 6:00 PM&#10;Saturday: 9:00 AM - 4:00 PM"></textarea>
-          </div>
-        </div>
-
-        <!-- About the Business / Owner Story (Phase C — Auto-chained E-E-A-T) -->
-        <div class="card">
-          <h2>📖 About the Business (Your Story)</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 12px;">
-            Share your real experience — how you started, what you specialize in, local tips, or what makes guests feel welcome.
-            <strong>When you click Save, our AI automatically polishes your text</strong> and uses it behind the scenes to enrich your Summary, FAQs, Review Article, and AI Chat Assistant (never displayed raw on your public page).
-          </p>
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="bizOwnerStory">Tell us your story (optional)</label>
-            <textarea id="bizOwnerStory" style="min-height: 140px;" placeholder="e.g., We started in 2018 as a family-run business. Customers love our fresh local meals, quiet environment, and friendly service..."></textarea>
-          </div>
-        </div>
-
-        <!-- Location / Map -->
-        <div class="card">
-          <h2>📍 Business Location (Map)</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
-            Enter decimal coordinates from Google Maps (right-click location and copy latitude, longitude).
-          </p>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Latitude</label>
-              <input type="number" step="any" id="bizLat" placeholder="e.g., -2.2717">
-            </div>
-            <div class="form-group">
-              <label>Longitude</label>
-              <input type="number" step="any" id="bizLng" placeholder="e.g., 40.9020">
+            <input type="file" id="heroPhotoInput" accept="image/*" style="display: none;" onchange="handleHeroPhotoSelection(this.files)">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('heroPhotoInput').click()">📷 Upload / Change Main Photo</button>
+              <span id="heroUploadStatus" style="font-size: 13px; color: var(--accent); font-weight: 600;"></span>
             </div>
           </div>
-          <button type="button" class="btn-secondary" onclick="previewMap()">🗺️ Preview on Google Maps</button>
-        </div>
 
-        <!-- Niche Specific -->
-        <div class="card">
-          <h2>Niche-Specific Details</h2>
-          <div id="nicheFieldsContainer">
-            <p style="color: #64748b;">Loading niche fields...</p>
+          <div class="card">
+            <h2>4B. Photo Gallery</h2>
+            <p class="card-sub">
+              Group your photos into folders (like Rooms, Exterior, Food). Tap any suggested folder below or type your own.
+            </p>
+            <p id="galleryLockedNote" style="display:none; font-size:13px; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:10px 12px; border-radius:8px; margin-bottom:14px;">
+              🔒 Your listing is locked — gallery changes save to your Draft until annual payment is approved.
+            </p>
+
+            <div class="gallery-add-bar">
+              <input type="text" id="newCategoryInput" placeholder="Enter custom photo folder name...">
+              <button type="button" class="btn-secondary" onclick="addGalleryCategoryFromInput()">+ Add Folder</button>
+            </div>
+            <div class="preset-chips" id="presetChipsContainer">
+              <span style="font-size:12px; color:#64748b;">Loading suggestions...</span>
+            </div>
+
+            <div id="galleryCategoriesContainer">
+              <p style="color:#64748b; font-size:14px;">No photo folders yet. Tap a suggestion above or add your own folder.</p>
+            </div>
+          </div>
+
+          <div class="step-nav-bar">
+            <button type="button" class="btn-secondary" onclick="goToStep(3)">← Back</button>
+            <div class="step-nav-right">
+              <button type="button" class="btn-secondary quick-save-btn" onclick="triggerQuickSave()">💾 Save Now</button>
+              <button type="button" class="btn" onclick="goToStep(5)">Next: Review &amp; Save →</button>
+            </div>
           </div>
         </div>
 
-        <!-- Photo Gallery (Phase B — Dynamic AI Categories) -->
-        <div class="card">
-          <h2>📸 Photo Gallery</h2>
-          <p style="font-size: 14px; color: #64748b; margin-bottom: 12px;">
-            Organize photos into categories. Click any AI-suggested category below or add your own custom one. Click <strong>Save Changes</strong> at the bottom when finished.
-          </p>
-          <p id="galleryLockedNote" style="display:none; font-size:13px; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:10px 12px; border-radius:6px; margin-bottom:14px;">
-            🔒 Your listing is locked — gallery changes save to your Draft until payment is approved.
-          </p>
+        <!-- STEP 5: REVIEW, BOOKINGS & SAVE -->
+        <div class="step-panel" id="stepPanel5">
+          <div class="card">
+            <h2>5. Quick Review Before Saving</h2>
+            <p class="card-sub">Check what you have filled in across Steps 1–4. You can tap Edit on any item or click Save Changes below.</p>
+            <div class="review-grid" id="reviewSummaryGrid"></div>
 
-          <div class="gallery-add-bar">
-            <input type="text" id="newCategoryInput" placeholder="Enter custom category name...">
-            <button type="button" class="btn-secondary" onclick="addGalleryCategoryFromInput()">+ Add Category</button>
-          </div>
-          <div class="preset-chips" id="presetChipsContainer">
-            <span style="font-size:12px; color:#64748b;">Loading category suggestions...</span>
+            <div class="preview-box">
+              <span class="preview-badge">CURRENT LIVE AI CONTENT</span>
+              <p style="margin-bottom:0.4rem;"><strong>Summary:</strong> <span id="previewSummary">Loading...</span></p>
+              <p style="margin-bottom:0.4rem;"><strong>FAQs:</strong> <span id="previewFaqs">Loading...</span></p>
+              <p><strong>Article:</strong> <span id="previewBlog">Loading...</span></p>
+            </div>
           </div>
 
-          <div id="galleryCategoriesContainer">
-            <p style="color:#64748b; font-size:14px;">No photo categories yet. Click a suggestion above or add your own category.</p>
+          <div class="card">
+            <h2>📅 Online Bookings ("Book Now" Button)</h2>
+            <p class="card-sub">
+              Let customers send booking requests right from your page on <strong>kedirectory.co.ke</strong>, complete with your menu, rooms, prices (KES), and payment details.
+            </p>
+            <div class="booking-toggle-row">
+              <label class="switch-wrap">
+                <input type="checkbox" id="bookingsEnabledToggle" onchange="handleBookingsToggle(this)">
+                <span id="bookingsToggleLabel">Enable Bookings on my listing</span>
+              </label>
+              <span id="bookingsToggleStatus" style="font-size: 13px; font-weight: 600; color: #64748b;"></span>
+            </div>
+
+            <div class="booking-catalog-cta">
+              <div style="flex:1; min-width:210px;">
+                <strong style="display:block; color:#9a3412; font-size:15px;">🛍️ Visual Booking Menu, Rooms &amp; Prices</strong>
+                <span id="bookingItemsSummaryText" style="font-size:13px; color:#7c2d12;">Save any edits below first, then open Booking Page to add prices &amp; photos.</span>
+              </div>
+              <a id="openBookingSetupBtn" href="booking-setup.html" class="btn-booking">🎨 Customize Booking Page →</a>
+            </div>
+
+            <div id="bookingFormPreviewContainer" class="booking-preview-box" style="display: none;"></div>
           </div>
+
+          <div class="step-nav-bar">
+            <button type="button" class="btn-secondary" onclick="goToStep(4)">← Back</button>
+            <div class="step-nav-right" style="flex:1; justify-content:flex-end;">
+              <button type="submit" class="btn" id="saveBtn" style="min-width:210px;">💾 Save Changes</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-pay" id="bottomPayBtn" onclick="openPayModal()" style="display:none; width:100%; margin-bottom:1.25rem; padding:12px;">💳 Pay Now</button>
         </div>
 
-        <!-- Content Preview (Read-Only) -->
-        <div class="card preview-box">
-          <span class="preview-badge">READ-ONLY LIVE PREVIEW</span>
-          <h3>Content Preview</h3>
-          <p><strong>Summary:</strong> <span id="previewSummary">Loading...</span></p>
-          <p><strong>FAQs:</strong> <span id="previewFaqs">Loading...</span></p>
-          <p><strong>Blog:</strong> <span id="previewBlog">Loading...</span></p>
-        </div>
-
-        <button type="submit" class="btn" id="saveBtn">Save Changes</button>
-        <button type="button" class="btn-pay" id="bottomPayBtn" onclick="openPayModal()" style="display:none; width:100%; margin-top:10px; padding:12px;">💳 Pay Now</button>
       </form>
-      
-      <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
     </div>
   </div>
+
+  <footer>
+    <div style="margin-bottom: 1.5rem;">
+      <h3>Kedirectory Helpline</h3>
+      <p>Need assistance updating your business page or subscription?</p>
+      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 Kedirectory. All rights reserved.</div>
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
+        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
+        <a href="how-it-works.html" style="color: #38bdf8; font-weight: 600;">How It Works (Owner Guide)</a>
+      </div>
+    </div>
+  </footer>
 
   <!-- Typo Check Modal -->
   <div class="modal-overlay" id="typoModal">
     <div class="modal">
-      <h3>📝 Typo Check</h3>
-      <p>We found a few potential improvements in your text:</p>
+      <h3>📝 Quick Spelling Check</h3>
+      <p style="font-size:0.92rem; color:#475569; margin-bottom:0.85rem;">We spotted a few spelling improvements in your text:</p>
       <div id="typoCorrectionsList"></div>
       <div class="modal-actions">
-        <button class="btn btn-outline" onclick="rejectCorrections()">Keep Original</button>
-        <button class="btn" onclick="acceptCorrections()">Apply Corrections & Save</button>
+        <button type="button" class="btn-secondary" onclick="rejectCorrections()">Keep Original</button>
+        <button type="button" class="btn" onclick="acceptCorrections()">Apply &amp; Save</button>
       </div>
     </div>
   </div>
@@ -304,8 +490,8 @@
   <!-- AI / Save Loading Modal -->
   <div class="modal-overlay" id="aiLoadingModal">
     <div class="modal" style="text-align: center;">
-      <h3 id="loadingModalTitle">🔄 Updating Content...</h3>
-      <p id="loadingModalBody">Polishing your story and regenerating Summary, FAQs, and Blog.</p>
+      <h3 id="loadingModalTitle">🔄 Updating Your Page...</h3>
+      <p id="loadingModalBody" style="margin-bottom:0.5rem;">Polishing your story and regenerating Summary, FAQs, and Review.</p>
       <p id="loadingModalSub" style="font-size: 12px; color: #64748b;">This may take up to 30 seconds.</p>
     </div>
   </div>
@@ -332,19 +518,19 @@
           </span>
         </div>
         <div class="mpesa-row">
-          <span>Business Name:</span>
+          <span>Account Name:</span>
           <strong>Steve Macharia</strong>
         </div>
       </div>
 
       <div>
         <label for="mpesaRefInput" style="font-size: 13px; font-weight: 600;">M-Pesa Confirmation Code (optional)</label>
-        <input type="text" id="mpesaRefInput" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; box-sizing:border-box; margin-top:6px;" placeholder="e.g., TLA8X29KPQ">
+        <input type="text" id="mpesaRefInput" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; margin-top:6px;" placeholder="e.g., TLA8X29KPQ">
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-outline" onclick="closePayModal()">Cancel</button>
-        <button type="button" class="btn-pay" id="confirmPaidBtn" onclick="submitPaymentNotification()" style="padding:14px 16px;">I have paid — notify Kedirectory</button>
+        <button type="button" class="btn-secondary" onclick="closePayModal()">Cancel</button>
+        <button type="button" class="btn-pay" id="confirmPaidBtn" onclick="submitPaymentNotification()">I have paid — notify Kedirectory</button>
       </div>
     </div>
   </div>
@@ -367,16 +553,20 @@
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
     const listingId = urlParams.get('id');
+    const initialStepParam = parseInt(urlParams.get('step') || '1', 10);
+
     let currentListing = null;
     let currentDirNiche = '';
     let currentNicheSlug = '';
     let isLockedListing = false;
     let nicheFormController = null;
+    let nicheFieldMeta = [];
     let pendingCorrections = null;
     let formDataBeforeTypoCheck = null;
     let activeGalleryUploads = 0;
     let currentHeroThumbnail = '';
     let currentHeroThumbnailAlt = '';
+    let currentStep = 1;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -385,6 +575,76 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function goToStep(stepNum) {
+      const target = Math.min(5, Math.max(1, Number(stepNum) || 1));
+      currentStep = target;
+
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById('stepPanel' + i);
+        if (panel) panel.classList.toggle('active', i === target);
+      }
+
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === target);
+      });
+
+      document.getElementById('wizardStepCounter').textContent = `Step ${target} of 5`;
+
+      if (target === 5) {
+        renderReviewChecklist();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReviewChecklist() {
+      const grid = document.getElementById('reviewSummaryGrid');
+      if (!grid) return;
+
+      const hasName = Boolean(document.getElementById('bizName').value.trim());
+      const hasPhone = Boolean(document.getElementById('bizPhone').value.trim() || document.getElementById('bizWhatsapp').value.trim());
+      const hasHours = Boolean(document.getElementById('bizHours').value.trim());
+      const hasStory = Boolean(document.getElementById('bizDesc').value.trim() || document.getElementById('bizOwnerStory').value.trim());
+      const hasDirs = Boolean(document.getElementById('bizDirections').value.trim() || (document.getElementById('bizLat').value.trim() && document.getElementById('bizLng').value.trim()));
+      const gallery = getGalleryData();
+      const totalPhotos = gallery.reduce((sum, g) => sum + (g.photos ? g.photos.length : 0), 0);
+      const hasPhotos = Boolean(currentHeroThumbnail || totalPhotos > 0);
+
+      const items = [
+        { label: 'Name & Contacts', ok: hasName && hasPhone, status: hasPhone ? 'Added' : 'Missing phone', step: 1 },
+        { label: 'Opening Hours', ok: hasHours, status: hasHours ? 'Added' : 'Optional', step: 1 },
+        { label: 'Story & Summary', ok: hasStory, status: hasStory ? 'Added' : 'Recommended', step: 2 },
+        { label: 'Directions / Map', ok: hasDirs, status: hasDirs ? 'Added' : 'Optional', step: 3 },
+        { label: 'Cover & Photos', ok: hasPhotos, status: hasPhotos ? `${(currentHeroThumbnail ? 1 : 0) + totalPhotos} photo(s)` : 'Add photos', step: 4 }
+      ];
+
+      grid.innerHTML = items.map(it => `
+        <div class="review-item ${it.ok ? 'ok' : ''}">
+          <div>
+            <div style="font-weight:700; font-size:0.86rem; color:var(--primary);">${it.ok ? '✅' : '○'} ${escapeHtml(it.label)}</div>
+            <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(it.status)}</div>
+          </div>
+          <button type="button" class="review-edit-btn" onclick="goToStep(${it.step})">Edit</button>
+        </div>
+      `).join('');
+    }
+
+    function setSaveButtonsDisabled(disabled, label) {
+      const mainBtn = document.getElementById('saveBtn');
+      if (mainBtn) {
+        mainBtn.disabled = disabled;
+        if (label) mainBtn.textContent = label;
+      }
+      document.querySelectorAll('.quick-save-btn').forEach(b => {
+        b.disabled = disabled;
+      });
+    }
+
+    function triggerQuickSave() {
+      const form = document.getElementById('editForm');
+      if (form) handleSave({ preventDefault: () => {} });
     }
 
     function getOwnerStandingDetails(listing) {
@@ -430,7 +690,7 @@
 
       let html = `
         <div style="font-weight:700; color:var(--primary); margin-bottom:10px; font-size:14px;">
-          👀 This is what customers will see when they click "Book Now":
+          👀 Questions customers answer when they click "Book Now":
         </div>
       `;
 
@@ -504,13 +764,14 @@
     }
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
-      containerElement.innerHTML = '<p style="color:#64748b;">Loading fields...</p>';
+      containerElement.innerHTML = '<p style="color:#64748b;">Loading details...</p>';
       const cleanSlug = nicheSlug.toLowerCase().trim();
       let fields = await loadNicheFieldsFromFirestore(cleanSlug);
 
       if (!fields) {
-        containerElement.innerHTML = '<p style="color:#64748b;">No specific fields found for "' + cleanSlug + '".</p>';
-        return { getValues: () => ({}) };
+        nicheFieldMeta = [];
+        containerElement.innerHTML = '<p style="color:#64748b;">No extra details needed for this category.</p>';
+        return { getValues: () => ({}), validateRequired: () => null };
       }
 
       const excluded = ['price', 'cost', 'rate', 'fee', 'pricing'];
@@ -519,6 +780,7 @@
         const l = (f.label || '').toLowerCase();
         return !excluded.some(kw => n.includes(kw) || l.includes(kw)) && f.inputType !== 'toggle';
       });
+      nicheFieldMeta = fields;
 
       containerElement.innerHTML = '';
       fields.forEach(field => {
@@ -532,13 +794,11 @@
           const input = document.createElement('input');
           input.type = field.inputType;
           input.name = field.fieldName;
-          if (field.required) input.required = true;
           if (existingData && existingData[field.nicheSpecificKey] !== undefined) input.value = existingData[field.nicheSpecificKey];
           formGroup.appendChild(input);
         } else if (field.inputType === 'dropdown') {
           const select = document.createElement('select');
           select.name = field.fieldName;
-          if (field.required) select.required = true;
           (field.options || []).forEach(opt => {
             const option = document.createElement('option');
             option.value = opt;
@@ -549,14 +809,15 @@
           formGroup.appendChild(select);
         } else if (field.inputType === 'checkbox-group') {
           const cbBox = document.createElement('div');
-          cbBox.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.5rem;';
+          cbBox.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.65rem;';
           (field.options || []).forEach(opt => {
             const cbLabel = document.createElement('label');
-            cbLabel.style.cssText = 'display:flex; align-items:center; gap:0.25rem; font-weight:normal; font-size:0.9rem;';
+            cbLabel.style.cssText = 'display:inline-flex; align-items:center; gap:0.4rem; font-weight:normal; font-size:0.9rem; background:#f8fafc; border:1px solid #e2e8f0; padding:0.4rem 0.7rem; border-radius:8px; cursor:pointer;';
             const cb = document.createElement('input');
             cb.type = 'checkbox';
             cb.value = opt;
             cb.name = field.fieldName;
+            cb.style.width = 'auto';
             if (existingData && existingData[field.nicheSpecificKey] && existingData[field.nicheSpecificKey].includes(opt)) cb.checked = true;
             cbLabel.appendChild(cb);
             cbLabel.appendChild(document.createTextNode(opt));
@@ -582,6 +843,17 @@
             }
           });
           return values;
+        },
+        validateRequired: function() {
+          for (const field of fields) {
+            if (!field.required) continue;
+            if (field.inputType === 'checkbox-group') continue;
+            const inputEl = containerElement.querySelector(`input[name="${field.fieldName}"], select[name="${field.fieldName}"]`);
+            if (inputEl && String(inputEl.value || '').trim() === '') {
+              return { field, element: inputEl };
+            }
+          }
+          return null;
         }
       };
     }
@@ -593,7 +865,7 @@
       const lat = parseFloat(latRaw);
       const lng = parseFloat(lngRaw);
       if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        return { ok: false, error: 'Coordinates are not valid. Lat (-90 to 90), Lng (-180 to 180).' };
+        return { ok: false, error: 'Map coordinates look invalid. Check Latitude (-90 to 90) and Longitude (-180 to 180).' };
       }
       return { ok: true, value: { lat, lng } };
     }
@@ -654,7 +926,7 @@
           currentHeroThumbnail = result.data.url;
           currentHeroThumbnailAlt = result.data.altText || (bizName + ' cover photo');
           renderHeroThumbnailPreview(currentHeroThumbnail, currentHeroThumbnailAlt);
-          statusSpan.textContent = '✓ Uploaded! Remember to click Save Changes below.';
+          statusSpan.textContent = '✓ Uploaded! Remember to click Save.';
           setTimeout(() => { statusSpan.textContent = ''; }, 6000);
         }
       } catch (err) {
@@ -685,11 +957,11 @@
         const res = await fn({ nicheSlug, nicheName });
         const cats = (res.data && res.data.categories) || [];
         if (cats.length === 0) {
-          chipsBox.innerHTML = '<span style="font-size:12px; color:#64748b;">Type a category name above to start your gallery.</span>';
+          chipsBox.innerHTML = '<span style="font-size:12px; color:#64748b;">Type a folder name above to start your gallery.</span>';
           return;
         }
         chipsBox.innerHTML = cats.map(c => `
-          <button type="button" class="preset-chip" onclick="addGalleryCategory('${c.replace(/'/g, "\\'")}')">+ ${c}</button>
+          <button type="button" class="preset-chip" onclick="addGalleryCategory('${escapeHtml(c).replace(/'/g, "\\'")}')">+ ${escapeHtml(c)}</button>
         `).join('');
       } catch (err) {
         console.warn('Could not load AI categories:', err);
@@ -704,7 +976,7 @@
     function addGalleryCategoryFromInput() {
       const input = document.getElementById('newCategoryInput');
       const name = (input.value || '').trim();
-      if (!name) return alert('Enter category name first.');
+      if (!name) return alert('Enter a folder name first.');
       addGalleryCategory(name);
       input.value = '';
     }
@@ -729,8 +1001,8 @@
       const header = document.createElement('div');
       header.className = 'gallery-cat-header';
       header.innerHTML = `
-        <h4 style="margin:0; color:var(--primary); font-size:16px;">${cleanName}</h4>
-        <button type="button" class="btn-danger-sm" onclick="removeCategoryCard(this, '${cleanName.replace(/'/g, "\\'")}')">Remove Category</button>
+        <h4 style="margin:0; color:var(--primary); font-size:16px;">${escapeHtml(cleanName)}</h4>
+        <button type="button" class="btn-danger-sm" onclick="removeCategoryCard(this, '${escapeHtml(cleanName).replace(/'/g, "\\'")}')">Remove Folder</button>
       `;
 
       const uploadRow = document.createElement('div');
@@ -774,7 +1046,7 @@
       card.remove();
       const container = document.getElementById('galleryCategoriesContainer');
       if (container.querySelectorAll('.gallery-cat-card').length === 0) {
-        container.innerHTML = '<p style="color:#64748b; font-size:14px;">No photo categories yet. Click a suggestion above or add your own category.</p>';
+        container.innerHTML = '<p style="color:#64748b; font-size:14px;">No photo folders yet. Tap a suggestion above or add your own folder.</p>';
       }
     }
 
@@ -783,8 +1055,8 @@
       item.className = 'gallery-thumb-item';
       item.innerHTML = `
         <button type="button" class="gallery-remove-photo" title="Remove photo" onclick="this.parentElement.remove()">×</button>
-        <img src="${src}" alt="${alt || ''}" loading="lazy">
-        <input type="text" class="alt-input" placeholder="Photo description" value="${alt || ''}">
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(alt || '')}" loading="lazy">
+        <input type="text" class="alt-input" placeholder="Photo description" value="${escapeHtml(alt || '')}">
       `;
       grid.appendChild(item);
     }
@@ -794,8 +1066,7 @@
       if (files.length === 0) return;
 
       activeGalleryUploads++;
-      const saveBtn = document.getElementById('saveBtn');
-      if (saveBtn) saveBtn.disabled = true;
+      setSaveButtonsDisabled(true);
 
       const uploadFn = functions.httpsCallable('uploadGalleryPhotoToImages');
       const bizName = (document.getElementById('bizName').value || '').trim();
@@ -822,19 +1093,19 @@
             alert(`Failed to upload "${file.name}": ` + err.message);
           }
         }
-        statusSpan.textContent = '✓ Uploaded — remember to Save below!';
+        statusSpan.textContent = '✓ Uploaded — remember to Save!';
         setTimeout(() => { statusSpan.textContent = ''; }, 5000);
       } finally {
         fileInput.value = '';
         activeGalleryUploads = Math.max(0, activeGalleryUploads - 1);
-        if (activeGalleryUploads === 0 && saveBtn) saveBtn.disabled = false;
+        if (activeGalleryUploads === 0) setSaveButtonsDisabled(false);
       }
     }
 
     function populateGallery(galleryArray) {
       const container = document.getElementById('galleryCategoriesContainer');
       if (!Array.isArray(galleryArray) || galleryArray.length === 0) {
-        container.innerHTML = '<p style="color:#64748b; font-size:14px;">No photo categories yet. Click a suggestion above or add your own category.</p>';
+        container.innerHTML = '<p style="color:#64748b; font-size:14px;">No photo folders yet. Tap a suggestion above or add your own folder.</p>';
         return;
       }
       container.innerHTML = '';
@@ -878,12 +1149,12 @@
       try {
         const dirDoc = await db.collection('directories').doc(dirId).get();
         if (!dirDoc.exists) return alert("Directory not found.");
-        
+
         const dirData = dirDoc.data();
         currentDirNiche = dirData.nicheDisplay || '';
         currentNicheSlug = String(dirData.nicheSlug || dirData.niche || dirData.directory || dirId).toLowerCase().trim();
         currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
-        
+
         if (!currentListing) return alert("Listing not found.");
         if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
 
@@ -891,6 +1162,11 @@
         isLockedListing = standing.isLocked;
         const draftData = (isLockedListing && currentListing.draft) ? currentListing.draft : null;
         const formSource = draftData ? { ...currentListing, ...draftData } : currentListing;
+
+        document.getElementById('wizardBizTitle').textContent = formSource.name || 'Edit Business Page';
+        if (currentDirNiche) {
+          document.getElementById('nicheDetailsHeading').textContent = `Specific Details for ${currentDirNiche}`;
+        }
 
         const bannerEl = document.getElementById('lockedEditBanner');
         const bannerTitleEl = document.getElementById('lockedBannerTitle');
@@ -906,7 +1182,7 @@
           bannerTitleEl.textContent = '🔒 Your listing is currently locked';
           bannerPayBtn.textContent = '🔓 Pay to Unlock';
           bottomPayBtn.textContent = '🔓 Pay to Unlock & Publish Draft';
-          document.getElementById('saveBtn').textContent = 'Save Draft Changes';
+          document.getElementById('saveBtn').textContent = '💾 Save Draft Changes';
           document.getElementById('galleryLockedNote').style.display = 'block';
 
           if (draftData) {
@@ -924,7 +1200,7 @@
         } else {
           bannerEl.className = 'locked-banner paid';
           bannerTitleEl.textContent = `✅ Active Subscription — ${standing.label}`;
-          bannerTextEl.textContent = 'Your edits publish directly via the AI pipeline.';
+          bannerTextEl.textContent = 'Your edits publish directly via our AI pipeline.';
           bannerPayBtn.textContent = '💳 Renew / Pay';
           bottomPayBtn.textContent = '💳 Renew / Pay Annual Plan';
         }
@@ -939,7 +1215,6 @@
         document.getElementById('bizHours').value = formSource.hours || '';
         document.getElementById('bizOwnerStory').value = formSource.ownerStory || formSource.ownerStoryRaw || '';
 
-        // Bookings state + link to Custom Booking Page
         const setupUrl = `booking-setup.html?dir=${encodeURIComponent(dirId)}&id=${encodeURIComponent(listingId)}`;
         document.getElementById('openBookingSetupBtn').href = setupUrl;
         const itemCount = Array.isArray(currentListing.bookingItems) ? currentListing.bookingItems.length : 0;
@@ -980,12 +1255,16 @@
         const gallerySource = (draftData && Array.isArray(draftData.gallery)) ? draftData.gallery : (currentListing.gallery || []);
         populateGallery(gallerySource);
 
-        document.getElementById('previewSummary').textContent = currentListing.summary || 'No summary provided.';
-        document.getElementById('previewFaqs').textContent = (currentListing.faqs && currentListing.faqs.length) ? `${currentListing.faqs.length} FAQs loaded.` : 'No FAQs.';
-        document.getElementById('previewBlog').textContent = currentListing.blog?.title || 'No blog review.';
+        document.getElementById('previewSummary').textContent = currentListing.summary || 'No summary provided yet.';
+        document.getElementById('previewFaqs').textContent = (currentListing.faqs && currentListing.faqs.length) ? `${currentListing.faqs.length} FAQs generated.` : 'No FAQs yet.';
+        document.getElementById('previewBlog').textContent = currentListing.blog?.title || 'No article yet.';
 
         document.getElementById('loading').style.display = 'none';
         document.getElementById('formCard').style.display = 'block';
+
+        if (Number.isFinite(initialStepParam) && initialStepParam >= 1 && initialStepParam <= 5) {
+          goToStep(initialStepParam);
+        }
       } catch (err) {
         console.error(err);
         alert("Error loading listing: " + err.message);
@@ -993,14 +1272,33 @@
     });
 
     async function handleSave(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       if (activeGalleryUploads > 0) return alert('Please wait for photo uploads to finish before saving.');
-      
+
+      const bizNameVal = document.getElementById('bizName').value.trim();
+      if (!bizNameVal) {
+        goToStep(1);
+        setTimeout(() => document.getElementById('bizName').focus(), 200);
+        return alert('Please enter your Business Name in Step 1 before saving.');
+      }
+
+      if (nicheFormController && nicheFormController.validateRequired) {
+        const missingNiche = nicheFormController.validateRequired();
+        if (missingNiche) {
+          goToStep(3);
+          setTimeout(() => missingNiche.element.focus(), 200);
+          return alert(`Please fill in "${missingNiche.field.label || missingNiche.field.fieldName}" in Step 3 before saving.`);
+        }
+      }
+
       const coordsResult = readCoordinates();
-      if (!coordsResult.ok) return alert(coordsResult.error);
+      if (!coordsResult.ok) {
+        goToStep(3);
+        return alert(coordsResult.error);
+      }
 
       formDataBeforeTypoCheck = {
-        name: document.getElementById('bizName').value.trim(),
+        name: bizNameVal,
         phone: document.getElementById('bizPhone').value.trim(),
         whatsapp: document.getElementById('bizWhatsapp').value.trim(),
         email: document.getElementById('bizEmail').value.trim(),
@@ -1021,9 +1319,7 @@
         thumbnailAlt: currentHeroThumbnailAlt
       };
 
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true;
-      btn.textContent = 'Checking for typos...';
+      setSaveButtonsDisabled(true, 'Checking spelling...');
 
       try {
         const sanitizeFn = functions.httpsCallable('sanitizeOwnerInput');
@@ -1041,8 +1337,7 @@
         if (result.data && result.data.hasIssues && result.data.issues && result.data.issues.length > 0) {
           pendingCorrections = result.data;
           showTypoModal(result.data.issues);
-          btn.disabled = false;
-          btn.textContent = isLockedListing ? 'Save Draft Changes' : 'Save Changes';
+          setSaveButtonsDisabled(false, isLockedListing ? '💾 Save Draft Changes' : '💾 Save Changes');
         } else {
           await executeSaveAndAIPipeline(formDataBeforeTypoCheck);
         }
@@ -1081,17 +1376,15 @@
     }
 
     async function executeSaveAndAIPipeline(data) {
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true;
-      btn.textContent = isLockedListing ? 'Saving draft...' : 'Saving...';
+      setSaveButtonsDisabled(true, isLockedListing ? 'Saving draft...' : 'Saving...');
 
       if (isLockedListing) {
         document.getElementById('loadingModalTitle').textContent = '💾 Saving Draft...';
         document.getElementById('loadingModalBody').textContent = 'Storing updates safely in your draft.';
         document.getElementById('loadingModalSub').textContent = 'They will go live once payment is approved.';
       } else {
-        document.getElementById('loadingModalTitle').textContent = '🔄 Updating Content...';
-        document.getElementById('loadingModalBody').textContent = 'Polishing your story and regenerating Summary, FAQs, and Blog.';
+        document.getElementById('loadingModalTitle').textContent = '🔄 Updating Your Page...';
+        document.getElementById('loadingModalBody').textContent = 'Polishing your story and regenerating Summary, FAQs, and Review.';
         document.getElementById('loadingModalSub').textContent = 'This may take up to 30 seconds.';
       }
       document.getElementById('aiLoadingModal').style.display = 'flex';
@@ -1131,13 +1424,12 @@
           alert("Changes saved! Your story, summary, FAQs, review, and gallery are updating.");
         }
 
-        setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
       } catch (err) {
         console.error(err);
         document.getElementById('aiLoadingModal').style.display = 'none';
         alert("Error saving: " + err.message);
-        btn.disabled = false;
-        btn.textContent = isLockedListing ? 'Save Draft Changes' : 'Save Changes';
+        setSaveButtonsDisabled(false, isLockedListing ? '💾 Save Draft Changes' : '💾 Save Changes');
       }
     }
 

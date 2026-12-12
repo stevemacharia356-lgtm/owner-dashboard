@@ -27,8 +27,8 @@
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
 
     header { background: white; padding: 1.15rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
-    header h1 { font-size: 1.3rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
-    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 0.95rem; }
+    header h1 { font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
     .header-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
     .header-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
     .header-links a:hover { text-decoration: underline; }
@@ -37,15 +37,29 @@
     #loading { text-align: center; padding: 4rem 1rem; color: #64748b; font-size: 1.05rem; }
 
     .card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 1.25rem; }
-    .card h2 { color: var(--primary); font-size: 1.2rem; margin-bottom: 0.4rem; }
+    .card h2 { color: var(--primary); font-size: 1.22rem; margin-bottom: 0.35rem; }
     .card-sub { color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; }
 
-    .status-banner { padding: 0.9rem 1.15rem; border-radius: var(--radius); margin-bottom: 1.25rem; font-size: 0.92rem; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; display: none; }
+    .status-banner { padding: 0.9rem 1.15rem; border-radius: var(--radius); margin-bottom: 1.15rem; font-size: 0.92rem; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; display: none; }
     .status-banner.info { border-color: #bfdbfe; background: #eff6ff; color: #1e40af; }
 
-    .toggle-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 1.15rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; margin-bottom: 1rem; }
-    .switch-wrap { display: inline-flex; align-items: center; gap: 0.65rem; cursor: pointer; font-weight: 700; color: var(--primary); font-size: 1rem; }
+    .toggle-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 0.95rem 1.1rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; margin-bottom: 1rem; }
+    .switch-wrap { display: inline-flex; align-items: center; gap: 0.65rem; cursor: pointer; font-weight: 700; color: var(--primary); font-size: 0.98rem; }
     .switch-wrap input { width: 20px; height: 20px; accent-color: var(--booking); cursor: pointer; }
+
+    /* 4-Step Guided Flow */
+    .stepper-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+    .step-tab { border: 1px solid var(--border); background: #f8fafc; color: #475569; border-radius: 10px; padding: 0.6rem 0.65rem; cursor: pointer; text-align: left; transition: all 0.15s; display: flex; flex-direction: column; gap: 2px; }
+    .step-tab:hover { border-color: var(--booking); background: #fff7ed; }
+    .step-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .step-tab-num { font-size: 0.72rem; font-weight: 700; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.03em; }
+    .step-tab-label { font-size: 0.85rem; font-weight: 700; line-height: 1.25; }
+
+    .booking-step-panel { display: none; }
+    .booking-step-panel.active { display: block; }
+
+    .step-nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+    .step-nav-right { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-left: auto; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
     .form-group { margin-bottom: 0.9rem; }
@@ -57,8 +71,8 @@
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
     .form-group textarea { resize: vertical; min-height: 76px; }
 
-    .check-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1rem; }
-    .check-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: #f8fafc; border: 1px solid var(--border); padding: 0.5rem 0.85rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .check-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: #f8fafc; border: 1px solid var(--border); padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .check-pill input { width: 17px; height: 17px; accent-color: var(--success); }
 
     .btn { background: var(--accent); color: white; border: none; padding: 0.7rem 1.25rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
@@ -69,7 +83,8 @@
     .btn-booking:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-success { background: var(--success); color: white; border: none; padding: 0.72rem 1.35rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.94rem; }
     .btn-success:hover { background: #15803d; }
-    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.62rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; }
+    .btn-success:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-outline { background: white; color: var(--text); border: 1px solid #cbd5e1; padding: 0.62rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; }
     .btn-outline:hover { background: #f1f5f9; }
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 0.35rem 0.7rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
     .btn-sm { padding: 0.42rem 0.8rem; font-size: 0.82rem; }
@@ -124,6 +139,13 @@
     .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
     .footer-bottom a { color: #94a3b8; text-decoration: none; }
     .footer-bottom a:hover { color: white; }
+
+    @media (max-width: 720px) {
+      header { padding: 1rem 1.15rem; }
+      .container { padding: 0 0.9rem; margin: 1.15rem auto; }
+      .stepper-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card { padding: 1.15rem; }
+    }
   </style>
 </head>
 <body>
@@ -132,8 +154,8 @@
     <h1><span>KE</span>Directory Owners</h1>
     <div class="header-links">
       <a href="how-it-works.html">How It Works</a>
-      <a id="editListingNavLink" href="dashboard.html">Edit Listing</a>
-      <a href="dashboard.html">My Dashboard</a>
+      <a id="editListingNavLink" href="dashboard.html">Edit Business Info</a>
+      <a href="dashboard.html">← My Dashboard</a>
     </div>
   </header>
 
@@ -143,233 +165,282 @@
     <div id="builderContent" style="display: none;">
       <div id="lockedStandingBanner" class="status-banner"></div>
 
-      <!-- 1. Header & Bookings ON/OFF + Welcome Note -->
+      <!-- Always-visible Control Header & 4-Step Flow Bar -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
           <div>
-            <h2 id="bizTitleHeading" style="font-size:1.4rem;">Custom Booking Page</h2>
+            <h2 id="bizTitleHeading" style="font-size:1.35rem;">Custom Booking Page</h2>
             <p id="bizMetaSubtitle" class="card-sub" style="margin-bottom:0;"></p>
           </div>
-          <button type="button" class="btn-success" id="topSaveBtn" onclick="persistBookingPage(true)">💾 Save Booking Page</button>
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+            <span id="saveStateHint" style="font-size:0.84rem; color:#64748b; font-weight:600;"></span>
+            <button type="button" class="btn-success" id="topSaveBtn" onclick="persistBookingPage(true)">💾 Save Booking Page</button>
+          </div>
         </div>
 
         <div class="toggle-box">
           <label class="switch-wrap">
             <input type="checkbox" id="bookingsEnabledToggle" onchange="handleBookingsToggle(this)">
-            <span>Enable "Book Now" &amp; Price Showcase on kedirectory.co.ke</span>
+            <span>Turn ON "Book Now" &amp; Price Showcase on kedirectory.co.ke</span>
           </label>
           <span id="bookingsToggleStatus" style="font-size:0.86rem; font-weight:700; color:#64748b;"></span>
         </div>
 
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="bookingPageIntro">Short Welcome Note for Customers (optional)</label>
-          <textarea id="bookingPageIntro" placeholder="e.g., Fresh coastal dishes prepared daily, or cozy rooms ready for booking. Select what you need below!" maxlength="240" oninput="renderLivePreview()"></textarea>
+        <div class="stepper-tabs">
+          <button type="button" class="step-tab active" data-bstep="1" onclick="goToBookingStep(1)">
+            <span class="step-tab-num">Step 1</span>
+            <span class="step-tab-label">Menu &amp; Prices</span>
+          </button>
+          <button type="button" class="step-tab" data-bstep="2" onclick="goToBookingStep(2)">
+            <span class="step-tab-num">Step 2</span>
+            <span class="step-tab-label">Direct Payments</span>
+          </button>
+          <button type="button" class="step-tab" data-bstep="3" onclick="goToBookingStep(3)">
+            <span class="step-tab-num">Step 3</span>
+            <span class="step-tab-label">Booking Rules</span>
+          </button>
+          <button type="button" class="step-tab" data-bstep="4" onclick="goToBookingStep(4)">
+            <span class="step-tab-num">Step 4</span>
+            <span class="step-tab-label">Preview &amp; Finish</span>
+          </button>
         </div>
       </div>
 
-      <!-- 2. AI Niche Catalog Blueprint -->
-      <div class="card">
-        <h2>✨ AI Niche Starter (<span id="aiNicheNameLabel">Your Niche</span>)</h2>
-        <p class="card-sub">Our AI prepared categories, price units, examples, and booking rules specifically for your niche. Click any example below to pre-fill in 1 tap!</p>
-        <div class="ai-box" id="aiTemplateBox">
-          <p style="color:#64748b; font-size:0.9rem;">Loading AI niche suggestions...</p>
-        </div>
-      </div>
+      <!-- STEP 1: WELCOME NOTE + AI STARTER + ITEMS -->
+      <div class="booking-step-panel active" id="bookingStepPanel1">
+        <div class="card">
+          <h2>1. What Customers Can Book &amp; Prices</h2>
+          <p class="card-sub">Add your meals, rooms, or services with real KES prices (or leave empty if you just want simple booking requests).</p>
 
-      <!-- 3. Add / Edit Bookable Item Form -->
-      <div class="card" id="itemEditorCard">
-        <h2 id="itemFormHeading">➕ Add Bookable Item, Meal, Room or Service</h2>
-        <p class="card-sub">Show customers exact prices in KES and optionally upload up to <strong>3 photos</strong> per item.</p>
-
-        <div class="form-grid">
           <div class="form-group">
-            <label for="itemCategorySelect">Category *</label>
-            <select id="itemCategorySelect" onchange="onCategorySelectChange()">
-              <option value="General">General</option>
-            </select>
-            <input type="text" id="itemCategoryCustom" placeholder="Enter custom category..." style="display:none; margin-top:0.45rem;">
+            <label for="bookingPageIntro">Short Welcome Note for Customers (optional)</label>
+            <textarea id="bookingPageIntro" placeholder="e.g., Fresh coastal dishes prepared daily, or cozy rooms ready for booking. Pick what you need below!" maxlength="240" oninput="renderLivePreview()"></textarea>
           </div>
 
-          <div class="form-group">
-            <label for="itemNameInput">Item / Dish / Room Name *</label>
-            <input type="text" id="itemNameInput" placeholder="e.g., Plate of Mchele & Beans" maxlength="100">
+          <div class="ai-box" id="aiTemplateBox">
+            <p style="color:#64748b; font-size:0.9rem;">Loading AI suggestions for <span id="aiNicheNameLabel">your business</span>...</p>
           </div>
         </div>
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="itemPriceInput">Price (KES) — put 0 for "Price on request"</label>
-            <input type="number" id="itemPriceInput" min="0" step="1" placeholder="e.g., 250">
-          </div>
+        <div class="card" id="itemEditorCard">
+          <h2 id="itemFormHeading">➕ Add a Bookable Item, Meal, Room or Service</h2>
+          <p class="card-sub">Show customers exact prices in KES and optionally upload up to <strong>3 photos</strong> per item.</p>
 
-          <div class="form-group">
-            <label for="itemUnitSelect">Price Unit *</label>
-            <select id="itemUnitSelect" onchange="onUnitSelectChange()">
-              <option value="per item">per item</option>
-            </select>
-            <input type="text" id="itemUnitCustom" placeholder="e.g., per tray / per km" style="display:none; margin-top:0.45rem;">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="itemDescInput">Short Description (optional)</label>
-          <textarea id="itemDescInput" placeholder="e.g., Served hot with kachumbari and beef stew. Free Wi-Fi & breakfast included." maxlength="240"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label style="display:inline-flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:600;">
-            <input type="checkbox" id="itemAvailableInput" checked style="width:18px; height:18px; accent-color:var(--success);">
-            Currently available for customers to book
-          </label>
-        </div>
-
-        <!-- Optional Item Photos (0-3 max) -->
-        <div class="form-group">
-          <label>Photos (Optional — Maximum 3 Photos per Item) <span id="itemPhotoCountBadge" style="color:var(--accent); font-weight:700;">0 / 3</span></label>
-          <div class="photo-upload-box">
-            <input type="file" id="itemPhotoFileInput" accept="image/*" multiple style="display:none;" onchange="handleItemPhotoFiles(this.files)">
-            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-              <button type="button" class="btn-outline" id="pickItemPhotosBtn" onclick="document.getElementById('itemPhotoFileInput').click()">📷 Upload Photos (Max 3)</button>
-              <span id="itemPhotoUploadStatus" style="font-size:0.86rem; color:var(--accent); font-weight:600;"></span>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="itemCategorySelect">Category *</label>
+              <select id="itemCategorySelect" onchange="onCategorySelectChange()">
+                <option value="General">General</option>
+              </select>
+              <input type="text" id="itemCategoryCustom" placeholder="Enter custom category..." style="display:none; margin-top:0.45rem;">
             </div>
-            <div class="item-photos-grid" id="editorItemPhotosGrid"></div>
+
+            <div class="form-group">
+              <label for="itemNameInput">Item / Dish / Room Name *</label>
+              <input type="text" id="itemNameInput" placeholder="e.g., Plate of Mchele & Beans" maxlength="100">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="itemPriceInput">Price (KES) — put 0 for "Price on request"</label>
+              <input type="number" id="itemPriceInput" min="0" step="1" placeholder="e.g., 250">
+            </div>
+
+            <div class="form-group">
+              <label for="itemUnitSelect">Price Unit *</label>
+              <select id="itemUnitSelect" onchange="onUnitSelectChange()">
+                <option value="per item">per item</option>
+              </select>
+              <input type="text" id="itemUnitCustom" placeholder="e.g., per tray / per km" style="display:none; margin-top:0.45rem;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="itemDescInput">Short Description (optional)</label>
+            <textarea id="itemDescInput" placeholder="e.g., Served hot with kachumbari and beef stew. Free Wi-Fi & breakfast included." maxlength="240"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label style="display:inline-flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:600;">
+              <input type="checkbox" id="itemAvailableInput" checked style="width:18px; height:18px; accent-color:var(--success);">
+              Currently available for customers to book
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label>Photos (Optional — Maximum 3 Photos per Item) <span id="itemPhotoCountBadge" style="color:var(--accent); font-weight:700;">0 / 3</span></label>
+            <div class="photo-upload-box">
+              <input type="file" id="itemPhotoFileInput" accept="image/*" multiple style="display:none;" onchange="handleItemPhotoFiles(this.files)">
+              <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <button type="button" class="btn-outline" id="pickItemPhotosBtn" onclick="document.getElementById('itemPhotoFileInput').click()">📷 Upload Photos (Max 3)</button>
+                <span id="itemPhotoUploadStatus" style="font-size:0.86rem; color:var(--accent); font-weight:600;"></span>
+              </div>
+              <div class="item-photos-grid" id="editorItemPhotosGrid"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" class="btn-booking" id="submitItemBtn" onclick="saveItemFromEditor()">+ Add Item &amp; Save</button>
+            <button type="button" class="btn-outline" id="cancelEditItemBtn" onclick="resetItemEditor()" style="display:none;">Cancel Edit</button>
           </div>
         </div>
 
-        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
-          <button type="button" class="btn-booking" id="submitItemBtn" onclick="saveItemFromEditor()">+ Add Item &amp; Save</button>
-          <button type="button" class="btn-outline" id="cancelEditItemBtn" onclick="resetItemEditor()" style="display:none;">Cancel Edit</button>
-        </div>
-      </div>
-
-      <!-- 4. Configured Items List -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
-          <h2 style="margin:0;">📋 Your Booking Items (<span id="itemsTotalCount">0</span>)</h2>
-          <span id="saveStateHint" style="font-size:0.84rem; color:#64748b;"></span>
-        </div>
-        <div id="configuredItemsList"></div>
-      </div>
-
-      <!-- 5. Direct Payment Setup (Manual — Never Blocks Booking) -->
-      <div class="card">
-        <h2>💳 Direct Payment Details (Manual — Paid Directly to You)</h2>
-        <p class="card-sub">
-          Customers pay <strong>directly to you</strong> (zero Kedirectory commission). Payment is <strong>optional to submit a booking</strong>—customers choose whether to pay on arrival, after you confirm, or upfront, and every booking always comes to you first to <strong>Accept or Decline</strong>.
-        </p>
-
-        <div class="check-row">
-          <label class="check-pill">
-            <input type="checkbox" id="acceptsPayOnArrival" checked onchange="renderLivePreview()">
-            Pay when arriving / on delivery
-          </label>
-          <label class="check-pill">
-            <input type="checkbox" id="acceptsPayAfterConfirm" checked onchange="renderLivePreview()">
-            Pay after I confirm availability
-          </label>
-          <label class="check-pill">
-            <input type="checkbox" id="acceptsPayBefore" checked onchange="renderLivePreview()">
-            Allow optional upfront M-Pesa payment
-          </label>
+        <div class="card">
+          <h2 style="margin-bottom:0.85rem;">📋 Your Added Items (<span id="itemsTotalCount">0</span>)</h2>
+          <div id="configuredItemsList"></div>
         </div>
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="payTillNumber">Lipa Na M-Pesa Till Number (optional)</label>
-            <input type="text" id="payTillNumber" placeholder="e.g., 5248910" maxlength="30" oninput="renderLivePreview()">
-          </div>
-          <div class="form-group">
-            <label for="payMpesaPhone">M-Pesa Send Money / Pochi Phone (optional)</label>
-            <input type="text" id="payMpesaPhone" placeholder="e.g., 0712 345 678" maxlength="30" oninput="renderLivePreview()">
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="payPaybillNumber">M-Pesa Paybill Number (optional)</label>
-            <input type="text" id="payPaybillNumber" placeholder="e.g., 247247" maxlength="30" oninput="renderLivePreview()">
-          </div>
-          <div class="form-group">
-            <label for="payPaybillAccount">Paybill Account Number (optional)</label>
-            <input type="text" id="payPaybillAccount" placeholder="e.g., 0123456789" maxlength="60" oninput="renderLivePreview()">
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="payAccountName">Registered M-Pesa / Business Name</label>
-            <input type="text" id="payAccountName" placeholder="e.g., Mama Maendeleo Hotel" maxlength="80" oninput="renderLivePreview()">
-          </div>
-          <div class="form-group">
-            <label for="payNote">Payment Note for Customers (optional)</label>
-            <input type="text" id="payNote" placeholder="e.g., Cash &amp; M-Pesa accepted. Mention your Booking Ref." maxlength="240" oninput="renderLivePreview()">
+        <div class="step-nav-bar">
+          <a href="dashboard.html" class="btn-outline">← Dashboard</a>
+          <div class="step-nav-right">
+            <button type="button" class="btn-booking" onclick="goToBookingStep(2)">Next: Direct Payments →</button>
           </div>
         </div>
       </div>
 
-      <!-- 6. Business Booking Rules & Conditions -->
-      <div class="card">
-        <h2>📜 Your Booking Rules &amp; Conditions</h2>
-        <p class="card-sub">
-          Tell customers your exact rules and conditions upfront so everyone is clear before booking. Customers will tick to confirm they read your rules.
-        </p>
+      <!-- STEP 2: DIRECT PAYMENT SETUP -->
+      <div class="booking-step-panel" id="bookingStepPanel2">
+        <div class="card">
+          <h2>2. How Customers Pay You Directly</h2>
+          <p class="card-sub">
+            Customers pay <strong>100% directly to you</strong> (zero Kedirectory commission).
+            Payment is <strong>never forced</strong> to submit a booking—every booking always comes to you first to <strong>Accept or Decline</strong>.
+          </p>
 
-        <div class="form-grid">
+          <div class="check-row">
+            <label class="check-pill">
+              <input type="checkbox" id="acceptsPayOnArrival" checked onchange="renderLivePreview()">
+              Pay when arriving / on delivery
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" id="acceptsPayAfterConfirm" checked onchange="renderLivePreview()">
+              Pay after I confirm availability
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" id="acceptsPayBefore" checked onchange="renderLivePreview()">
+              Allow optional upfront M-Pesa payment
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="payTillNumber">Lipa Na M-Pesa Till Number (optional)</label>
+              <input type="text" id="payTillNumber" placeholder="e.g., 5248910" maxlength="30" oninput="renderLivePreview()">
+            </div>
+            <div class="form-group">
+              <label for="payMpesaPhone">M-Pesa Send Money / Pochi Phone (optional)</label>
+              <input type="text" id="payMpesaPhone" placeholder="e.g., 0712 345 678" maxlength="30" oninput="renderLivePreview()">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="payPaybillNumber">M-Pesa Paybill Number (optional)</label>
+              <input type="text" id="payPaybillNumber" placeholder="e.g., 247247" maxlength="30" oninput="renderLivePreview()">
+            </div>
+            <div class="form-group">
+              <label for="payPaybillAccount">Paybill Account Number (optional)</label>
+              <input type="text" id="payPaybillAccount" placeholder="e.g., 0123456789" maxlength="60" oninput="renderLivePreview()">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="payAccountName">Registered M-Pesa / Business Name</label>
+              <input type="text" id="payAccountName" placeholder="e.g., Mama Maendeleo Hotel" maxlength="80" oninput="renderLivePreview()">
+            </div>
+            <div class="form-group">
+              <label for="payNote">Payment Note for Customers (optional)</label>
+              <input type="text" id="payNote" placeholder="e.g., Cash &amp; M-Pesa accepted. Mention your Booking Ref." maxlength="240" oninput="renderLivePreview()">
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav-bar">
+          <button type="button" class="btn-outline" onclick="goToBookingStep(1)">← Back</button>
+          <div class="step-nav-right">
+            <button type="button" class="btn-outline quick-save-booking-btn" onclick="persistBookingPage(true)">💾 Save Now</button>
+            <button type="button" class="btn-booking" onclick="goToBookingStep(3)">Next: Booking Rules →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: BOOKING RULES & CONDITIONS -->
+      <div class="booking-step-panel" id="bookingStepPanel3">
+        <div class="card">
+          <h2>3. Your Booking Rules &amp; Conditions</h2>
+          <p class="card-sub">
+            Set clear expectations upfront (check-in times, advance notice, cancellation). Customers tick to confirm they read your rules before booking.
+          </p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ruleAdvanceNotice">Advance Notice / Lead Time</label>
+              <select id="ruleAdvanceNotice" onchange="renderLivePreview()">
+                <option value="">No specific restriction</option>
+                <option value="Same-day / Instant booking welcome">Same-day / Instant booking welcome</option>
+                <option value="At least 1 hour advance notice">At least 1 hour advance notice</option>
+                <option value="At least 2 hours advance notice">At least 2 hours advance notice</option>
+                <option value="At least 24 hours advance notice">At least 24 hours advance notice</option>
+                <option value="At least 48 hours advance notice">At least 48 hours advance notice</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ruleServiceMode">Service / Order Mode</label>
+              <select id="ruleServiceMode" onchange="renderLivePreview()">
+                <option value="">Not specified</option>
+                <option value="On-site / Dine-in / Walk-in">On-site / Dine-in / Walk-in</option>
+                <option value="Pickup &amp; Delivery available">Pickup &amp; Delivery available</option>
+                <option value="On-site, Pickup &amp; Delivery">On-site, Pickup &amp; Delivery</option>
+                <option value="Mobile / Home Visit available">Mobile / Home Visit available</option>
+              </select>
+            </div>
+          </div>
+
           <div class="form-group">
-            <label for="ruleAdvanceNotice">Advance Notice / Lead Time</label>
-            <select id="ruleAdvanceNotice" onchange="renderLivePreview()">
-              <option value="">No specific restriction</option>
-              <option value="Same-day / Instant booking welcome">Same-day / Instant booking welcome</option>
-              <option value="At least 1 hour advance notice">At least 1 hour advance notice</option>
-              <option value="At least 2 hours advance notice">At least 2 hours advance notice</option>
-              <option value="At least 24 hours advance notice">At least 24 hours advance notice</option>
-              <option value="At least 48 hours advance notice">At least 48 hours advance notice</option>
-            </select>
+            <label for="ruleCancellation">Cancellation / Rescheduling Policy (optional)</label>
+            <input type="text" id="ruleCancellation" placeholder="e.g., Free cancellation or rescheduling if you notify us at least 2 hours early." maxlength="180" oninput="renderLivePreview()">
           </div>
-          <div class="form-group">
-            <label for="ruleServiceMode">Service / Order Mode</label>
-            <select id="ruleServiceMode" onchange="renderLivePreview()">
-              <option value="">Not specified</option>
-              <option value="On-site / Dine-in / Walk-in">On-site / Dine-in / Walk-in</option>
-              <option value="Pickup &amp; Delivery available">Pickup &amp; Delivery available</option>
-              <option value="On-site, Pickup &amp; Delivery">On-site, Pickup &amp; Delivery</option>
-              <option value="Mobile / Home Visit available">Mobile / Home Visit available</option>
-            </select>
+
+          <div class="ai-box" id="aiSuggestedRulesBox" style="display:none; margin-bottom:0.85rem;"></div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Custom Rules &amp; Terms (<span id="rulesCountBadge">0</span>/12)</label>
+            <div id="customRulesList"></div>
+            <div class="rule-add-bar">
+              <input type="text" id="newRuleInput" placeholder="e.g., Check-in 2:00 PM, Check-out 10:00 AM / Original ID required..." maxlength="180">
+              <button type="button" class="btn-outline" onclick="addCustomRuleFromInput()">+ Add Rule</button>
+            </div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="ruleCancellation">Cancellation / Rescheduling Policy (optional)</label>
-          <input type="text" id="ruleCancellation" placeholder="e.g., Free cancellation or rescheduling if you notify us at least 2 hours early." maxlength="180" oninput="renderLivePreview()">
-        </div>
-
-        <div class="ai-box" id="aiSuggestedRulesBox" style="display:none; margin-bottom:0.85rem;"></div>
-
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Custom Rules &amp; Terms (<span id="rulesCountBadge">0</span>/12)</label>
-          <div id="customRulesList"></div>
-          <div class="rule-add-bar">
-            <input type="text" id="newRuleInput" placeholder="e.g., Check-in 2:00 PM, Check-out 10:00 AM / Original ID required..." maxlength="180">
-            <button type="button" class="btn-outline" onclick="addCustomRuleFromInput()">+ Add Rule</button>
+        <div class="step-nav-bar">
+          <button type="button" class="btn-outline" onclick="goToBookingStep(2)">← Back</button>
+          <div class="step-nav-right">
+            <button type="button" class="btn-outline quick-save-booking-btn" onclick="persistBookingPage(true)">💾 Save Now</button>
+            <button type="button" class="btn-booking" onclick="goToBookingStep(4)">Next: Live Preview →</button>
           </div>
         </div>
+      </div>
 
-        <div style="margin-top:1.15rem;">
-          <button type="button" class="btn-success" onclick="persistBookingPage(true)">💾 Save Payment Details &amp; Rules</button>
+      <!-- STEP 4: LIVE CUSTOMER PREVIEW & FINISH -->
+      <div class="booking-step-panel" id="bookingStepPanel4">
+        <div class="card">
+          <h2>4. Live Customer Preview (on kedirectory.co.ke)</h2>
+          <p class="card-sub">This is how visitors will browse your prices, photos, payment choices, rules, and booking form. Saved updates go live on the next site publish.</p>
+          <div class="preview-shell" id="liveCustomerPreview"></div>
+        </div>
+
+        <div class="step-nav-bar">
+          <button type="button" class="btn-outline" onclick="goToBookingStep(3)">← Back to Rules</button>
+          <div class="step-nav-right">
+            <a href="dashboard.html" class="btn-outline">← My Dashboard</a>
+            <button type="button" class="btn-success" id="bottomSaveBtn" onclick="persistBookingPage(true)">💾 Save Booking Page</button>
+          </div>
         </div>
       </div>
 
-      <!-- 7. Live Customer Preview -->
-      <div class="card">
-        <h2>👀 Live Customer Preview (on kedirectory.co.ke)</h2>
-        <p class="card-sub">This is how visitors will browse your prices, photos, payment choices, rules, and booking form. Saved updates go live on the next site publish.</p>
-        <div class="preview-shell" id="liveCustomerPreview"></div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.5rem;">
-        <a href="dashboard.html" class="btn-outline">← Back to My Dashboard</a>
-        <button type="button" class="btn-success" id="bottomSaveBtn" onclick="persistBookingPage(true)">💾 Save Booking Page</button>
-      </div>
     </div>
   </div>
 
@@ -424,9 +495,10 @@
       sampleItems: [],
       suggestedRules: []
     };
-    let editorPhotos = []; // max 3
+    let editorPhotos = [];
     let editingItemIndex = -1;
     let activeUploads = 0;
+    let currentBookingStep = 1;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -435,6 +507,22 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function goToBookingStep(stepNum) {
+      const target = Math.min(4, Math.max(1, Number(stepNum) || 1));
+      currentBookingStep = target;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById('bookingStepPanel' + i);
+        if (panel) panel.classList.toggle('active', i === target);
+      }
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.bstep) === target);
+      });
+      if (target === 4) {
+        renderLivePreview();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function isListingCurrentlyLocked(listing) {
@@ -475,7 +563,8 @@
         document.getElementById('editListingNavLink').href = `edit-listing.html?dir=${encodeURIComponent(dirId)}&id=${encodeURIComponent(listingId)}`;
         document.getElementById('bizTitleHeading').textContent = `${currentListing.name || 'Your Business'} — Booking Page`;
         document.getElementById('bizMetaSubtitle').textContent = `${currentDirNiche} in ${currentLocation}`;
-        document.getElementById('aiNicheNameLabel').textContent = currentDirNiche;
+        const nicheLabelEl = document.getElementById('aiNicheNameLabel');
+        if (nicheLabelEl) nicheLabelEl.textContent = currentDirNiche;
 
         const locked = isListingCurrentlyLocked(currentListing);
         const banner = document.getElementById('lockedStandingBanner');
@@ -485,7 +574,7 @@
         } else {
           banner.className = 'status-banner info';
           banner.style.display = 'block';
-          banner.innerHTML = `💡 <strong>Tip:</strong> Add your real meals, rooms, or services with KES prices, your M-Pesa/Cash details, and your rules. Saved updates appear on kedirectory.co.ke on the next site publish.`;
+          banner.innerHTML = `💡 <strong>Tip:</strong> Follow Steps 1 to 4 to add your prices, M-Pesa/Cash details, and rules. Saved updates go live on kedirectory.co.ke on the next publish.`;
         }
 
         const bookingsOn = currentListing.bookingsEnabled === true;
@@ -500,7 +589,6 @@
             }))
           : [];
 
-        // Populate payment config
         const payCfg = currentListing.bookingPaymentConfig || {};
         document.getElementById('acceptsPayOnArrival').checked = payCfg.acceptsPayOnArrival !== false;
         document.getElementById('acceptsPayAfterConfirm').checked = payCfg.acceptsPayAfterConfirm !== false;
@@ -512,7 +600,6 @@
         document.getElementById('payAccountName').value = payCfg.accountName || '';
         document.getElementById('payNote').value = payCfg.paymentNote || '';
 
-        // Populate rules config
         const rulesCfg = currentListing.bookingRulesConfig || {};
         document.getElementById('ruleAdvanceNotice').value = rulesCfg.advanceNotice || '';
         document.getElementById('ruleServiceMode').value = rulesCfg.serviceMode || '';
@@ -585,13 +672,13 @@
       ).join('');
 
       box.innerHTML = `
-        <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">
-          Recommended Section Title: "${escapeHtml(catalogTemplate.sectionTitle || 'Menu, Packages & Pricing')}"
+        <div style="font-weight:700; color:var(--primary); font-size:0.94rem;">
+          ✨ AI Starter for ${escapeHtml(currentDirNiche)} — "${escapeHtml(catalogTemplate.sectionTitle || 'Menu, Packages & Pricing')}"
         </div>
-        <div style="margin-top:0.6rem; font-size:0.84rem; color:#475569; font-weight:600;">Suggested Categories (click to select):</div>
+        <div style="margin-top:0.55rem; font-size:0.83rem; color:#475569; font-weight:600;">Suggested Categories (tap to select):</div>
         <div class="chips-row">${catChipsHtml}</div>
         ${samples.length > 0 ? `
-          <div style="margin-top:0.85rem; font-size:0.84rem; color:#475569; font-weight:600;">Quick-Fill Examples for ${escapeHtml(currentDirNiche)} (click to copy into form below):</div>
+          <div style="margin-top:0.8rem; font-size:0.83rem; color:#475569; font-weight:600;">1-Tap Examples (tap to pre-fill form below):</div>
           <div class="chips-row">${sampleChipsHtml}</div>
         ` : ''}
       `;
@@ -608,7 +695,7 @@
       box.style.display = 'block';
       box.innerHTML = `
         <div style="font-size:0.85rem; font-weight:700; color:#1e40af; margin-bottom:0.35rem;">
-          ✨ AI Suggested Rules for ${escapeHtml(currentDirNiche)} (click to add):
+          ✨ AI Suggested Rules for ${escapeHtml(currentDirNiche)} (tap to add):
         </div>
         <div class="chips-row">
           ${rules.map((r, idx) => `<button type="button" class="chip-btn" onclick="addSuggestedRule(${idx})">+ ${escapeHtml(r)}</button>`).join('')}
@@ -648,7 +735,7 @@
       document.getElementById('rulesCountBadge').textContent = String(customRules.length);
       const box = document.getElementById('customRulesList');
       if (customRules.length === 0) {
-        box.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin-bottom:0.4rem;">No custom rules added yet. Click an AI suggestion above or type your own below.</p>`;
+        box.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin-bottom:0.4rem;">No custom rules added yet. Tap an AI suggestion above or type your own below.</p>`;
         return;
       }
       box.innerHTML = customRules.map((rule, idx) => `
@@ -709,6 +796,7 @@
     function prefillFromSample(idx) {
       const sample = (catalogTemplate.sampleItems || [])[idx];
       if (!sample) return;
+      goToBookingStep(1);
       editingItemIndex = -1;
       populateCategoryAndUnitSelects(sample.category || '', sample.priceUnit || '');
       document.getElementById('itemNameInput').value = sample.name || '';
@@ -949,6 +1037,7 @@
     function editExistingItem(idx) {
       const it = bookingItems[idx];
       if (!it) return;
+      goToBookingStep(1);
       editingItemIndex = idx;
       populateCategoryAndUnitSelects(it.category || 'General', it.priceUnit || 'per item');
       document.getElementById('itemNameInput').value = it.name || '';
@@ -974,7 +1063,7 @@
       document.getElementById('itemUnitCustom').value = '';
       editorPhotos = [];
       renderEditorPhotos();
-      document.getElementById('itemFormHeading').textContent = '➕ Add Bookable Item, Meal, Room or Service';
+      document.getElementById('itemFormHeading').textContent = '➕ Add a Bookable Item, Meal, Room or Service';
       document.getElementById('submitItemBtn').textContent = '+ Add Item & Save';
       document.getElementById('cancelEditItemBtn').style.display = 'none';
     }
@@ -1003,7 +1092,7 @@
       const container = document.getElementById('configuredItemsList');
 
       if (bookingItems.length === 0) {
-        container.innerHTML = `<p style="color:#64748b; font-size:0.92rem;">No bookable items added yet. Use the form above (or click an AI example) to add your first item, meal, room, or service.</p>`;
+        container.innerHTML = `<p style="color:#64748b; font-size:0.92rem;">No bookable items added yet. Use the form above (or tap an AI example) to add your first item, meal, room, or service.</p>`;
         return;
       }
 
@@ -1079,7 +1168,7 @@
               </div>
             `;
           }).join('')}</div>`
-        : `<p style="color:#64748b; font-size:0.88rem; margin-top:0.5rem;">Customers will see your Booking Form questions below (add items above to showcase prices &amp; photos too).</p>`;
+        : `<p style="color:#64748b; font-size:0.88rem; margin-top:0.5rem;">Customers will see your Booking Form questions below (go to Step 1 if you also want to add prices &amp; photos).</p>`;
 
       const fieldsHtml = (bookingFormFields && bookingFormFields.length > 0 ? bookingFormFields : [
         { label: 'Preferred Date', inputType: 'date', required: true }
@@ -1101,7 +1190,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <strong style="font-size:1.1rem; color:var(--primary);">📅 ${escapeHtml(sectionTitle)}</strong>
           <span style="font-size:0.78rem; font-weight:700; color:${document.getElementById('bookingsEnabledToggle').checked ? '#15803d' : '#b91c1c'};">
-            ${document.getElementById('bookingsEnabledToggle').checked ? '● Live when published' : '○ Currently OFF'}
+            ${document.getElementById('bookingsEnabledToggle').checked ? '● Live when published' : '○ Currently OFF (switch ON above when ready)'}
           </span>
         </div>
         ${intro ? `<p style="margin-top:0.4rem; color:#334155; font-size:0.9rem;">${escapeHtml(intro)}</p>` : ''}
@@ -1137,8 +1226,9 @@
       const bottomBtn = document.getElementById('bottomSaveBtn');
       const hint = document.getElementById('saveStateHint');
 
-      topBtn.disabled = true;
-      bottomBtn.disabled = true;
+      if (topBtn) topBtn.disabled = true;
+      if (bottomBtn) bottomBtn.disabled = true;
+      document.querySelectorAll('.quick-save-booking-btn').forEach(b => b.disabled = true);
       hint.style.color = '#2563eb';
       hint.textContent = 'Saving...';
 
@@ -1171,8 +1261,9 @@
         hint.textContent = 'Save failed';
         alert('Could not save Booking Page: ' + err.message);
       } finally {
-        topBtn.disabled = false;
-        bottomBtn.disabled = false;
+        if (topBtn) topBtn.disabled = false;
+        if (bottomBtn) bottomBtn.disabled = false;
+        document.querySelectorAll('.quick-save-booking-btn').forEach(b => b.disabled = false);
       }
     }
   </script>
