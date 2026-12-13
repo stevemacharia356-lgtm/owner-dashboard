@@ -8,43 +8,70 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <style>
-    :root { 
-      --primary: #0f172a; 
-      --accent: #0066cc; 
+    :root {
+      --primary: #0f172a;
+      --accent: #0066cc;
       --accent-hover: #004999;
-      --bg: #f8fafc; 
-      --text: #1e293b; 
-      --border: #e2e8f0; 
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --border: #e2e8f0;
       --radius: 12px;
       --shadow: 0 4px 15px rgba(15, 23, 42, 0.08);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
-    
+
     header { background: white; padding: 1.25rem 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); text-align: center; }
     header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; gap: 0.5rem; }
     header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
-    
+
     .container { max-width: 440px; margin: 3rem auto; padding: 0 1.25rem; width: 100%; flex: 1; }
-    
+
     .login-card { background: white; padding: 2.25rem 2rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
     h2 { color: var(--primary); margin-top: 0; font-size: 1.5rem; text-align: center; font-weight: 700; margin-bottom: 0.35rem; }
     p.subtitle { text-align: center; color: #64748b; margin-bottom: 1.5rem; font-size: 0.95rem; }
-    
-    .input-group { margin-bottom: 1.25rem; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--primary); }
-    input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; box-sizing: border-box; outline: none; transition: border-color 0.15s; }
+
+    .input-group { margin-bottom: 1.15rem; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; color: var(--primary); margin-bottom: 6px; }
+    .label-row label { margin-bottom: 0; }
+    .forgot-link { font-size: 0.84rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; }
+
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; box-sizing: border-box; outline: none; transition: border-color 0.15s; background: white; color: var(--text); }
     input:focus { border-color: var(--accent); }
-    
-    button { width: 100%; padding: 13px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
-    button:hover { background-color: var(--accent-hover); }
-    button:disabled { background-color: #94a3b8; cursor: not-allowed; }
-    
+    .password-wrap input { padding-right: 68px; }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: auto;
+      padding: 5px 10px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-pw-btn:hover { background: #e2e8f0; color: var(--primary); }
+
+    .field-hint { display: block; font-size: 0.78rem; color: #64748b; margin-top: 5px; }
+
+    button.primary-btn { width: 100%; padding: 13px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    button.primary-btn:hover { background-color: var(--accent-hover); }
+    button.primary-btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
     .divider { text-align: center; margin: 18px 0; color: #94a3b8; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; }
-    
-    .secondary-btn { background-color: white; color: var(--primary); border: 1px solid var(--border); font-size: 0.95rem; }
+
+    .secondary-btn { width: 100%; padding: 12px; background-color: white; color: var(--primary); border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
     .secondary-btn:hover { background-color: #f1f5f9; }
-    
+    .secondary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .message { margin-top: 1.25rem; padding: 12px; border-radius: 8px; font-size: 0.9rem; text-align: center; display: none; }
     .message.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; display: block; }
     .message.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; display: block; }
@@ -69,28 +96,46 @@
       <h2 id="formTitle">Welcome Back</h2>
       <p class="subtitle" id="formSubtitle">Log in to manage your listings</p>
 
-      <div class="input-group">
-        <label>Email Address</label>
-        <input type="email" id="email" placeholder="you@example.com">
-      </div>
+      <form id="authForm" onsubmit="handleFormSubmit(event)" novalidate>
+        <div class="input-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
 
-      <div class="input-group">
-        <label>Password</label>
-        <input type="password" id="password" placeholder="••••••••">
-      </div>
+        <div class="input-group" id="passwordGroup">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a href="#" id="forgotLink" class="forgot-link" onclick="enterResetMode(event)">Forgot password?</a>
+          </div>
+          <div class="password-wrap">
+            <input type="password" id="password" autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility('password', this)" aria-label="Show password">Show</button>
+          </div>
+          <span class="field-hint" id="passwordHint" style="display:none;">Use at least 8 characters.</span>
+        </div>
 
-      <button id="mainBtn" onclick="handleAuth()">Sign In</button>
-      
-      <div class="divider">OR</div>
-      
-      <button class="secondary-btn" onclick="sendMagicLink()">Email me a Magic Link</button>
+        <div class="input-group" id="confirmPasswordGroup" style="display:none;">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Type your password again">
+            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility('confirmPassword', this)" aria-label="Show confirm password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="mainBtn" class="primary-btn">Sign In</button>
+      </form>
+
+      <div id="altActions">
+        <div class="divider">OR</div>
+        <button type="button" id="magicBtn" class="secondary-btn" onclick="sendMagicLink()">Email me a Magic Link</button>
+      </div>
 
       <div style="text-align: center; margin-top: 1.25rem; font-size: 0.92rem;">
         <span id="toggleText" style="color: #64748b;">Don't have an account? </span>
         <a href="#" id="toggleLink" onclick="toggleAuthMode(event)" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign Up</a>
       </div>
 
-      <div id="message" class="message"></div>
+      <div id="message" class="message" role="alert"></div>
     </div>
   </div>
 
@@ -128,63 +173,236 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
 
-    let isSignUp = false;
+    // Modes: 'signin' | 'signup' | 'reset'
+    let authMode = 'signin';
 
-    function toggleAuthMode(e) {
-      e.preventDefault();
-      isSignUp = !isSignUp;
-      document.getElementById('formTitle').textContent = isSignUp ? 'Create an Account' : 'Welcome Back';
-      document.getElementById('formSubtitle').textContent = isSignUp ? 'Start your 14-day free trial' : 'Log in to manage your listings';
-      document.getElementById('mainBtn').textContent = isSignUp ? 'Sign Up' : 'Sign In';
-      document.getElementById('toggleText').textContent = isSignUp ? 'Already have an account? ' : "Don't have an account? ";
-      document.getElementById('toggleLink').textContent = isSignUp ? 'Log In' : 'Sign Up';
-      document.getElementById('message').className = 'message';
+    function getSafeRedirectTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get('redirect') || '').trim();
+      if (!raw) return 'dashboard.html';
+      // Allow only known relative owner-dashboard pages; block open redirects
+      if (/^(claim\.html|dashboard\.html|edit-listing\.html|booking-setup\.html|how-it-works\.html)(\?[a-zA-Z0-9_=&%.-]*)?$/.test(raw)) {
+        return raw;
+      }
+      return 'dashboard.html';
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? 'Show' : 'Hide';
+      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    }
+
+    function setButtonsDisabled(disabled) {
+      document.getElementById('mainBtn').disabled = disabled;
+      const magicBtn = document.getElementById('magicBtn');
+      if (magicBtn) magicBtn.disabled = disabled;
     }
 
     function showMessage(text, type) {
       const el = document.getElementById('message');
       el.textContent = text;
-      el.className = 'message ' + type;
+      el.className = type ? ('message ' + type) : 'message';
+    }
+
+    function updateUIForMode() {
+      const title = document.getElementById('formTitle');
+      const subtitle = document.getElementById('formSubtitle');
+      const mainBtn = document.getElementById('mainBtn');
+      const pwGroup = document.getElementById('passwordGroup');
+      const confirmGroup = document.getElementById('confirmPasswordGroup');
+      const pwHint = document.getElementById('passwordHint');
+      const forgotLink = document.getElementById('forgotLink');
+      const altActions = document.getElementById('altActions');
+      const toggleText = document.getElementById('toggleText');
+      const toggleLink = document.getElementById('toggleLink');
+      const pwInput = document.getElementById('password');
+
+      showMessage('', '');
+
+      if (authMode === 'signup') {
+        title.textContent = 'Create an Account';
+        subtitle.textContent = 'Start your 14-day free trial';
+        mainBtn.textContent = 'Sign Up';
+        pwGroup.style.display = 'block';
+        confirmGroup.style.display = 'block';
+        pwHint.style.display = 'block';
+        forgotLink.style.display = 'none';
+        altActions.style.display = 'block';
+        pwInput.setAttribute('autocomplete', 'new-password');
+        toggleText.textContent = 'Already have an account? ';
+        toggleLink.textContent = 'Log In';
+      } else if (authMode === 'reset') {
+        title.textContent = 'Reset Password';
+        subtitle.textContent = 'Enter your email and we will send you a password reset link';
+        mainBtn.textContent = 'Send Reset Link';
+        pwGroup.style.display = 'none';
+        confirmGroup.style.display = 'none';
+        pwHint.style.display = 'none';
+        altActions.style.display = 'none';
+        toggleText.textContent = 'Remembered your password? ';
+        toggleLink.textContent = 'Back to Sign In';
+      } else {
+        title.textContent = 'Welcome Back';
+        subtitle.textContent = 'Log in to manage your listings';
+        mainBtn.textContent = 'Sign In';
+        pwGroup.style.display = 'block';
+        confirmGroup.style.display = 'none';
+        pwHint.style.display = 'none';
+        forgotLink.style.display = 'inline';
+        altActions.style.display = 'block';
+        pwInput.setAttribute('autocomplete', 'current-password');
+        toggleText.textContent = "Don't have an account? ";
+        toggleLink.textContent = 'Sign Up';
+      }
+    }
+
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      if (authMode === 'reset') {
+        authMode = 'signin';
+      } else {
+        authMode = authMode === 'signup' ? 'signin' : 'signup';
+      }
+      updateUIForMode();
+    }
+
+    function enterResetMode(e) {
+      e.preventDefault();
+      authMode = 'reset';
+      updateUIForMode();
+      document.getElementById('email').focus();
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      handleAuth();
     }
 
     function handleAuth() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email || !password) return showMessage('Please enter email and password.', 'error');
+      const confirmPassword = document.getElementById('confirmPassword').value;
 
-      document.getElementById('mainBtn').disabled = true;
+      if (!email || !isValidEmail(email)) {
+        return showMessage('Please enter a valid email address.', 'error');
+      }
+
+      if (authMode === 'reset') {
+        setButtonsDisabled(true);
+        showMessage('', '');
+
+        auth.sendPasswordResetEmail(email)
+          .then(() => {
+            setButtonsDisabled(false);
+            showMessage('If an account exists for that email address, a password reset link has been sent. Please check your inbox and spam folder.', 'success');
+          })
+          .catch(err => {
+            setButtonsDisabled(false);
+            // Anti-enumeration: treat user-not-found identically to success
+            if (err && err.code === 'auth/user-not-found') {
+              showMessage('If an account exists for that email address, a password reset link has been sent. Please check your inbox and spam folder.', 'success');
+            } else if (err && err.code === 'auth/invalid-email') {
+              showMessage('Please enter a valid email address.', 'error');
+            } else if (err && err.code === 'auth/too-many-requests') {
+              showMessage('Too many reset requests. Please wait a few minutes and try again.', 'error');
+            } else {
+              showMessage('Unable to process password reset right now. Please try again.', 'error');
+            }
+          });
+        return;
+      }
+
+      if (!password) {
+        return showMessage('Please enter your password.', 'error');
+      }
+
+      if (authMode === 'signup') {
+        if (password.length < 8) {
+          return showMessage('Password must be at least 8 characters long.', 'error');
+        }
+        if (password !== confirmPassword) {
+          return showMessage('Passwords do not match. Please type both passwords identically.', 'error');
+        }
+      }
+
+      setButtonsDisabled(true);
       showMessage('', '');
+      const targetUrl = getSafeRedirectTarget();
 
-      if (isSignUp) {
+      if (authMode === 'signup') {
         auth.createUserWithEmailAndPassword(email, password)
-          .then(() => window.location.href = 'dashboard.html')
-          .catch(err => { document.getElementById('mainBtn').disabled = false; showMessage(err.message, 'error'); });
+          .then(() => { window.location.href = targetUrl; })
+          .catch(err => {
+            setButtonsDisabled(false);
+            if (err && err.code === 'auth/email-already-in-use') {
+              showMessage('Could not create account with this email. If you already have an account, please Sign In or use Forgot Password.', 'error');
+            } else if (err && err.code === 'auth/weak-password') {
+              showMessage('Password is too weak. Please choose at least 8 characters.', 'error');
+            } else if (err && err.code === 'auth/too-many-requests') {
+              showMessage('Too many attempts. Please wait a few minutes and try again.', 'error');
+            } else {
+              showMessage('Could not create account. Please check your details and try again.', 'error');
+            }
+          });
       } else {
         auth.signInWithEmailAndPassword(email, password)
-          .then(() => window.location.href = 'dashboard.html')
-          .catch(err => { document.getElementById('mainBtn').disabled = false; showMessage(err.message, 'error'); });
+          .then(() => { window.location.href = targetUrl; })
+          .catch(err => {
+            setButtonsDisabled(false);
+            if (err && err.code === 'auth/too-many-requests') {
+              showMessage('Too many failed sign-in attempts. Please wait a few minutes or use Forgot Password.', 'error');
+            } else {
+              // Unified anti-enumeration message
+              showMessage('Incorrect email or password. Please try again or tap Forgot password.', 'error');
+            }
+          });
       }
     }
 
     function sendMagicLink() {
       const email = document.getElementById('email').value.trim();
-      if (!email) return showMessage('Please enter your email address.', 'error');
-      document.getElementById('mainBtn').disabled = true;
-      const actionCodeSettings = { url: 'https://owner-dashboard-d723e.web.app/dashboard.html', handleCodeInApp: true };
+      if (!email || !isValidEmail(email)) {
+        return showMessage('Please enter a valid email address first.', 'error');
+      }
+      setButtonsDisabled(true);
+      const targetUrl = getSafeRedirectTarget();
+      const continueUrl = window.location.origin + '/index.html' + (targetUrl !== 'dashboard.html' ? ('?redirect=' + encodeURIComponent(targetUrl)) : '');
+      const actionCodeSettings = { url: continueUrl, handleCodeInApp: true };
       auth.sendSignInLinkToEmail(email, actionCodeSettings)
         .then(() => {
           window.localStorage.setItem('emailForSignIn', email);
-          document.getElementById('mainBtn').disabled = false;
-          showMessage('Check your inbox! We sent a login link.', 'success');
-        }).catch(err => { document.getElementById('mainBtn').disabled = false; showMessage(err.message, 'error'); });
+          setButtonsDisabled(false);
+          showMessage('Check your inbox! If this email is valid, we sent a login link.', 'success');
+        })
+        .catch(err => {
+          setButtonsDisabled(false);
+          if (err && err.code === 'auth/too-many-requests') {
+            showMessage('Too many requests. Please wait a few minutes and try again.', 'error');
+          } else {
+            showMessage('Could not send login link. Please check your email address.', 'error');
+          }
+        });
     }
 
     if (auth.isSignInWithEmailLink(window.location.href)) {
       let email = window.localStorage.getItem('emailForSignIn');
       if (!email) email = window.prompt('Please provide your email for confirmation');
-      auth.signInWithEmailLink(email, window.location.href)
-        .then(() => { window.localStorage.removeItem('emailForSignIn'); window.location.href = 'dashboard.html'; })
-        .catch(err => showMessage(err.message, 'error'));
+      if (email) {
+        auth.signInWithEmailLink(email, window.location.href)
+          .then(() => {
+            window.localStorage.removeItem('emailForSignIn');
+            window.location.href = getSafeRedirectTarget();
+          })
+          .catch(() => showMessage('This login link is invalid or expired. Please request a new one.', 'error'));
+      }
     }
   </script>
 </body>
