@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.3 (CURRENT STATE)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.4 (CURRENT STATE)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim their listings on Kedirectory, view their page, manage customer bookings and SMS credits, edit their presence, set up direct manual payment details, and configure booking rules and visual catalogs.
@@ -34,7 +34,7 @@ THE CLAIM WORKFLOW
 3. Submission (`claim.html`): Reads `directories/{dirId}`, checks if already owned or already has a `pending` claim in `claims` (`where('ownerUid', '==', user.uid)`), displays reassurance badges, and creates a `claims` document with exact 7-key schema (`directoryId`, `listingId`, `listingName`, `ownerUid`, `ownerEmail`, `status: 'pending'`, `createdAt`) enforced by `firestore.rules`. After submission, shows a 3-step **"What happens next?"** guide + **Go to My Dashboard →** CTA.
 4. Admin Approval: Admin approves via `adminApproveClaim` Cloud Function, which writes `ownerUid`, `verified: true`, 14-day trial (`trialStartedAt`, `trialEndsAt`), `actionsLocked: null`, and `aiUpdateCount: 0`.
 
-OWNER DASHBOARD PAGES (V2.2 / V2.3)
+OWNER DASHBOARD PAGES (V2.2 / V2.4)
 - `index.html` — Hardened Login / Registration / Forgot Password / Magic Link / Safe `?redirect=`.
 - `claim.html` — Claim submission with duplicate check & 3-step next-steps guide.
 - `dashboard.html` — Command Center reading `directories`, owner's `claims`, `paymentRequests`, `wallets/{ownerUid}`, `walletTransactions`, `walletTopUpRequests`, and `bookings`:
@@ -55,7 +55,7 @@ OWNER DASHBOARD PAGES (V2.2 / V2.3)
   - **Step 2: Direct Payments** — Optional payment preferences (`acceptsPayOnArrival`, `acceptsPayAfterConfirm`, `acceptsPayBefore`) + Till, Paybill & Account, M-Pesa Phone, Account Name, Payment Note (zero Kedirectory commission; customer never forced to pay upfront).
   - **Step 3: Booking Rules** — Advance notice, service mode, cancellation policy, AI rule suggestion chips, and up to 12 custom rules (`bookingRulesConfig`).
   - **Step 4: Preview & Finish** — Real-time Live Customer Preview showing items, photos, payment details, rules, and AI booking questions.
-- `how-it-works.html` — Explains 14-day free trial, what locks vs stays live, SEO & AI value, M-Pesa payment (`0741 986 556`), and support contact details.
+- `how-it-works.html` — Explains 14-day free trial, what locks vs stays live, SEO & AI value, M-Pesa payment (`0741 986 556`), and official support contact details (`0741 986 556` & `info@kedirectory.co.ke`).
 
 NICHE FIELD SOURCE (V1.6)
 `edit-listing.html` and `booking-setup.html` read niche-specific fields (`fields`, `bookingFormFields`, `bookingCatalogTemplate`) purely from Firestore `nicheFields/{nicheSlug}`.
@@ -116,4 +116,4 @@ Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set N
 
 CONTACT
 WhatsApp: 0741 986 556
-Email: stevemacharia356@gmail.com
+Email: info@kedirectory.co.ke
