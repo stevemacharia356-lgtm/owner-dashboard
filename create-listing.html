@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedirectory Owners | Create Your Business Page</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #0066cc;
+      --accent-hover: #004999;
+      --booking: #ea580c;
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.65; }
+
+    header { background: white; padding: 1.15rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
+    .header-links { display: flex; gap: 1.15rem; align-items: center; flex-wrap: wrap; }
+    .header-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    .header-links a:hover { text-decoration: underline; }
+
+    .container { max-width: 720px; margin: 2rem auto; padding: 0 1.25rem; min-height: 62vh; }
+    #loading { text-align: center; padding: 4rem 1rem; font-size: 1.05rem; color: #64748b; }
+
+    .card { background: white; border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 1.25rem; }
+    .card h2 { color: var(--primary); font-size: 1.45rem; margin-bottom: 0.35rem; }
+    .card-sub { font-size: 0.94rem; color: #64748b; margin-bottom: 1.25rem; }
+
+    .unlock-notice { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.95rem 1.1rem; margin-bottom: 1.35rem; font-size: 0.9rem; color: #1e3a8a; }
+    .unlock-notice strong { display: block; margin-bottom: 0.2rem; }
+
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 0.38rem; font-size: 0.9rem; color: var(--primary); }
+    .field-hint { font-size: 0.8rem; color: #64748b; margin-top: 0.28rem; display: block; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.74rem 0.88rem; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.96rem; font-family: inherit; background: white; outline: none; transition: border-color 0.15s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 92px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.95rem; }
+
+    .hindi-pill { display: none; margin-top: 0.45rem; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; }
+
+    .dupe-box { display: none; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem; }
+    .dupe-box h3 { color: #9a3412; font-size: 1.02rem; margin-bottom: 0.35rem; }
+    .dupe-match-card { background: white; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.75rem 0.9rem; margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+
+    .btn { background: var(--accent); color: white; border: none; padding: 0.82rem 1.45rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.98rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-booking { background: var(--booking); color: white; border: none; padding: 0.55rem 0.95rem; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.86rem; display: inline-block; }
+    .btn-booking:hover { background: #c2410c; }
+    .btn-outline { background: white; color: var(--text); border: 1px solid #cbd5e1; padding: 0.75rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.94rem; text-decoration: none; display: inline-block; }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .error-msg { display: none; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.9rem; }
+
+    .next-steps-list { list-style: none; margin: 1rem 0 1.35rem 0; }
+    .next-steps-list li { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.65rem 0; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+    .next-steps-list li:last-child { border-bottom: none; }
+    .step-num { background: var(--accent); color: white; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; flex-shrink: 0; margin-top: 2px; }
+
+    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
+    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
+    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: white; }
+
+    @media (max-width: 640px) {
+      header { padding: 1rem 1.15rem; }
+      .container { padding: 0 0.9rem; margin: 1.15rem auto; }
+      .card { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span>KE</span>Directory Owners</h1>
+    <div class="header-links">
+      <a href="how-it-works.html">How It Works</a>
+      <a href="dashboard.html">← My Dashboard</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="loading">Checking your account...</div>
+
+    <!-- Submission Form Card -->
+    <div class="card" id="createCard" style="display: none;">
+      <h2>Create Your Business Page</h2>
+      <p class="card-sub">Get listed on <strong>kedirectory.co.ke</strong> with a 14-day free trial. Fill in the essentials below to submit your business for quick approval.</p>
+
+      <div class="unlock-notice">
+        <strong>✨ What unlocks right after approval:</strong>
+        Full editing — Photos, Your Business Story, Online Bookings &amp; Menu/Prices, AI Summary/FAQs/Article, and SMS Alerts — unlocks automatically as soon as our team approves your page!
+      </div>
+
+      <!-- Live Duplicate Detection Box -->
+      <div class="dupe-box" id="duplicateAlertBox">
+        <h3>⚠️ Similar Business Already on Kedirectory</h3>
+        <p style="font-size:0.88rem; color:#7c2d12;">If your business is already listed below, <strong>claim it</strong> instead of creating a duplicate page (faster approval and keeps existing SEO):</p>
+        <div id="duplicateMatchesList"></div>
+      </div>
+
+      <form id="createForm" onsubmit="handleCreateSubmit(event)" novalidate>
+        <div class="form-group">
+          <label for="bizName">Business Name *</label>
+          <input type="text" id="bizName" placeholder="e.g., Glamour Studio" maxlength="140" required oninput="scheduleDuplicateCheck()">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nicheSelect">Business Category / Niche *</label>
+            <select id="nicheSelect" required onchange="onNicheChange()">
+              <option value="">Loading categories...</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="customNicheGroup" style="display:none;">
+            <label for="customNicheInput">Your Category Name *</label>
+            <input type="text" id="customNicheInput" placeholder="e.g., Car Wash, Bakery, Law Firm" maxlength="100">
+            <span class="field-hint">We will automatically build tailored fields for your category.</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bizLocation">Town / Location *</label>
+            <input type="text" id="bizLocation" placeholder="e.g., Nakuru, Hindi, Mombasa, Westlands" maxlength="80" required oninput="onLocationInput()">
+            <div class="hindi-pill" id="hindiLamuPill">📍 Hindi Town, Lamu County, Kenya (automatically set)</div>
+          </div>
+
+          <div class="form-group">
+            <label for="bizCounty">County (Optional)</label>
+            <input type="text" id="bizCounty" placeholder="e.g., Nakuru County, Lamu County" maxlength="80">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bizPhone">Phone Number (Calls) *</label>
+            <input type="tel" id="bizPhone" placeholder="e.g., 0712 345 678" maxlength="30" required oninput="scheduleDuplicateCheck()">
+          </div>
+
+          <div class="form-group">
+            <label for="bizWhatsapp">WhatsApp Number (Optional)</label>
+            <input type="tel" id="bizWhatsapp" placeholder="Leave blank if same as Phone" maxlength="30">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bizSummary">Short Business Summary *</label>
+          <textarea id="bizSummary" placeholder="Describe what your business offers, who you serve, and what makes you stand out (2–3 sentences)." maxlength="1200" required></textarea>
+          <span class="field-hint">Minimum 15 characters. Our AI will polish this into a full SEO summary, FAQs, and review after approval.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="bizDirections">Written Directions / Landmarks (Optional)</label>
+          <textarea id="bizDirections" placeholder="e.g., Ground floor of KCB Plaza, opposite the main stage..." maxlength="1200" style="min-height:76px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="bizHours">Operating Hours (Optional)</label>
+          <textarea id="bizHours" placeholder="e.g., Mon - Sat: 8:00 AM - 7:00 PM | Sun: Closed" maxlength="600" style="min-height:70px;"></textarea>
+        </div>
+
+        <div class="error-msg" id="formErrorBox" role="alert"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top:1.35rem;">
+          <a href="dashboard.html" class="btn-outline">Cancel</a>
+          <button type="submit" class="btn" id="submitBtn">Submit Business for Approval →</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success Card -->
+    <div class="card" id="successCard" style="display: none;">
+      <h2 style="color: var(--success);">✅ Business Submitted for Review!</h2>
+      <p class="card-sub" id="successIntroText">Thank you! Your submission has been received and queued for our team.</p>
+
+      <ul class="next-steps-list">
+        <li>
+          <span class="step-num">1</span>
+          <div><strong>Quick Verification (Within 24 Hours):</strong> Our team confirms your business details and assigns the best SEO page path on <strong>kedirectory.co.ke</strong>.</div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div><strong>AI Page Launch + 14-Day Free Trial:</strong> On approval, AI generates your business summary, 3 FAQs, and review article, and your 14-day free trial begins.</div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div><strong>Full Editing Unlocks:</strong> Log into your dashboard to upload cover &amp; gallery photos, add your Business Story, and turn ON Online Bookings &amp; Pricing.</div>
+        </li>
+      </ul>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <a href="dashboard.html" class="btn">Go to My Dashboard →</a>
+        <a href="how-it-works.html" class="btn-outline">Read How It Works</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="margin-bottom: 1.5rem;">
+      <h3>Kedirectory Helpline</h3>
+      <p>Need help adding your business page or claiming an existing listing?</p>
+      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 Kedirectory. All rights reserved.</div>
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
+        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
+        <a href="how-it-works.html" style="color: #38bdf8; font-weight: 600;">How It Works (Owner Guide)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
+      authDomain: "directory-engine-7a41f.firebaseapp.com",
+      projectId: "directory-engine-7a41f",
+      storageBucket: "directory-engine-7a41f.firebasestorage.app",
+      messagingSenderId: "411515509449",
+      appId: "1:411515509449:web:d148091695d5830b760b18"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const functions = firebase.functions();
+
+    let currentUser = null;
+    let dupeTimer = null;
+    let lastDupeKey = '';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSlugTitle(slug) {
+      return String(slug || '')
+        .replace(/-/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function isValidKenyaPhone(raw) {
+      const cleaned = String(raw || '').replace(/[\s\-().]/g, '');
+      return /^(\+?254|0)[17]\d{8}$/.test(cleaned);
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) {
+        window.location.href = 'index.html?redirect=' + encodeURIComponent('create-listing.html');
+        return;
+      }
+      currentUser = user;
+      await loadNicheOptions();
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('createCard').style.display = 'block';
+    });
+
+    async function loadNicheOptions() {
+      const select = document.getElementById('nicheSelect');
+      try {
+        const snap = await db.collection('nicheFields').get();
+        const items = [];
+        snap.forEach(doc => {
+          const d = doc.data() || {};
+          const label = (d.nicheName || formatSlugTitle(doc.id)).trim();
+          items.push({ slug: doc.id, label });
+        });
+        items.sort((a, b) => a.label.localeCompare(b.label));
+
+        let html = '<option value="">-- Select your business category --</option>';
+        items.forEach(it => {
+          html += `<option value="${escapeHtml(it.slug)}" data-label="${escapeHtml(it.label)}">${escapeHtml(it.label)}</option>`;
+        });
+        html += '<option value="__other__">+ Other (Type my own category)</option>';
+        select.innerHTML = html;
+      } catch (err) {
+        console.warn('Could not load nicheFields:', err);
+        select.innerHTML = `
+          <option value="">-- Select your business category --</option>
+          <option value="__other__">+ Type my business category</option>
+        `;
+      }
+    }
+
+    function onNicheChange() {
+      const val = document.getElementById('nicheSelect').value;
+      const group = document.getElementById('customNicheGroup');
+      group.style.display = val === '__other__' ? 'block' : 'none';
+      if (val === '__other__') {
+        document.getElementById('customNicheInput').focus();
+      }
+    }
+
+    function onLocationInput() {
+      const locVal = document.getElementById('bizLocation').value.trim();
+      const pill = document.getElementById('hindiLamuPill');
+      const countyInp = document.getElementById('bizCounty');
+      if (/\bhindi\b/i.test(locVal)) {
+        pill.style.display = 'block';
+        if (!countyInp.value.trim()) countyInp.value = 'Lamu County';
+      } else {
+        pill.style.display = 'none';
+      }
+      scheduleDuplicateCheck();
+    }
+
+    function scheduleDuplicateCheck() {
+      if (dupeTimer) clearTimeout(dupeTimer);
+      dupeTimer = setTimeout(runLiveDuplicateCheck, 650);
+    }
+
+    async function runLiveDuplicateCheck() {
+      const name = document.getElementById('bizName').value.trim();
+      const phone = document.getElementById('bizPhone').value.trim();
+      const location = document.getElementById('bizLocation').value.trim();
+
+      if (name.length < 3 && !isValidKenyaPhone(phone)) {
+        document.getElementById('duplicateAlertBox').style.display = 'none';
+        return;
+      }
+
+      const key = `${name.toLowerCase()}|${phone}|${location.toLowerCase()}`;
+      if (key === lastDupeKey) return;
+      lastDupeKey = key;
+
+      try {
+        const fn = functions.httpsCallable('checkBusinessDuplicate');
+        const res = await fn({ name, phone, location });
+        const matches = (res.data && res.data.matches) || [];
+        renderDuplicateMatches(matches);
+      } catch (err) {
+        console.warn('Live duplicate check skipped:', err.message);
+      }
+    }
+
+    function renderDuplicateMatches(matches) {
+      const box = document.getElementById('duplicateAlertBox');
+      const list = document.getElementById('duplicateMatchesList');
+      if (!Array.isArray(matches) || matches.length === 0) {
+        box.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = matches.map(m => {
+        let actionHtml = '';
+        if (m.sourceType === 'directory_listing' && !m.isClaimed && m.directoryId && m.listingId) {
+          const claimHref = `claim.html?dir=${encodeURIComponent(m.directoryId)}&id=${encodeURIComponent(m.listingId)}`;
+          actionHtml = `<a href="${claimHref}" class="btn-booking">Claim This Listing →</a>`;
+        } else if (m.sourceType === 'pending_submission') {
+          actionHtml = `<span style="font-size:0.8rem; font-weight:700; color:#b45309;">Pending Review</span>`;
+        } else {
+          actionHtml = `<span style="font-size:0.8rem; font-weight:700; color:#15803d;">Already Claimed</span>`;
+        }
+
+        return `
+          <div class="dupe-match-card">
+            <div>
+              <strong style="color:var(--primary);">${escapeHtml(m.name)}</strong>
+              <div style="font-size:0.82rem; color:#475569;">
+                ${escapeHtml(m.nicheDisplay || '')} ${m.location ? `in ${escapeHtml(m.location)}` : ''} · <em>${escapeHtml(m.matchReason)}</em>
+              </div>
+              ${m.url ? `<div style="font-size:0.78rem; margin-top:2px;"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" style="color:var(--accent);">View existing page ↗</a></div>` : ''}
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      box.style.display = 'block';
+    }
+
+    function showFormError(msg) {
+      const box = document.getElementById('formErrorBox');
+      if (!msg) {
+        box.style.display = 'none';
+        box.textContent = '';
+        return;
+      }
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    async function handleCreateSubmit(e) {
+      e.preventDefault();
+      showFormError('');
+
+      const name = document.getElementById('bizName').value.trim();
+      const nicheSelect = document.getElementById('nicheSelect');
+      const nicheSlug = nicheSelect.value;
+      const customNiche = document.getElementById('customNicheInput').value.trim();
+      const isCustomNiche = nicheSlug === '__other__';
+      const selectedOpt = nicheSelect.options[nicheSelect.selectedIndex];
+      const nicheName = isCustomNiche ? customNiche : (selectedOpt ? (selectedOpt.dataset.label || selectedOpt.textContent) : '');
+
+      const location = document.getElementById('bizLocation').value.trim();
+      let county = document.getElementById('bizCounty').value.trim();
+      if (/\bhindi\b/i.test(location)) {
+        county = 'Lamu County';
+      }
+
+      const phone = document.getElementById('bizPhone').value.trim();
+      const whatsapp = document.getElementById('bizWhatsapp').value.trim();
+      const summary = document.getElementById('bizSummary').value.trim();
+      const directions = document.getElementById('bizDirections').value.trim();
+      const hours = document.getElementById('bizHours').value.trim();
+
+      if (name.length < 2) return showFormError('Please enter your business name.');
+      if (!nicheSlug) return showFormError('Please select your business category.');
+      if (isCustomNiche && customNiche.length < 2) return showFormError('Please enter your custom business category name.');
+      if (location.length < 2) return showFormError('Please enter your town or location.');
+      if (!isValidKenyaPhone(phone)) return showFormError('Please enter a valid Kenyan phone number (e.g., 0712 345 678 or 0110 345 678).');
+      if (whatsapp && !isValidKenyaPhone(whatsapp)) return showFormError('Your WhatsApp number must be a valid Kenyan phone number (or leave it blank if same as Phone).');
+      if (summary.length < 15) return showFormError('Please write a short summary of at least 15 characters.');
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting & checking...';
+
+      try {
+        const fn = functions.httpsCallable('submitNewBusinessListing');
+        const res = await fn({
+          name,
+          nicheSlug,
+          nicheName,
+          isCustomNiche,
+          location,
+          county,
+          phone,
+          whatsapp,
+          summary,
+          directions,
+          hours
+        });
+
+        const data = res.data || {};
+        document.getElementById('createCard').style.display = 'none';
+        document.getElementById('successIntroText').textContent =
+          `Thank you! "${name}" (${nicheName} in ${location}) has been submitted for review.`;
+        document.getElementById('successCard').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('Submission failed:', err);
+        showFormError(err.message || 'Could not submit your business. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Submit Business for Approval →';
+      }
+    }
+  </script>
+</body>
+</html>

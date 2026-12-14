@@ -479,6 +479,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
     const listingId = urlParams.get('id');
+    const isBusinessDoc = dirId === '__business__';
 
     let currentListing = null;
     let currentDirNiche = '';
@@ -548,17 +549,28 @@
       if (!dirId || !listingId) return alert('Invalid link. Please open from My Dashboard.');
 
       try {
-        const dirDoc = await db.collection('directories').doc(dirId).get();
-        if (!dirDoc.exists) return alert('Directory not found.');
+        if (isBusinessDoc) {
+          const bizDoc = await db.collection('businesses').doc(listingId).get();
+          if (!bizDoc.exists) return alert('Business listing not found.');
+          const bizData = bizDoc.data();
+          if (bizData.ownerUid !== user.uid) return alert('You do not own this listing.');
+          currentListing = { id: bizDoc.id, ...bizData };
+          currentDirNiche = bizData.nicheDisplay || bizData.category || 'Business';
+          currentLocation = bizData.locationDisplay || bizData.location || 'Kenya';
+          currentNicheSlug = String(bizData.nicheSlug || currentDirNiche).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+        } else {
+          const dirDoc = await db.collection('directories').doc(dirId).get();
+          if (!dirDoc.exists) return alert('Directory not found.');
 
-        const dirData = dirDoc.data();
-        currentDirNiche = dirData.nicheDisplay || dirData.nicheSlug || 'Business';
-        currentLocation = dirData.locationDisplay || dirData.location || 'Kenya';
-        currentNicheSlug = String(dirData.nicheSlug || dirData.niche || dirData.directory || dirId).toLowerCase().trim();
-        currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
+          const dirData = dirDoc.data();
+          currentDirNiche = dirData.nicheDisplay || dirData.nicheSlug || 'Business';
+          currentLocation = dirData.locationDisplay || dirData.location || 'Kenya';
+          currentNicheSlug = String(dirData.nicheSlug || dirData.niche || dirData.directory || dirId).toLowerCase().trim();
+          currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
 
-        if (!currentListing) return alert('Listing not found.');
-        if (currentListing.ownerUid !== user.uid) return alert('You do not own this listing.');
+          if (!currentListing) return alert('Listing not found.');
+          if (currentListing.ownerUid !== user.uid) return alert('You do not own this listing.');
+        }
 
         document.getElementById('editListingNavLink').href = `edit-listing.html?dir=${encodeURIComponent(dirId)}&id=${encodeURIComponent(listingId)}`;
         document.getElementById('bizTitleHeading').textContent = `${currentListing.name || 'Your Business'} — Booking Page`;
@@ -820,12 +832,10 @@
 
       try {
         const fn = functions.httpsCallable('toggleListingBookings');
-        const res = await fn({
-          targetType: 'listing',
-          directoryId: dirId,
-          listingId: listingId,
-          enabled
-        });
+        const res = await fn(isBusinessDoc
+          ? { targetType: 'business', businessId: listingId, enabled }
+          : { targetType: 'listing', directoryId: dirId, listingId: listingId, enabled }
+        );
         if (res.data && Array.isArray(res.data.bookingFormFields)) {
           bookingFormFields = res.data.bookingFormFields;
         }
@@ -906,6 +916,7 @@
           const result = await uploadFn({
             directoryId: dirId,
             listingId: listingId,
+            businessId: isBusinessDoc ? listingId : null,
             category: `Booking-${catVal}`,
             imageBase64: base64,
             businessName: `${currentListing.name || ''} - ${itemName}`,
@@ -1234,16 +1245,27 @@
 
       try {
         const fn = functions.httpsCallable('saveListingBookingItems');
-        const res = await fn({
-          targetType: 'listing',
-          directoryId: dirId,
-          listingId: listingId,
-          bookingItems,
-          bookingPageIntro: document.getElementById('bookingPageIntro').value.trim(),
-          bookingPaymentConfig: readPaymentConfigFromForm(),
-          bookingRulesConfig: readRulesConfigFromForm(),
-          bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked
-        });
+        const payload = isBusinessDoc
+          ? {
+              targetType: 'business',
+              businessId: listingId,
+              bookingItems,
+              bookingPageIntro: document.getElementById('bookingPageIntro').value.trim(),
+              bookingPaymentConfig: readPaymentConfigFromForm(),
+              bookingRulesConfig: readRulesConfigFromForm(),
+              bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked
+            }
+          : {
+              targetType: 'listing',
+              directoryId: dirId,
+              listingId: listingId,
+              bookingItems,
+              bookingPageIntro: document.getElementById('bookingPageIntro').value.trim(),
+              bookingPaymentConfig: readPaymentConfigFromForm(),
+              bookingRulesConfig: readRulesConfigFromForm(),
+              bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked
+            };
+        const res = await fn(payload);
 
         if (res.data && Array.isArray(res.data.bookingItems)) {
           bookingItems = res.data.bookingItems;

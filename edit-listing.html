@@ -553,6 +553,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
     const listingId = urlParams.get('id');
+    const isBusinessDoc = dirId === '__business__';
     const initialStepParam = parseInt(urlParams.get('step') || '1', 10);
 
     let currentListing = null;
@@ -727,12 +728,10 @@
 
       try {
         const fn = functions.httpsCallable('toggleListingBookings');
-        const res = await fn({
-          targetType: 'listing',
-          directoryId: dirId,
-          listingId: listingId,
-          enabled: enabled
-        });
+        const res = await fn(isBusinessDoc
+          ? { targetType: 'business', businessId: listingId, enabled: enabled }
+          : { targetType: 'listing', directoryId: dirId, listingId: listingId, enabled: enabled }
+        );
 
         const fields = (res.data && res.data.bookingFormFields) || [];
         renderBookingFormPreview(fields);
@@ -765,8 +764,8 @@
 
     async function renderNicheForm(nicheSlug, containerElement, existingData) {
       containerElement.innerHTML = '<p style="color:#64748b;">Loading details...</p>';
-      const cleanSlug = nicheSlug.toLowerCase().trim();
-      let fields = await loadNicheFieldsFromFirestore(cleanSlug);
+      const cleanSlug = (nicheSlug || '').toLowerCase().trim();
+      let fields = cleanSlug ? await loadNicheFieldsFromFirestore(cleanSlug) : null;
 
       if (!fields) {
         nicheFieldMeta = [];
@@ -784,6 +783,11 @@
 
       containerElement.innerHTML = '';
       fields.forEach(field => {
+        const fieldKey = field.nicheSpecificKey || field.fieldName;
+        const existingVal = existingData
+          ? (existingData[fieldKey] !== undefined ? existingData[fieldKey] : existingData[field.fieldName])
+          : undefined;
+
         const formGroup = document.createElement('div');
         formGroup.className = 'form-group';
         const label = document.createElement('label');
@@ -794,7 +798,7 @@
           const input = document.createElement('input');
           input.type = field.inputType;
           input.name = field.fieldName;
-          if (existingData && existingData[field.nicheSpecificKey] !== undefined) input.value = existingData[field.nicheSpecificKey];
+          if (existingVal !== undefined) input.value = existingVal;
           formGroup.appendChild(input);
         } else if (field.inputType === 'dropdown') {
           const select = document.createElement('select');
@@ -803,7 +807,7 @@
             const option = document.createElement('option');
             option.value = opt;
             option.textContent = opt;
-            if (existingData && existingData[field.nicheSpecificKey] === opt) option.selected = true;
+            if (existingVal === opt) option.selected = true;
             select.appendChild(option);
           });
           formGroup.appendChild(select);
@@ -818,7 +822,7 @@
             cb.value = opt;
             cb.name = field.fieldName;
             cb.style.width = 'auto';
-            if (existingData && existingData[field.nicheSpecificKey] && existingData[field.nicheSpecificKey].includes(opt)) cb.checked = true;
+            if (Array.isArray(existingVal) && existingVal.includes(opt)) cb.checked = true;
             cbLabel.appendChild(cb);
             cbLabel.appendChild(document.createTextNode(opt));
             cbBox.appendChild(cbLabel);
@@ -832,13 +836,14 @@
         getValues: function() {
           const values = {};
           fields.forEach(field => {
+            const fieldKey = field.nicheSpecificKey || field.fieldName;
             if (field.inputType === 'checkbox-group') {
               const checked = containerElement.querySelectorAll(`input[name="${field.fieldName}"]:checked`);
-              values[field.nicheSpecificKey] = Array.from(checked).map(cb => cb.value);
+              values[fieldKey] = Array.from(checked).map(cb => cb.value);
             } else {
               const inputEl = containerElement.querySelector(`input[name="${field.fieldName}"], select[name="${field.fieldName}"]`);
               if (inputEl) {
-                values[field.nicheSpecificKey] = field.inputType === 'number' ? Number(inputEl.value) : inputEl.value;
+                values[fieldKey] = field.inputType === 'number' ? Number(inputEl.value) : inputEl.value;
               }
             }
           });
@@ -917,6 +922,7 @@
         const result = await uploadFn({
           directoryId: dirId,
           listingId: listingId,
+          businessId: isBusinessDoc ? listingId : null,
           category: 'Cover',
           imageBase64: base64,
           businessName: bizName,
@@ -1080,6 +1086,7 @@
             const result = await uploadFn({
               directoryId: dirId,
               listingId: listingId,
+              businessId: isBusinessDoc ? listingId : null,
               category: categoryName,
               imageBase64: base64,
               businessName: bizName,
@@ -1147,16 +1154,34 @@
       if (!dirId || !listingId) return alert("Invalid link.");
 
       try {
-        const dirDoc = await db.collection('directories').doc(dirId).get();
-        if (!dirDoc.exists) return alert("Directory not found.");
+        if (isBusinessDoc) {
+          const bizDoc = await db.collection('businesses').doc(listingId).get();
+          if (!bizDoc.exists) return alert("Business listing not found.");
+          const bizData = bizDoc.data();
+          if (bizData.ownerUid !== user.uid) return alert("You do not own this business listing.");
 
-        const dirData = dirDoc.data();
-        currentDirNiche = dirData.nicheDisplay || '';
-        currentNicheSlug = String(dirData.nicheSlug || dirData.niche || dirData.directory || dirId).toLowerCase().trim();
-        currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
+          currentListing = {
+            ...bizData,
+            id: bizDoc.id,
+            summary: bizData.summary || bizData.description || bizData.tagline || '',
+            hours: bizData.hours || bizData.openingHours || '',
+            thumbnail: bizData.thumbnail || bizData.heroImage || '',
+            thumbnailAlt: bizData.thumbnailAlt || bizData.heroImageAlt || ''
+          };
+          currentDirNiche = bizData.nicheDisplay || bizData.category || 'Business';
+          currentNicheSlug = String(bizData.nicheSlug || currentDirNiche).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+        } else {
+          const dirDoc = await db.collection('directories').doc(dirId).get();
+          if (!dirDoc.exists) return alert("Directory not found.");
 
-        if (!currentListing) return alert("Listing not found.");
-        if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
+          const dirData = dirDoc.data();
+          currentDirNiche = dirData.nicheDisplay || '';
+          currentNicheSlug = String(dirData.nicheSlug || dirData.niche || dirData.directory || dirId).toLowerCase().trim();
+          currentListing = (dirData.listings || []).find(l => l.id === listingId || l.slug === listingId);
+
+          if (!currentListing) return alert("Listing not found.");
+          if (currentListing.ownerUid !== user.uid) return alert("You do not own this listing.");
+        }
 
         const standing = getOwnerStandingDetails(currentListing);
         isLockedListing = standing.isLocked;
@@ -1210,9 +1235,9 @@
         document.getElementById('bizWhatsapp').value = formSource.whatsapp || '';
         document.getElementById('bizEmail').value = formSource.email || '';
         document.getElementById('bizWebsite').value = formSource.website || '';
-        document.getElementById('bizDesc').value = formSource.summary || '';
+        document.getElementById('bizDesc').value = formSource.summary || formSource.description || '';
         document.getElementById('bizDirections').value = formSource.directions || '';
-        document.getElementById('bizHours').value = formSource.hours || '';
+        document.getElementById('bizHours').value = formSource.hours || formSource.openingHours || '';
         document.getElementById('bizOwnerStory').value = formSource.ownerStory || formSource.ownerStoryRaw || '';
 
         const setupUrl = `booking-setup.html?dir=${encodeURIComponent(dirId)}&id=${encodeURIComponent(listingId)}`;
@@ -1245,17 +1270,19 @@
         document.getElementById('socialInstagram').value = socials.instagram || '';
         document.getElementById('socialTwitter').value = socials.twitter || '';
 
-        currentHeroThumbnail = currentListing.thumbnail || '';
-        currentHeroThumbnailAlt = currentListing.thumbnailAlt || '';
+        currentHeroThumbnail = currentListing.thumbnail || currentListing.heroImage || '';
+        currentHeroThumbnailAlt = currentListing.thumbnailAlt || currentListing.heroImageAlt || '';
         renderHeroThumbnailPreview(currentHeroThumbnail, currentHeroThumbnailAlt);
 
         nicheFormController = await renderNicheForm(currentNicheSlug, document.getElementById('nicheFieldsContainer'), formSource.nicheSpecific || currentListing.nicheSpecific || {});
-        loadNicheGalleryCategories(currentNicheSlug, currentDirNiche);
+        if (currentNicheSlug) {
+          loadNicheGalleryCategories(currentNicheSlug, currentDirNiche);
+        }
 
         const gallerySource = (draftData && Array.isArray(draftData.gallery)) ? draftData.gallery : (currentListing.gallery || []);
         populateGallery(gallerySource);
 
-        document.getElementById('previewSummary').textContent = currentListing.summary || 'No summary provided yet.';
+        document.getElementById('previewSummary').textContent = currentListing.summary || currentListing.description || 'No summary provided yet.';
         document.getElementById('previewFaqs').textContent = (currentListing.faqs && currentListing.faqs.length) ? `${currentListing.faqs.length} FAQs generated.` : 'No FAQs yet.';
         document.getElementById('previewBlog').textContent = currentListing.blog?.title || 'No article yet.';
 
@@ -1326,6 +1353,7 @@
         const result = await sanitizeFn({
           listingId: listingId,
           directoryId: dirId,
+          businessId: isBusinessDoc ? listingId : null,
           fields: {
             name: formDataBeforeTypoCheck.name,
             summary: formDataBeforeTypoCheck.summary,
@@ -1394,6 +1422,8 @@
         const pipelineResult = await pipelineFn({
           directoryId: dirId,
           listingId: listingId,
+          businessId: isBusinessDoc ? listingId : null,
+          targetType: isBusinessDoc ? 'business' : 'listing',
           newData: {
             name: data.name,
             phone: data.phone,
@@ -1469,7 +1499,13 @@
       try {
         const refCode = document.getElementById('mpesaRefInput').value.trim();
         const submitFn = functions.httpsCallable('submitPaymentRequest');
-        const res = await submitFn({ directoryId: dirId, listingId: listingId, mpesaReference: refCode });
+        const res = await submitFn({
+          directoryId: dirId,
+          listingId: listingId,
+          businessId: isBusinessDoc ? listingId : null,
+          targetType: isBusinessDoc ? 'business' : 'listing',
+          mpesaReference: refCode
+        });
         closePayModal();
         alert((res.data && res.data.message) || 'Payment notification submitted!');
       } catch (err) {

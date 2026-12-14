@@ -56,11 +56,13 @@
     .tab-btn.active { background: var(--primary); color: white; }
     .tab-badge { background: var(--booking); color: white; font-size: 0.75rem; padding: 0.1rem 0.48rem; border-radius: 999px; font-weight: 800; }
 
-    /* Pending Claims Card */
+    /* Pending Claims & Submissions Card */
     .pending-claims-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 1.15rem 1.3rem; margin-bottom: 1.25rem; }
     .pending-claims-box h3 { color: #92400e; font-size: 1.05rem; margin-bottom: 0.35rem; }
     .pending-claim-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0; border-top: 1px dashed #fcd34d; font-size: 0.9rem; color: #78350f; }
     .pending-claim-row:first-of-type { border-top: none; }
+
+    .rejected-submissions-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius); padding: 1.05rem 1.3rem; margin-bottom: 1.25rem; color: #991b1b; }
 
     /* Business Listing Card */
     .biz-card { background: white; border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid var(--border); }
@@ -88,7 +90,7 @@
     .btn { background: var(--accent); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: inline-block; transition: background 0.15s; }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: background 0.15s; }
+    .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
     .btn-pay:hover { background: #15803d; }
     .btn-booking { background: var(--booking); color: white; border: none; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
     .btn-booking:hover { background: #c2410c; }
@@ -155,6 +157,7 @@
   <header>
     <h1><span>KE</span>Directory Owners</h1>
     <div class="user-info">
+      <a href="create-listing.html" class="nav-link">+ Create Business</a>
       <a href="how-it-works.html" class="nav-link">How It Works</a>
       <span id="userEmail" style="font-size: 0.88rem; color: #64748b;"></span>
       <button class="logout" onclick="logout()">Log Out</button>
@@ -205,11 +208,12 @@
       <!-- TAB 1: MY BUSINESSES -->
       <div id="tabListings">
         <div id="pendingClaimsContainer"></div>
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.5rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
           <div>
-            <h2 style="font-size: 1.35rem; color: var(--primary);">My Claimed Businesses</h2>
+            <h2 style="font-size: 1.35rem; color: var(--primary);">My Businesses</h2>
             <p style="font-size: 0.88rem; color: #64748b;">Follow the 4 simple steps below each business to get your page 100% ready for customers.</p>
           </div>
+          <a href="create-listing.html" class="btn">+ Create Business Page</a>
         </div>
         <div id="listingsContainer"></div>
       </div>
@@ -384,6 +388,7 @@
     let currentUser = null;
     let cachedListings = [];
     let cachedClaims = [];
+    let cachedSubmissions = [];
     let cachedBookings = [];
     let cachedWallet = { balanceKES: 0, smsPriceKES: 1.00, smsSentThisMonth: 0 };
     let cachedTransactions = [];
@@ -439,9 +444,11 @@
 
     function computeSetupProgress(listing) {
       const effective = listing.draft ? { ...listing, ...listing.draft } : listing;
-      const hasContacts = Boolean((effective.phone || effective.whatsapp) && effective.hours);
-      const hasStory = Boolean((effective.summary && effective.summary.trim().length > 10) || (effective.ownerStory && effective.ownerStory.trim().length > 10));
-      const hasPhotos = Boolean(listing.thumbnail || (Array.isArray(effective.gallery) && effective.gallery.some(g => Array.isArray(g.photos) && g.photos.length > 0)));
+      const effectiveHours = effective.hours || effective.openingHours;
+      const effectiveSummary = effective.summary || effective.description || effective.tagline;
+      const hasContacts = Boolean((effective.phone || effective.whatsapp) && effectiveHours);
+      const hasStory = Boolean((effectiveSummary && String(effectiveSummary).trim().length > 10) || (effective.ownerStory && effective.ownerStory.trim().length > 10));
+      const hasPhotos = Boolean(listing.thumbnail || listing.heroImage || (Array.isArray(effective.gallery) && effective.gallery.some(g => Array.isArray(g.photos) && g.photos.length > 0)));
       const hasBookings = Boolean(listing.bookingsEnabled && Array.isArray(listing.bookingItems) && listing.bookingItems.length > 0);
 
       const lid = listing.id || listing.slug;
@@ -477,6 +484,7 @@
         await Promise.all([
           loadMyListings(uid),
           loadMyClaims(uid),
+          loadMySubmissions(uid),
           loadWalletAndStatement(uid),
           loadOwnerBookings(uid)
         ]);
@@ -520,35 +528,85 @@
       }
     }
 
+    async function loadMySubmissions(uid) {
+      try {
+        const snap = await db.collection('listingSubmissions').where('ownerUid', '==', uid).get();
+        cachedSubmissions = [];
+        snap.forEach(doc => cachedSubmissions.push({ id: doc.id, ...doc.data() }));
+        cachedSubmissions.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      } catch (err) {
+        console.warn('Could not load listingSubmissions:', err);
+        cachedSubmissions = [];
+      }
+    }
+
     function renderPendingClaims() {
       const box = document.getElementById('pendingClaimsContainer');
       const ownedKeys = new Set(cachedListings.map(l => `${l.directoryId}::${l.id || l.slug}`));
-      const pending = cachedClaims.filter(c => c.status === 'pending' && !ownedKeys.has(`${c.directoryId}::${c.listingId}`));
+      const pendingClaims = cachedClaims.filter(c => c.status === 'pending' && !ownedKeys.has(`${c.directoryId}::${c.listingId}`));
+      const pendingSubs = cachedSubmissions.filter(s => s.status === 'pending');
+      const rejectedSubs = cachedSubmissions.filter(s => s.status === 'rejected').slice(0, 3);
 
-      if (pending.length === 0) {
-        box.innerHTML = '';
-        return;
+      let html = '';
+
+      if (pendingSubs.length > 0) {
+        html += `
+          <div class="pending-claims-box" style="background:#eff6ff; border-color:#bfdbfe;">
+            <h3 style="color:#1e3a8a;">📝 New Business Submission${pendingSubs.length === 1 ? '' : 's'} Pending Review</h3>
+            <p style="font-size:0.86rem; color:#1e40af; margin-bottom:0.5rem;">Our team reviews new business pages within 24 hours. Once approved, full editing (Photos, Owner Story, Bookings &amp; AI updates) unlocks automatically.</p>
+            ${pendingSubs.map(s => {
+              const dt = s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-KE') : '';
+              return `
+                <div class="pending-claim-row" style="border-top-color:#bfdbfe; color:#1e3a8a;">
+                  <span><strong>${escapeHtml(s.name)}</strong> · ${escapeHtml(s.nicheDisplay || '')} in ${escapeHtml(s.location || '')}</span>
+                  <span>Submitted ${escapeHtml(dt)} · Awaiting approval</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
       }
 
-      box.innerHTML = `
-        <div class="pending-claims-box">
-          <h3>⏳ Claim${pending.length === 1 ? '' : 's'} Pending Approval</h3>
-          <p style="font-size:0.86rem; color:#92400e; margin-bottom:0.5rem;">Our team reviews claims within 24 hours. Once approved, your business will appear below with full editing &amp; booking access.</p>
-          ${pending.map(c => {
-            const dt = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-KE') : '';
-            return `
-              <div class="pending-claim-row">
-                <strong>${escapeHtml(c.listingName || c.listingId)}</strong>
-                <span>Submitted ${escapeHtml(dt)} · Awaiting review</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+      if (pendingClaims.length > 0) {
+        html += `
+          <div class="pending-claims-box">
+            <h3>⏳ Claim${pendingClaims.length === 1 ? '' : 's'} Pending Approval</h3>
+            <p style="font-size:0.86rem; color:#92400e; margin-bottom:0.5rem;">Our team reviews claims within 24 hours. Once approved, your business will appear below with full editing &amp; booking access.</p>
+            ${pendingClaims.map(c => {
+              const dt = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-KE') : '';
+              return `
+                <div class="pending-claim-row">
+                  <strong>${escapeHtml(c.listingName || c.listingId)}</strong>
+                  <span>Submitted ${escapeHtml(dt)} · Awaiting review</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      if (rejectedSubs.length > 0) {
+        html += `
+          <div class="rejected-submissions-box">
+            <h3 style="font-size:1rem; margin-bottom:0.3rem;">⚠️ Recent Submission Feedback</h3>
+            ${rejectedSubs.map(s => `
+              <p style="font-size:0.87rem; margin:0.25rem 0;">
+                <strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.location || '')}) was not approved${s.rejectionReason ? `: ${escapeHtml(s.rejectionReason)}` : '.'}
+              </p>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      box.innerHTML = html;
     }
 
     async function loadMyListings(uid) {
-      const dirsSnapshot = await db.collection('directories').get();
+      const [dirsSnapshot, bizSnapshot] = await Promise.all([
+        db.collection('directories').get(),
+        db.collection('businesses').where('ownerUid', '==', uid).get()
+      ]);
+
       let myListings = [];
 
       dirsSnapshot.forEach(doc => {
@@ -557,12 +615,32 @@
         listings.forEach(listing => {
           if (listing.ownerUid === uid) {
             myListings.push({
+              isBusiness: false,
               directoryId: doc.id,
               directorySlug: d.directory || doc.id,
               directoryName: (d.nicheDisplay || '') + ' in ' + (d.locationDisplay || ''),
               ...listing
             });
           }
+        });
+      });
+
+      bizSnapshot.forEach(doc => {
+        const b = doc.data();
+        const isNicheLoc = b.routeType === 'niche_location' && b.routeDirectory;
+        const dirSlug = isNicheLoc ? b.routeDirectory : 'business';
+        const slugVal = b.slug || doc.id;
+        myListings.push({
+          ...b,
+          id: doc.id,
+          slug: slugVal,
+          isBusiness: true,
+          directoryId: '__business__',
+          directorySlug: dirSlug,
+          directoryName: `${b.nicheDisplay || b.category || 'Business'} in ${b.locationDisplay || b.location || 'Kenya'}`,
+          thumbnail: b.thumbnail || b.heroImage || '',
+          summary: b.summary || b.description || b.tagline || '',
+          hours: b.hours || b.openingHours || ''
         });
       });
 
@@ -573,7 +651,8 @@
         reqSnap.forEach(doc => allReqs.push({ id: doc.id, ...doc.data() }));
         allReqs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
         allReqs.forEach(req => {
-          const key = req.directoryId + '::' + req.listingId;
+          const targetId = req.businessId || req.listingId;
+          const key = (req.directoryId || '__business__') + '::' + targetId;
           if (!requestsByKey[key]) requestsByKey[key] = req;
         });
       } catch (reqErr) {
@@ -976,7 +1055,7 @@
       }
 
       banner.innerHTML = `
-        <span>✅ <strong>All your claimed businesses are active and unlocked.</strong></span>
+        <span>✅ <strong>All your businesses are active and unlocked.</strong></span>
         <a href="how-it-works.html" style="color:#15803d; font-weight:600;">How It Works →</a>
       `;
     }
@@ -989,8 +1068,11 @@
         container.innerHTML = `
           <div class="no-listings">
             <h3>No approved businesses yet</h3>
-            <p style="color:#64748b; margin-top:0.45rem;">Find your business on Kedirectory and click the orange <strong>"Claim this business"</strong> button to start managing your page.</p>
-            <a href="https://kedirectory.co.ke" target="_blank" class="cta-site">Browse Kedirectory.co.ke →</a>
+            <p style="color:#64748b; margin-top:0.45rem;">Create your own business page in 2 minutes, or find an existing listing on Kedirectory and click <strong>"Claim this business"</strong>.</p>
+            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;">
+              <a href="create-listing.html" class="cta-site" style="margin-top:0;">+ Create Your Business Page →</a>
+              <a href="https://kedirectory.co.ke" target="_blank" class="btn-outline" style="padding:0.7rem 1.25rem;">Browse Kedirectory.co.ke ↗</a>
+            </div>
           </div>
         `;
         return;
@@ -1038,6 +1120,10 @@
           ? `<img src="${escapeHtml(listing.thumbnail)}" alt="${escapeHtml(listing.name || '')}" class="biz-thumb">`
           : `<div class="biz-thumb-empty">🏢</div>`;
 
+        const sublineText = listing.isBusiness
+          ? `${escapeHtml(listing.directoryName)} · Standalone Page`
+          : `${escapeHtml(listing.directoryName)} · Position #${listing.directoryPosition || 'N/A'}`;
+
         const card = document.createElement('div');
         card.className = 'biz-card';
         card.innerHTML = `
@@ -1046,7 +1132,7 @@
               ${thumbHtml}
               <div class="biz-meta">
                 <h3>${escapeHtml(listing.name || 'Unnamed Listing')}</h3>
-                <p>${escapeHtml(listing.directoryName)} · Position #${listing.directoryPosition || 'N/A'}</p>
+                <p>${sublineText}</p>
                 <p style="margin-top: 4px; font-weight: 700; color: ${statusColor};">${escapeHtml(standing.label)}</p>
                 <div style="margin-top: 6px;">${badgesHtml}</div>
               </div>
@@ -1180,6 +1266,8 @@
         const res = await submitFn({
           directoryId: selectedPayListing.directoryId,
           listingId: selectedPayListing.id || selectedPayListing.slug,
+          businessId: selectedPayListing.isBusiness ? selectedPayListing.id : null,
+          targetType: selectedPayListing.isBusiness ? 'business' : 'listing',
           mpesaReference: refCode
         });
 

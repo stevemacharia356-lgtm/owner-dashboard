@@ -181,7 +181,7 @@
       const raw = (params.get('redirect') || '').trim();
       if (!raw) return 'dashboard.html';
       // Allow only known relative owner-dashboard pages; block open redirects
-      if (/^(claim\.html|dashboard\.html|edit-listing\.html|booking-setup\.html|how-it-works\.html)(\?[a-zA-Z0-9_=&%.-]*)?$/.test(raw)) {
+      if (/^(claim\.html|create-listing\.html|dashboard\.html|edit-listing\.html|booking-setup\.html|how-it-works\.html)(\?[a-zA-Z0-9_=&%.-]*)?$/.test(raw)) {
         return raw;
       }
       return 'dashboard.html';
