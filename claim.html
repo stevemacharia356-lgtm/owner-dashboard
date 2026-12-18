@@ -164,6 +164,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const dirId = urlParams.get('dir');
     const listingId = urlParams.get('id');
+    const isBusinessClaim = dirId === '__business__';
     let currentListing = null;
 
     function showNextSteps() {
@@ -185,17 +186,32 @@
       }
 
       try {
-        const dirDoc = await db.collection('directories').doc(dirId).get();
-        if (!dirDoc.exists) throw new Error("Directory not found.");
+        if (isBusinessClaim) {
+          const bizDoc = await db.collection('businesses').doc(listingId).get();
+          if (!bizDoc.exists) throw new Error("Business page not found.");
 
-        const dirData = dirDoc.data();
-        const listings = dirData.listings || [];
-        currentListing = listings.find(l => l.id === listingId || l.slug === listingId);
+          const bizData = bizDoc.data();
+          currentListing = bizData;
 
-        if (!currentListing) throw new Error("Business listing not found in this directory.");
+          document.getElementById('listingName').textContent = bizData.name || 'Unnamed Business';
+          const subtitle = [
+            bizData.nicheDisplay || bizData.category || 'Local Business',
+            bizData.locationDisplay || bizData.location || ''
+          ].filter(Boolean).join(' in ');
+          document.getElementById('listingDirectory').textContent = subtitle || 'Standalone Business Page';
+        } else {
+          const dirDoc = await db.collection('directories').doc(dirId).get();
+          if (!dirDoc.exists) throw new Error("Directory not found.");
 
-        document.getElementById('listingName').textContent = currentListing.name || 'Unnamed Business';
-        document.getElementById('listingDirectory').textContent = [dirData.nicheDisplay, dirData.locationDisplay].filter(Boolean).join(' in ');
+          const dirData = dirDoc.data();
+          const listings = dirData.listings || [];
+          currentListing = listings.find(l => l.id === listingId || l.slug === listingId);
+
+          if (!currentListing) throw new Error("Business listing not found in this directory.");
+
+          document.getElementById('listingName').textContent = currentListing.name || 'Unnamed Business';
+          document.getElementById('listingDirectory').textContent = [dirData.nicheDisplay, dirData.locationDisplay].filter(Boolean).join(' in ');
+        }
 
         if (currentListing.ownerUid === user.uid) {
           document.getElementById('claimBtn').style.display = 'none';
@@ -213,7 +229,7 @@
           return;
         }
 
-        // Check if this owner already submitted a claim for this listing
+        // Check if this owner already submitted a claim for this listing/business
         try {
           const myClaimsSnap = await db.collection('claims').where('ownerUid', '==', user.uid).get();
           let existingClaim = null;
@@ -257,7 +273,7 @@
         await db.collection('claims').add({
           directoryId: dirId,
           listingId: listingId,
-          listingName: currentListing.name,
+          listingName: String(currentListing.name || 'Business').slice(0, 140),
           ownerUid: auth.currentUser.uid,
           ownerEmail: auth.currentUser.email,
           status: 'pending',

@@ -55,6 +55,18 @@
 
     .hindi-pill { display: none; margin-top: 0.45rem; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; }
 
+    .maps-extractor-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: 1.1rem; }
+    .maps-input-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: stretch; }
+    .maps-input-row input { flex: 1; min-width: 210px; padding: 0.68rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.93rem; background: white; outline: none; }
+    .maps-input-row input:focus { border-color: var(--accent); }
+    .maps-status { margin-top: 0.55rem; font-size: 0.84rem; display: none; padding: 0.45rem 0.7rem; border-radius: 6px; }
+    .maps-status.ok { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .maps-status.warn { display: block; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .maps-status.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .maps-guide { margin-top: 0.7rem; font-size: 0.84rem; color: #475569; }
+    .maps-guide summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .maps-guide ol { margin: 0.5rem 0 0 1.25rem; line-height: 1.55; }
+
     .dupe-box { display: none; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem; }
     .dupe-box h3 { color: #9a3412; font-size: 1.02rem; margin-bottom: 0.35rem; }
     .dupe-match-card { background: white; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.75rem 0.9rem; margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
@@ -62,6 +74,7 @@
     .btn { background: var(--accent); color: white; border: none; padding: 0.82rem 1.45rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.98rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-sm { padding: 0.62rem 1rem; font-size: 0.88rem; }
     .btn-booking { background: var(--booking); color: white; border: none; padding: 0.55rem 0.95rem; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.86rem; display: inline-block; }
     .btn-booking:hover { background: #c2410c; }
     .btn-outline { background: white; color: var(--text); border: 1px solid #cbd5e1; padding: 0.75rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.94rem; text-decoration: none; display: inline-block; }
@@ -143,13 +156,13 @@
         <div class="form-row">
           <div class="form-group">
             <label for="bizLocation">Town / Location *</label>
-            <input type="text" id="bizLocation" placeholder="e.g., Nakuru, Hindi, Mombasa, Westlands" maxlength="80" required oninput="onLocationInput()">
+            <input type="text" id="bizLocation" placeholder="e.g., Nakuru, Hindi, Diani, Ruaka, Westlands" maxlength="80" required oninput="onLocationInput()">
             <div class="hindi-pill" id="hindiLamuPill">📍 Hindi Town, Lamu County, Kenya (automatically set)</div>
           </div>
 
           <div class="form-group">
-            <label for="bizCounty">County (Optional)</label>
-            <input type="text" id="bizCounty" placeholder="e.g., Nakuru County, Lamu County" maxlength="80">
+            <label for="bizCounty">County (Auto-filled for Kenyan towns)</label>
+            <input type="text" id="bizCounty" placeholder="e.g., Nakuru County, Lamu County" maxlength="80" oninput="this.dataset.manualEdit='1'">
           </div>
         </div>
 
@@ -174,6 +187,42 @@
         <div class="form-group">
           <label for="bizDirections">Written Directions / Landmarks (Optional)</label>
           <textarea id="bizDirections" placeholder="e.g., Ground floor of KCB Plaza, opposite the main stage..." maxlength="1200" style="min-height:76px;"></textarea>
+        </div>
+
+        <!-- Google Maps Link Extractor + Pin (Optional) -->
+        <div class="maps-extractor-box">
+          <label style="display:block; font-weight:600; margin-bottom:0.35rem; font-size:0.9rem; color:var(--primary);">
+            📍 Google Maps Pin (Optional)
+          </label>
+          <span class="field-hint" style="margin-top:0; margin-bottom:0.6rem;">Paste your Google Maps link below and tap <strong>Extract Pin</strong> — no typing coordinates needed.</span>
+          <div class="maps-input-row">
+            <input type="text" id="bizMapsLink" placeholder="Paste Google Maps link (e.g., https://maps.app.goo.gl/...)">
+            <button type="button" id="extractMapBtn" class="btn btn-sm" onclick="extractCreateMapLink()">📍 Extract Pin</button>
+          </div>
+          <div id="mapExtractStatus" class="maps-status"></div>
+
+          <div class="form-row" style="margin-top:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bizLat" style="font-size:0.82rem;">Latitude</label>
+              <input type="number" step="any" id="bizLat" placeholder="-2.1695" oninput="updateCreateMapTestLink()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bizLng" style="font-size:0.82rem;">Longitude</label>
+              <input type="number" step="any" id="bizLng" placeholder="40.8266" oninput="updateCreateMapTestLink()">
+            </div>
+          </div>
+          <div id="mapTestWrap" style="display:none; margin-top:0.45rem; font-size:0.82rem;">
+            <a id="openMapTestLink" href="#" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none;">🗺️ Verify pin on Google Maps ↗</a>
+          </div>
+
+          <details class="maps-guide">
+            <summary>❓ How to get your Google Maps link in 30 seconds</summary>
+            <ol>
+              <li>Open <strong>Google Maps</strong> on your phone or computer and search for your business (or long-press your building on the map).</li>
+              <li>Tap <strong>Share</strong> (on phone) or copy the web address bar (on computer).</li>
+              <li>Tap <strong>Copy link</strong>, paste it in the box above, and click <strong>Extract Pin</strong>.</li>
+            </ol>
+          </details>
         </div>
 
         <div class="form-group">
@@ -253,6 +302,237 @@
     let dupeTimer = null;
     let lastDupeKey = '';
 
+    // ~200 Kenyan Towns, Estates & County Hubs -> County Lookup (Hindi = Lamu County)
+    const KENYA_TOWN_TO_COUNTY = {
+      "nairobi": "Nairobi County", "westlands": "Nairobi County", "kilimani": "Nairobi County",
+      "karen": "Nairobi County", "langata": "Nairobi County", "kasarani": "Nairobi County",
+      "embakasi": "Nairobi County", "roysambu": "Nairobi County", "kahawa": "Nairobi County",
+      "kileleshwa": "Nairobi County", "lavington": "Nairobi County", "runda": "Nairobi County",
+      "gigiri": "Nairobi County", "parklands": "Nairobi County", "south b": "Nairobi County",
+      "south c": "Nairobi County", "buruburu": "Nairobi County", "donholm": "Nairobi County",
+      "umoja": "Nairobi County", "utawala": "Nairobi County", "kawangware": "Nairobi County",
+      "dagoretti": "Nairobi County", "ngara": "Nairobi County", "eastleigh": "Nairobi County",
+      "cbd": "Nairobi County", "upper hill": "Nairobi County", "imara daima": "Nairobi County",
+      "mombasa": "Mombasa County", "nyali": "Mombasa County", "bamburi": "Mombasa County",
+      "shanzu": "Mombasa County", "likoni": "Mombasa County", "changamwe": "Mombasa County",
+      "kisauni": "Mombasa County", "tudor": "Mombasa County", "mvita": "Mombasa County",
+      "mikindani": "Mombasa County", "mtongwe": "Mombasa County",
+      "diani": "Kwale County", "ukunda": "Kwale County", "kwale": "Kwale County",
+      "msambweni": "Kwale County", "tiwi": "Kwale County", "shimoni": "Kwale County",
+      "lunga lunga": "Kwale County", "kinango": "Kwale County",
+      "kilifi": "Kilifi County", "malindi": "Kilifi County", "watamu": "Kilifi County",
+      "mtwapa": "Kilifi County", "mariakani": "Kilifi County", "kaloleni": "Kilifi County",
+      "gongoni": "Kilifi County", "mambrui": "Kilifi County", "vipingo": "Kilifi County",
+      "takaungu": "Kilifi County", "rabai": "Kilifi County",
+      "lamu": "Lamu County", "hindi": "Lamu County", "mpeketoni": "Lamu County",
+      "mokowe": "Lamu County", "shela": "Lamu County", "faza": "Lamu County",
+      "kiunga": "Lamu County", "witu": "Lamu County", "kizingitini": "Lamu County",
+      "hola": "Tana River County", "garsen": "Tana River County", "bura": "Tana River County",
+      "kipini": "Tana River County", "madogo": "Tana River County",
+      "voi": "Taita Taveta County", "taveta": "Taita Taveta County", "wundanyi": "Taita Taveta County",
+      "mwatate": "Taita Taveta County", "maungu": "Taita Taveta County",
+      "garissa": "Garissa County", "dadaab": "Garissa County", "masalani": "Garissa County",
+      "wajir": "Wajir County", "habaswein": "Wajir County", "griftu": "Wajir County",
+      "mandera": "Mandera County", "elwak": "Mandera County", "rhamu": "Mandera County",
+      "marsabit": "Marsabit County", "moyale": "Marsabit County", "loiyangalani": "Marsabit County",
+      "isiolo": "Isiolo County", "garbatulla": "Isiolo County", "merti": "Isiolo County",
+      "meru": "Meru County", "maua": "Meru County", "nkubu": "Meru County",
+      "timau": "Meru County", "makutano": "Meru County", "laare": "Meru County",
+      "chuka": "Tharaka Nithi County", "chogoria": "Tharaka Nithi County", "kathwana": "Tharaka Nithi County",
+      "marimanti": "Tharaka Nithi County",
+      "embu": "Embu County", "runyenjes": "Embu County", "siakago": "Embu County",
+      "ishiara": "Embu County", "kiritiri": "Embu County",
+      "kitui": "Kitui County", "mwingi": "Kitui County", "mutomo": "Kitui County",
+      "kabati": "Kitui County", "kyuso": "Kitui County",
+      "machakos": "Machakos County", "athi river": "Machakos County", "mlolongo": "Machakos County",
+      "syokimau": "Machakos County", "kangundo": "Machakos County", "tala": "Machakos County",
+      "matuu": "Machakos County", "masii": "Machakos County", "joska": "Machakos County",
+      "kamulu": "Nairobi County",
+      "wote": "Makueni County", "makindu": "Makueni County", "mtito andei": "Makueni County",
+      "kibwezi": "Makueni County", "emali": "Makueni County", "sultan hamud": "Makueni County",
+      "ol kalou": "Nyandarua County", "njabini": "Nyandarua County", "engineer": "Nyandarua County",
+      "mairo inya": "Nyandarua County", "ndaragwa": "Nyandarua County",
+      "nyeri": "Nyeri County", "karatina": "Nyeri County", "othaya": "Nyeri County",
+      "naro moru": "Nyeri County", "mweiga": "Nyeri County", "chaka": "Nyeri County",
+      "kerugoya": "Kirinyaga County", "kutus": "Kirinyaga County", "sagana": "Kirinyaga County",
+      "wanguru": "Kirinyaga County", "mwea": "Kirinyaga County", "kagio": "Kirinyaga County",
+      "muranga": "Murang'a County", "murang'a": "Murang'a County", "kenol": "Murang'a County",
+      "maragua": "Murang'a County", "kangema": "Murang'a County", "kiria-ini": "Murang'a County",
+      "makuyu": "Murang'a County",
+      "kiambu": "Kiambu County", "thika": "Kiambu County", "ruiru": "Kiambu County",
+      "juja": "Kiambu County", "kikuyu": "Kiambu County", "ruaka": "Kiambu County",
+      "limuru": "Kiambu County", "githunguri": "Kiambu County", "karuri": "Kiambu County",
+      "kinoo": "Kiambu County", "uthiru": "Kiambu County", "banana": "Kiambu County",
+      "kabete": "Kiambu County", "wangige": "Kiambu County", "gatundu": "Kiambu County",
+      "lodwar": "Turkana County", "kakuma": "Turkana County", "lokichoggio": "Turkana County",
+      "kapenguria": "West Pokot County", "makutano west pokot": "West Pokot County", "ortum": "West Pokot County",
+      "maralal": "Samburu County", "baragoi": "Samburu County", "archers post": "Samburu County",
+      "kitale": "Trans Nzoia County", "kiminini": "Trans Nzoia County", "endebess": "Trans Nzoia County",
+      "eldoret": "Uasin Gishu County", "burnt forest": "Uasin Gishu County", "moiben": "Uasin Gishu County",
+      "turbo": "Uasin Gishu County", "ziwa": "Uasin Gishu County", "soy": "Uasin Gishu County",
+      "iten": "Elgeyo Marakwet County", "kapsowar": "Elgeyo Marakwet County", "chepkorio": "Elgeyo Marakwet County",
+      "kapsabet": "Nandi County", "nandi hills": "Nandi County", "mosoriot": "Nandi County",
+      "kabiyet": "Nandi County",
+      "kabarnet": "Baringo County", "eldama ravine": "Baringo County", "marigat": "Baringo County",
+      "mogotio": "Baringo County",
+      "nanyuki": "Laikipia County", "nyahururu": "Laikipia County", "rumuruti": "Laikipia County",
+      "doldol": "Laikipia County",
+      "nakuru": "Nakuru County", "naivasha": "Nakuru County", "gilgil": "Nakuru County",
+      "molo": "Nakuru County", "njoro": "Nakuru County", "subukia": "Nakuru County",
+      "rongai": "Nakuru County", "salgaa": "Nakuru County", "mai mahiu": "Nakuru County",
+      "narok": "Narok County", "kilgoris": "Narok County", "maasai mara": "Narok County",
+      "olenguruone": "Nakuru County",
+      "kajiado": "Kajiado County", "kitengela": "Kajiado County", "ongata rongai": "Kajiado County",
+      "ngong": "Kajiado County", "kiserian": "Kajiado County", "namanga": "Kajiado County",
+      "loitokitok": "Kajiado County", "kimana": "Kajiado County", "isinya": "Kajiado County",
+      "bissil": "Kajiado County",
+      "kericho": "Kericho County", "litein": "Kericho County", "londiani": "Kericho County",
+      "kipkelion": "Kericho County", "sosiot": "Kericho County",
+      "bomet": "Bomet County", "sotik": "Bomet County", "longisa": "Bomet County",
+      "kakamega": "Kakamega County", "mumias": "Kakamega County", "butere": "Kakamega County",
+      "malava": "Kakamega County", "lugari": "Kakamega County", "shinyalu": "Kakamega County",
+      "vihiga": "Vihiga County", "mbale": "Vihiga County", "chavakali": "Vihiga County",
+      "luanda": "Vihiga County", "majengo vihiga": "Vihiga County",
+      "bungoma": "Bungoma County", "webuye": "Bungoma County", "kimilili": "Bungoma County",
+      "chwele": "Bungoma County", "malakisi": "Bungoma County",
+      "busia": "Busia County", "malaba": "Busia County", "bumala": "Busia County",
+      "port victoria": "Busia County", "nambale": "Busia County",
+      "siaya": "Siaya County", "bondo": "Siaya County", "ugunja": "Siaya County",
+      "ukwala": "Siaya County", "yala": "Siaya County", "usenge": "Siaya County",
+      "kisumu": "Kisumu County", "ahero": "Kisumu County", "maseno": "Kisumu County",
+      "muhoroni": "Kisumu County", "katito": "Kisumu County", "kombewa": "Kisumu County",
+      "homa bay": "Homa Bay County", "homabay": "Homa Bay County", "mbita": "Homa Bay County",
+      "oyugis": "Homa Bay County", "kendu bay": "Homa Bay County", "ndhiwa": "Homa Bay County",
+      "migori": "Migori County", "awendo": "Migori County", "rongo": "Migori County",
+      "kehancha": "Migori County", "isebania": "Migori County", "uriri": "Migori County",
+      "kisii": "Kisii County", "ogembo": "Kisii County", "suneka": "Kisii County",
+      "nyamache": "Kisii County", "tabaka": "Kisii County",
+      "nyamira": "Nyamira County", "keroka": "Nyamira County", "nyansiongo": "Nyamira County"
+    };
+
+    function lookupKenyaCounty(rawLocation) {
+      const clean = String(rawLocation || '')
+        .toLowerCase()
+        .replace(/,\s*kenya$/i, '')
+        .replace(/\b(town|city|cbd|centre|center)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return '';
+      if (/\bhindi\b/i.test(clean)) return 'Lamu County';
+      if (KENYA_TOWN_TO_COUNTY[clean]) return KENYA_TOWN_TO_COUNTY[clean];
+      for (const [town, county] of Object.entries(KENYA_TOWN_TO_COUNTY)) {
+        if (clean.includes(town)) return county;
+      }
+      return '';
+    }
+
+    function extractCoordsFromMapsUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return null;
+      const direct = s.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+      if (direct) {
+        const lat = parseFloat(direct[1]), lng = parseFloat(direct[2]);
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+      }
+      const bang = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+      if (bang) {
+        const lat = parseFloat(bang[1]), lng = parseFloat(bang[2]);
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+      }
+      const at = s.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+      if (at) {
+        const lat = parseFloat(at[1]), lng = parseFloat(at[2]);
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+      }
+      const qp = s.match(/(?:[?&](?:q|query|ll|center)=|\/search\/)(-?\d{1,2}\.\d+)(?:,|%2C|\s+)(-?\d{1,3}\.\d+)/i);
+      if (qp) {
+        const lat = parseFloat(qp[1]), lng = parseFloat(qp[2]);
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+      }
+      return null;
+    }
+
+    function isOutsideKenya(lat, lng) {
+      return lat < -5.2 || lat > 5.5 || lng < 33.5 || lng > 42.2;
+    }
+
+    function setMapExtractStatus(msg, kind) {
+      const el = document.getElementById('mapExtractStatus');
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+        el.className = 'maps-status';
+        return;
+      }
+      el.textContent = msg;
+      el.className = 'maps-status ' + kind;
+      el.style.display = 'block';
+    }
+
+    function updateCreateMapTestLink() {
+      const lat = parseFloat(document.getElementById('bizLat').value);
+      const lng = parseFloat(document.getElementById('bizLng').value);
+      const wrap = document.getElementById('mapTestWrap');
+      const link = document.getElementById('openMapTestLink');
+      if (!isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng)) {
+        link.href = `https://www.google.com/maps?q=${lat},${lng}`;
+        wrap.style.display = 'block';
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
+    async function extractCreateMapLink() {
+      const raw = document.getElementById('bizMapsLink').value.trim();
+      if (!raw) {
+        setMapExtractStatus('Please paste a Google Maps link first.', 'err');
+        return;
+      }
+
+      const local = extractCoordsFromMapsUrl(raw);
+      if (local) {
+        document.getElementById('bizLat').value = local.lat;
+        document.getElementById('bizLng').value = local.lng;
+        updateCreateMapTestLink();
+        if (isOutsideKenya(local.lat, local.lng)) {
+          setMapExtractStatus(`⚠️ Pin extracted (${local.lat.toFixed(5)}, ${local.lng.toFixed(5)}), but it appears outside Kenya — please double-check.`, 'warn');
+        } else {
+          setMapExtractStatus(`✅ Pin extracted: ${local.lat.toFixed(5)}, ${local.lng.toFixed(5)}`, 'ok');
+        }
+        return;
+      }
+
+      const btn = document.getElementById('extractMapBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resolving...';
+      setMapExtractStatus('Resolving short Google Maps link...', 'warn');
+
+      try {
+        const fn = functions.httpsCallable('resolveMapLink');
+        const res = await fn({ url: raw });
+        const d = res.data || {};
+        if (typeof d.lat !== 'number' || typeof d.lng !== 'number') {
+          throw new Error('Could not find pin coordinates in that link.');
+        }
+        document.getElementById('bizLat').value = d.lat;
+        document.getElementById('bizLng').value = d.lng;
+        updateCreateMapTestLink();
+
+        const outside = d.outsideKenyaWarning || isOutsideKenya(d.lat, d.lng);
+        if (outside) {
+          setMapExtractStatus(`⚠️ Pin extracted (${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}), but it appears outside Kenya — please verify.`, 'warn');
+        } else {
+          setMapExtractStatus(`✅ Pin extracted${d.suggestedName ? ` (${d.suggestedName})` : ''}: ${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}`, 'ok');
+        }
+      } catch (err) {
+        console.warn('resolveMapLink error:', err);
+        setMapExtractStatus(err.message || 'Could not extract coordinates from that link. Try copying the full URL from Google Maps.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📍 Extract Pin';
+      }
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -324,11 +604,17 @@
       const locVal = document.getElementById('bizLocation').value.trim();
       const pill = document.getElementById('hindiLamuPill');
       const countyInp = document.getElementById('bizCounty');
-      if (/\bhindi\b/i.test(locVal)) {
+      const isHindi = /\bhindi\b/i.test(locVal);
+
+      if (isHindi) {
         pill.style.display = 'block';
-        if (!countyInp.value.trim()) countyInp.value = 'Lamu County';
+        countyInp.value = 'Lamu County';
       } else {
         pill.style.display = 'none';
+        const matchedCounty = lookupKenyaCounty(locVal);
+        if (matchedCounty && countyInp.dataset.manualEdit !== '1') {
+          countyInp.value = matchedCounty;
+        }
       }
       scheduleDuplicateCheck();
     }
@@ -373,8 +659,10 @@
 
       list.innerHTML = matches.map(m => {
         let actionHtml = '';
-        if (m.sourceType === 'directory_listing' && !m.isClaimed && m.directoryId && m.listingId) {
-          const claimHref = `claim.html?dir=${encodeURIComponent(m.directoryId)}&id=${encodeURIComponent(m.listingId)}`;
+        const claimDir = m.claimDirectoryId || m.directoryId;
+        const claimId = m.claimListingId || m.listingId;
+        if (!m.isClaimed && claimDir && claimId) {
+          const claimHref = `claim.html?dir=${encodeURIComponent(claimDir)}&id=${encodeURIComponent(claimId)}`;
           actionHtml = `<a href="${claimHref}" class="btn-booking">Claim This Listing →</a>`;
         } else if (m.sourceType === 'pending_submission') {
           actionHtml = `<span style="font-size:0.8rem; font-weight:700; color:#b45309;">Pending Review</span>`;
@@ -426,6 +714,8 @@
       let county = document.getElementById('bizCounty').value.trim();
       if (/\bhindi\b/i.test(location)) {
         county = 'Lamu County';
+      } else if (!county) {
+        county = lookupKenyaCounty(location);
       }
 
       const phone = document.getElementById('bizPhone').value.trim();
@@ -433,6 +723,14 @@
       const summary = document.getElementById('bizSummary').value.trim();
       const directions = document.getElementById('bizDirections').value.trim();
       const hours = document.getElementById('bizHours').value.trim();
+
+      const latRaw = document.getElementById('bizLat').value.trim();
+      const lngRaw = document.getElementById('bizLng').value.trim();
+      const latNum = latRaw !== '' ? parseFloat(latRaw) : NaN;
+      const lngNum = lngRaw !== '' ? parseFloat(lngRaw) : NaN;
+      if ((latRaw !== '' || lngRaw !== '') && (!isFinite(latNum) || !isFinite(lngNum) || latNum < -90 || latNum > 90 || lngNum < -180 || lngNum > 180)) {
+        return showFormError('Please enter valid latitude and longitude values (or clear both fields).');
+      }
 
       if (name.length < 2) return showFormError('Please enter your business name.');
       if (!nicheSlug) return showFormError('Please select your business category.');
@@ -448,7 +746,7 @@
 
       try {
         const fn = functions.httpsCallable('submitNewBusinessListing');
-        const res = await fn({
+        const payload = {
           name,
           nicheSlug,
           nicheName,
@@ -460,9 +758,13 @@
           summary,
           directions,
           hours
-        });
+        };
+        if (isFinite(latNum) && isFinite(lngNum)) {
+          payload.coordinates = { lat: latNum, lng: lngNum };
+        }
 
-        const data = res.data || {};
+        await fn(payload);
+
         document.getElementById('createCard').style.display = 'none';
         document.getElementById('successIntroText').textContent =
           `Thank you! "${name}" (${nicheName} in ${location}) has been submitted for review.`;
