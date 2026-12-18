@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.5 (CURRENT STATE)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.6 (PHASE 3B COMPLETE)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim existing listings or create their own new business page on Kedirectory, view their page, manage customer bookings and SMS credits, edit their presence, set up direct manual payment details, and configure booking rules and visual catalogs.
@@ -28,24 +28,28 @@ All Owner Dashboard pages (`index.html`, `claim.html`, `create-listing.html`, `d
 - Shared CSS design tokens (`--primary: #0f172a`, `--accent: #0066cc`, `--booking: #ea580c`, `--bg: #f8fafc`, `--border: #e2e8f0`, `--radius: 12px`, `--shadow`).
 - Identical dark navy (`#0f172a`) footer across every page featuring the Kedirectory Helpline (`0741 986 556`), copyright, and links to Public Site, About, Privacy, and Owner Guide (`how-it-works.html`).
 
-THE CLAIM WORKFLOW
+THE CLAIM WORKFLOW (V2.6)
 1. Public Site: Owner sees their business on `kedirectory.co.ke` and clicks "Claim this business".
-2. Redirect: Sent to `owners.kedirectory.co.ke/claim.html?dir={directoryId}&id={listingId}` (if logged out, `claim.html` redirects to `index.html?redirect=...` and returns after sign-in).
-3. Submission (`claim.html`): Reads `directories/{dirId}`, checks if already owned or already has a `pending` claim in `claims` (`where('ownerUid', '==', user.uid)`), displays reassurance badges, and creates a `claims` document with exact 7-key schema (`directoryId`, `listingId`, `listingName`, `ownerUid`, `ownerEmail`, `status: 'pending'`, `createdAt`) enforced by `firestore.rules`. After submission, shows a 3-step **"What happens next?"** guide + **Go to My Dashboard →** CTA.
-4. Admin Approval: Admin approves via `adminApproveClaim` Cloud Function, which writes `ownerUid`, `verified: true`, 14-day trial (`trialStartedAt`, `trialEndsAt`), `actionsLocked: null`, and `aiUpdateCount: 0`.
+2. Redirect:
+   - Directory listings route to `owners.kedirectory.co.ke/claim.html?dir={directoryId}&id={listingId}`.
+   - Standalone `businesses` pages (`niche_location` and legacy `/business/{slug}/`) route to `owners.kedirectory.co.ke/claim.html?dir=__business__&id={businessId}`.
+   - (If logged out, `claim.html` redirects to `index.html?redirect=...` and returns after sign-in.)
+3. Submission (`claim.html`): Reads `directories/{dirId}` OR `businesses/{listingId}` (when `dir === '__business__'`), checks if already owned or already has a `pending` claim in `claims` (`where('ownerUid', '==', user.uid)`), displays reassurance badges, and creates a `claims` document with exact 7-key schema (`directoryId` — including `'__business__'` — `listingId`, `listingName`, `ownerUid`, `ownerEmail`, `status: 'pending'`, `createdAt`) enforced by `firestore.rules`. After submission, shows a 3-step **"What happens next?"** guide + **Go to My Dashboard →** CTA.
+4. Admin Approval: Admin approves via `adminApproveClaim` Cloud Function, which writes `ownerUid`, `verified: true`, 14-day trial (`trialStartedAt`, `trialEndsAt`), `actionsLocked: null`, and `aiUpdateCount: 0` across both `directories` and `businesses`.
 
-THE SELF-CREATION WORKFLOW (V2.5)
+THE SELF-CREATION WORKFLOW (V2.5 / V2.6)
 1. **Create Business Entry (`dashboard.html` → `create-listing.html`):** Signed-in (or newly registered) owners click **`+ Create Business Page`** in `dashboard.html` (or visit `create-listing.html`, which redirects logged-out visitors through `index.html?redirect=create-listing.html`).
-2. **Minimal Submission Form (`create-listing.html`):** Collects Business Name, Niche (dynamically loaded from Firestore `nicheFields` + `"Other / custom category"`), Town/Location (automatically applies **Hindi = Lamu County** rule), County (optional), Kenyan Phone (`07xx`/`01xx`/`+254`), WhatsApp (optional), Short Summary, Written Directions, and Operating Hours — clearly informing owners that Photos, Business Story, Online Bookings, and AI updates unlock right after approval.
-3. **Live Duplicate Detection (`checkBusinessDuplicate`):** Runs debounced while typing name/phone/town; if a matching business already exists in `directories`, `businesses`, or pending `listingSubmissions`, displays a warning card prompting the owner to **Claim This Listing Instead →** (`claim.html?dir=...&id=...`).
+2. **Minimal Submission Form (`create-listing.html`):** Collects Business Name, Niche (dynamically loaded from Firestore `nicheFields` + `"Other / custom category"`), Town/Location with **~200 Kenyan Town → County auto-fill (`lookupKenyaCounty`, enforcing Hindi = Lamu County)**, County (auto-filled while respecting manual overrides on other towns), Kenyan Phone (`07xx`/`01xx`/`+254`), WhatsApp (optional), Short Summary, Written Directions, **Google Maps Pin Extractor** (local `extractCoordsFromMapsUrl` parser + `resolveMapLink` short-link resolver + 30-second guide, optionally passing `coordinates`), and Operating Hours — clearly informing owners that Photos, Business Story, Online Bookings, and AI updates unlock right after approval.
+3. **Live Duplicate Detection (`checkBusinessDuplicate`):** Runs debounced while typing name/phone/town; if a matching business already exists in `directories`, `businesses`, or pending `listingSubmissions`, displays a warning card prompting the owner to **Claim This Listing Instead →** (`claim.html?dir=...&id=...`, supporting both directory IDs and `__business__` via `claimDirectoryId` / `claimListingId`).
 4. **Rate-Limited Submission (`submitNewBusinessListing`):** Submits via Cloud Function (which runs Brain Matcher and writes `listingSubmissions`), then shows a 3-step **"What happens next?"** screen.
 5. **Admin Approval & Unified Pipeline:** Admin approves into either an existing directory (`directories/{dirId}.listings[]`) or as a standalone `niche_location` page (`businesses/{routeDirectory}__{slug}`), with `verified: true`, 14-day trial, and initial AI Summary/FAQs/Blog. From that moment on, the owner uses the exact same `dashboard.html`, `edit-listing.html` (`?dir=__business__&id={businessId}` for standalone), `booking-setup.html` (`?dir=__business__&id={businessId}`), SMS Wallet, M-Pesa renewal, and Standing Gate.
 
-OWNER DASHBOARD PAGES (V2.2 / V2.5)
+OWNER DASHBOARD PAGES (V2.2 / V2.5 / V2.6)
 - `index.html` — Hardened Login / Registration / Forgot Password / Magic Link / Safe `?redirect=` (including `create-listing.html`).
-- `claim.html` — Claim submission with duplicate check & 3-step next-steps guide.
-- `create-listing.html` — Self-creation minimal form with dynamic `nicheFields` dropdown + custom niche, Hindi = Lamu County auto-rule, live `checkBusinessDuplicate` claim prompt, `submitNewBusinessListing`, and 3-step next-steps screen.
-- `dashboard.html` — Command Center reading `directories`, `businesses` (`where('ownerUid', '==', uid)`), `claims`, `listingSubmissions`, `paymentRequests`, `wallets/{ownerUid}`, `walletTransactions`, `walletTopUpRequests`, and `bookings`:
+- `claim.html` — Claim submission supporting both `directories/{dirId}` and standalone `businesses` (`?dir=__business__&id={businessId}`), duplicate check & 3-step next-steps guide.
+- `create-listing.html` — Self-creation minimal form with dynamic `nicheFields` dropdown + custom niche, ~200 Kenya Town → County auto-fill (`Hindi → Lamu County`), Google Maps Pin Extractor (`resolveMapLink` + local parser + 30s guide), live `checkBusinessDuplicate` claim prompt (for both `directories` and `__business__`), `submitNewBusinessListing`, and 3-step next-steps screen.
+- `dashboard.html` — Command Center reading `directories`, `businesses` (`where('ownerUid', '==', uid)`), `claims`, `listingSubmissions`, `paymentRequests`, `wallets/{ownerUid}`, `walletTransactions`, `walletTopUpRequests`, `bookings`, and `ownerNotifications`:
+  - **Header Notification Bell & Drawer:** `#ownerAlertBellBtn` + live unread badge `#ownerAlertBadge` + slide-over `#ownerAlertsDrawer` powered by `ownerListNotifications` & `ownerMarkNotificationRead` (`trial_expiring`, `renewal_upcoming`, `subscription_expired`, `page_creation_failed`), 60s visibility polling, individual/bulk mark-read, and 1-tap `Pay / Renew` shortcut.
   - Live Standing Banner + Zero-Wallet Booking Alert Banner.
   - Dark **SMS Wallet Strip** (`SMS Wallet Balance`, `Est. SMS Alerts Left`, `SMS Sent This Month`, `+ Top Up Wallet`, `Statement →`) with note that listing page & AI Chat remain 100% free.
   - 3 Tabs:
@@ -55,7 +59,7 @@ OWNER DASHBOARD PAGES (V2.2 / V2.5)
 - `edit-listing.html` — 5-Step Guided Business Editor supporting both directory listings and standalone `businesses` documents (`?dir=__business__&id={businessId}`), `?step=1..5` deep links, clickable step tabs, `← Back` / `Next →`, quick `💾 Save Now`, `novalidate` + JS validation across hidden steps:
   - **Step 1: Contacts & Hours** — Business Name, Phone, WhatsApp, Operating Hours, Email, Website, Facebook/Instagram/X links.
   - **Step 2: Story & Info** — Short Business Summary + **Your Business Story** (`#bizOwnerStory`) with writing prompts.
-  - **Step 3: Location & Details** — Written Directions, Google Maps Pin (`Lat/Lng` + map test), and **Specific Details for {Niche}** (`nicheFields/{nicheSlug}`, supporting `field.nicheSpecificKey || field.fieldName`, price & toggle fields excluded).
+  - **Step 3: Location & Details** — Written Directions, **Google Maps Pin Extractor** (`#bizMapsLink` + local URL parser `extractCoordsFromMapsUrl` + `resolveMapLink` Cloud Function + 30-second guide + `Lat/Lng` + map test), and **Specific Details for {Niche}** (`nicheFields/{nicheSlug}`, supporting `field.nicheSpecificKey || field.fieldName`, price & toggle fields excluded).
   - **Step 4: Photos** — Main Business Cover Photo (updates live immediately even when locked) and Categorized Photo Gallery with AI dynamic category chips (`getNicheGalleryCategories`). All uploads go through `uploadGalleryPhotoToImages` (never direct Storage).
   - **Step 5: Review & Save** — Live 5-item Review Checklist with `Edit` jump buttons, Read-Only Live AI Preview, Online Bookings toggle (`toggleListingBookings`) + shortcut to `booking-setup.html`, and final Save (Typo Check `sanitizeOwnerInput` → `runOwnerUpdatePipeline`).
 - `booking-setup.html` — 4-Step Custom Booking Page Builder supporting both directory listings and standalone `businesses` documents (`?dir=__business__&id={businessId}`, routing `saveListingBookingItems` & `toggleListingBookings` with `targetType: 'business'`), with `toggleListingBookings` pinned at top:
@@ -87,13 +91,14 @@ All photo uploads go through `uploadGalleryPhotoToImages` Cloud Function to the 
 OWNER STORY — E-E-A-T AUTOMATIC AI CHAIN (V1.9 — Phase C)
 `edit-listing.html` provides **"Your Business Story"** (`#bizOwnerStory`) inside Step 2. When saved, `applyOwnerUpdateAndAI` automatically runs **Step 0 (`cleanOwnerStoryWithAI`)** first, then chains **Summary → FAQs → Blog** (up to 5/month quota). `ownerStory` feeds AI content and Chat Assistant behind the scenes and is never printed raw.
 
-THE OWNER EDIT PIPELINE & DATA BOUNDARIES (V1.9.1 / V2.3 / V2.5)
+THE OWNER EDIT PIPELINE & DATA BOUNDARIES (V1.9.1 / V2.3 / V2.5 / V2.6)
 When an owner clicks Save in `edit-listing.html`:
 Typo Check (`sanitizeOwnerInput`) → Smart AI Orchestrator (`runOwnerUpdatePipeline`) enforces strict server-side field allowlist (`sanitizeOwnerUpdatePayload`) and handles Draft Mode vs Live Path across both `directories` and `businesses` docs.
 Booking catalog items (`bookingItems`), welcome intro, direct payment setup (`bookingPaymentConfig`), and rules (`bookingRulesConfig`) save via `saveListingBookingItems`.
-Strict Mutation Boundary (Verified V2.3 / V2.5):
-- Owner Dashboard writes **ZERO** direct changes to `directories`, `businesses`, `listingSubmissions`, `wallets`, `walletTransactions`, `bookings`, `paymentRequests`, `walletTopUpRequests`, or Firebase Storage.
-- `create-listing.html` submits strictly through `submitNewBusinessListing` Cloud Function (`listingSubmissions` rules enforce `allow create: if false;`).
+Strict Mutation Boundary (Verified V2.3 / V2.5 / V2.6):
+- Owner Dashboard writes **ZERO** direct changes to `directories`, `businesses`, `listingSubmissions`, `wallets`, `walletTransactions`, `bookings`, `paymentRequests`, `walletTopUpRequests`, `ownerNotifications`, or Firebase Storage.
+- `create-listing.html` submits strictly through `submitNewBusinessListing` Cloud Function (`listingSubmissions` rules enforce `allow create: if false;`), and uses `resolveMapLink` for short Google Maps links.
+- `dashboard.html` reads and marks owner alerts via `ownerListNotifications` and `ownerMarkNotificationRead`.
 - The ONLY direct Firestore write from Owner Dashboard is `claim.html` creating a `claims` doc, which `firestore.rules` strictly locks to `ownerUid == request.auth.uid`, `status == 'pending'`, exact 7-key schema, email match, and string size caps.
 
 OWNER CAN EDIT
@@ -102,8 +107,8 @@ Business Name, Bookings Toggle, Booking Catalog (items, prices, 0–3 photos), D
 OWNER CANNOT EDIT
 AI Summary, FAQs, Blog Article, AI Booking Form Fields (`nicheFields/{nicheSlug}.bookingFormFields`), customer name/phone on bookings, wallet balance/ledger (`wallets`, `walletTransactions`), directory location, URL slug, `routeDirectory`, `verified`, `ownerUid`, `coOwnerUids`, `actionsLocked`, `actionsUnlockedUntil`, `trialEndsAt`, `annualPriceKES`, `directoryPosition`, `aiUpdateCount`, `paymentHistory`.
 
-LOCATION CLARITY (V1.4 / V2.5)
-All AI content prompts and self-creation submissions enforce the rule: "If the location name is 'Hindi', it refers to the town of Hindi in Lamu County, Kenya. ALWAYS write in English."
+LOCATION CLARITY (V1.4 / V2.5 / V2.6)
+All AI content prompts and self-creation submissions enforce the rule: "If the location name is 'Hindi', it refers to the town of Hindi in Lamu County, Kenya. ALWAYS write in English." `create-listing.html` also includes `lookupKenyaCounty` (~200 Kenyan towns/estates) automatically populating `Lamu County` for Hindi.
 
 AI QUOTA TRACKING
 5 AI runs/month per listing (resets 1st of next month). Gallery, Main Photo, Booking catalog items, payments, and rules updates do NOT use AI quota.
@@ -111,15 +116,15 @@ AI QUOTA TRACKING
 FOLDER STRUCTURE
 owner-dashboard/
 ├── index.html — Hardened Login / Registration / Forgot Password / Magic Link / Safe Redirect
-├── dashboard.html — Branded Command Center: Pending claims & submissions, `+ Create Business Page` CTA, 4-step Setup Progress Checklist, SMS Wallet strip, Bookings tab, Wallet & Statement tab, Pay Now & Top Up modals
-├── claim.html — Branded Claim submission page with duplicate check & 3-step next-steps guide
-├── create-listing.html — Branded Self-Creation submission page with dynamic `nicheFields`, Hindi/Lamu auto-rule, live duplicate check & 3-step next-steps guide
-├── edit-listing.html — Branded 5-Step Guided Business Editor (`Contacts & Hours → Story & Info → Location & Details → Photos → Review & Save`) for both `directories` & `businesses`
+├── dashboard.html — Branded Command Center: Header Notification Bell & Drawer (`ownerListNotifications`/`ownerMarkNotificationRead`), Pending claims & submissions, `+ Create Business Page` CTA, 4-step Setup Progress Checklist, SMS Wallet strip, Bookings tab, Wallet & Statement tab, Pay Now & Top Up modals
+├── claim.html — Branded Claim submission page supporting both `directories` & standalone `__business__` docs, duplicate check & 3-step next-steps guide
+├── create-listing.html — Branded Self-Creation submission page with dynamic `nicheFields`, ~200 Kenya Town → County auto-fill (`Hindi → Lamu County`), Google Maps Pin Extractor (`resolveMapLink` + local parser + 30s guide), live duplicate check (including `__business__`) & 3-step next-steps guide
+├── edit-listing.html — Branded 5-Step Guided Business Editor (`Contacts & Hours → Story & Info → Location & Details` with Google Maps Pin Extractor `→ Photos → Review & Save`) for both `directories` & `businesses`
 ├── booking-setup.html — Branded 4-Step Custom Booking Page Builder (`Menu & Prices → Direct Payments → Booking Rules → Preview & Finish`) for both `directories` & `businesses`
 ├── how-it-works.html — Branded Owner guide
 ├── firebase.json — Hosting config with HTTP security headers
 ├── .firebaserc — Target config
-└── OWNER-KNOWLEDGE.md — This file
+└── OWNER-KNOWLEDGE.md — This file (V2.6)
 
 DEPLOY / PUBLISH
 Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set NODE_OPTIONS=--dns-result-order=ipv4first` if network drops). Hard-refresh (`Ctrl+F5`) after deploy.
