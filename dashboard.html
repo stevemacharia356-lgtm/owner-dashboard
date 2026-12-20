@@ -312,7 +312,7 @@
       <div class="mpesa-box">
         <div class="mpesa-row">
           <span>Amount Due:</span>
-          <strong id="payAmountText" style="font-size: 1.1rem; color: #15803d;">KES 5,000 / year</strong>
+          <strong id="payAmountText" style="font-size: 1.1rem; color: #15803d;">KES 2,000 / year</strong>
         </div>
         <div class="mpesa-row">
           <span>M-Pesa Number:</span>
@@ -1350,7 +1350,7 @@
       if (!listing) return;
       selectedPayListing = listing;
 
-      const amount = Number(listing.annualPriceKES) > 0 ? Number(listing.annualPriceKES) : 5000;
+      const amount = Number(listing.annualPriceKES) > 0 ? Number(listing.annualPriceKES) : 2000;
       document.getElementById('payModalListingName').textContent = listing.name || 'Your Listing';
       document.getElementById('payAmountText').textContent = 'KES ' + amount.toLocaleString('en-KE') + ' / year';
       document.getElementById('mpesaRefInput').value = '';
