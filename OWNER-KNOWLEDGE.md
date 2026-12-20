@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.6 (PHASE 3B COMPLETE)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V2.7 (PHASE 3B COMPLETE)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim existing listings or create their own new business page on Kedirectory, view their page, manage customer bookings and SMS credits, edit their presence, set up direct manual payment details, and configure booking rules and visual catalogs.
@@ -44,7 +44,7 @@ THE SELF-CREATION WORKFLOW (V2.5 / V2.6)
 4. **Rate-Limited Submission (`submitNewBusinessListing`):** Submits via Cloud Function (which runs Brain Matcher and writes `listingSubmissions`), then shows a 3-step **"What happens next?"** screen.
 5. **Admin Approval & Unified Pipeline:** Admin approves into either an existing directory (`directories/{dirId}.listings[]`) or as a standalone `niche_location` page (`businesses/{routeDirectory}__{slug}`), with `verified: true`, 14-day trial, and initial AI Summary/FAQs/Blog. From that moment on, the owner uses the exact same `dashboard.html`, `edit-listing.html` (`?dir=__business__&id={businessId}` for standalone), `booking-setup.html` (`?dir=__business__&id={businessId}`), SMS Wallet, M-Pesa renewal, and Standing Gate.
 
-OWNER DASHBOARD PAGES (V2.2 / V2.5 / V2.6)
+OWNER DASHBOARD PAGES (V2.2 / V2.5 / V2.6 / V2.7)
 - `index.html` — Hardened Login / Registration / Forgot Password / Magic Link / Safe `?redirect=` (including `create-listing.html`).
 - `claim.html` — Claim submission supporting both `directories/{dirId}` and standalone `businesses` (`?dir=__business__&id={businessId}`), duplicate check & 3-step next-steps guide.
 - `create-listing.html` — Self-creation minimal form with dynamic `nicheFields` dropdown + custom niche, ~200 Kenya Town → County auto-fill (`Hindi → Lamu County`), Google Maps Pin Extractor (`resolveMapLink` + local parser + 30s guide), live `checkBusinessDuplicate` claim prompt (for both `directories` and `__business__`), `submitNewBusinessListing`, and 3-step next-steps screen.
@@ -53,10 +53,10 @@ OWNER DASHBOARD PAGES (V2.2 / V2.5 / V2.6)
   - Live Standing Banner + Zero-Wallet Booking Alert Banner.
   - Dark **SMS Wallet Strip** (`SMS Wallet Balance`, `Est. SMS Alerts Left`, `SMS Sent This Month`, `+ Top Up Wallet`, `Statement →`) with note that listing page & AI Chat remain 100% free.
   - 3 Tabs:
-    1. **My Businesses:** `+ Create Business Page` CTA, pending claims & pending/rejected `listingSubmissions` status boxes, unified business cards across both directory listings and standalone `businesses` pages (`/{routeDirectory}/{slug}/` or `/business/{slug}/`), cover thumbnail, `Bookings ON/OFF` & item count badges, dynamic **4-Step Setup Progress Checklist** with progress bar and deep-links (`&step=1..4` / `booking-setup.html`), smart `Continue Setup` CTA, `📅 Booking Page`, `🌐 View Live Page ↗`, Standing/Draft/Payment badges, and **Pay Now / Renew** modal (`submitPaymentRequest`, supporting both `directory` and `business` targets).
+    1. **My Businesses:** `+ Create Business Page` CTA, pending claims & pending/rejected `listingSubmissions` status boxes, unified business cards across both directory listings and standalone `businesses` pages (`/{routeDirectory}/{slug}/` or `/business/{slug}/`), cover thumbnail, `Bookings ON/OFF` & item count badges, dynamic **4-Step Setup Progress Checklist** with progress bar and deep-links (`&step=1..4` / `booking-setup.html`), smart `Continue Setup` CTA, `📅 Booking Page`, `🌐 View Live Page ↗`, Standing/Draft/Payment badges, and **Pay Now / Renew** modal (`submitPaymentRequest`, supporting both `directory` and `business` targets, defaulting to `KES 2,000 / year` unless customized via `annualPriceKES`).
     2. **Customer Bookings:** Live pending counter badge, filter pills, customer-selected items & `Est. Total KES`, payment choice & M-Pesa ref badges, `Rules Accepted` indicator, dynamic niche answers, tap-to-call, `[Confirm]`, `[Decline]`, `[Mark Completed]` (`ownerRespondBooking`), free `[WhatsApp Customer]` fallback, and low-wallet modal.
     3. **SMS Wallet & Statement:** Pending top-up badges + M-Pesa-style usage statement ledger + **Top Up SMS Wallet** modal (`submitWalletTopUp` via M-Pesa `0741 986 556`, Steve Macharia).
-- `edit-listing.html` — 5-Step Guided Business Editor supporting both directory listings and standalone `businesses` documents (`?dir=__business__&id={businessId}`), `?step=1..5` deep links, clickable step tabs, `← Back` / `Next →`, quick `💾 Save Now`, `novalidate` + JS validation across hidden steps:
+- `edit-listing.html` — 5-Step Guided Business Editor supporting both directory listings and standalone `businesses` documents (`?dir=__business__&id={businessId}`), `?step=1..5` deep links, clickable step tabs, `← Back` / `Next →`, quick `💾 Save Now`, `novalidate` + JS validation across hidden steps, and Pay to Unlock modal (defaulting to `KES 2,000 / year` unless customized via `annualPriceKES`):
   - **Step 1: Contacts & Hours** — Business Name, Phone, WhatsApp, Operating Hours, Email, Website, Facebook/Instagram/X links.
   - **Step 2: Story & Info** — Short Business Summary + **Your Business Story** (`#bizOwnerStory`) with writing prompts.
   - **Step 3: Location & Details** — Written Directions, **Google Maps Pin Extractor** (`#bizMapsLink` + local URL parser `extractCoordsFromMapsUrl` + `resolveMapLink` Cloud Function + 30-second guide + `Lat/Lng` + map test), and **Specific Details for {Niche}** (`nicheFields/{nicheSlug}`, supporting `field.nicheSpecificKey || field.fieldName`, price & toggle fields excluded).
@@ -67,17 +67,17 @@ OWNER DASHBOARD PAGES (V2.2 / V2.5 / V2.6)
   - **Step 2: Direct Payments** — Optional payment preferences (`acceptsPayOnArrival`, `acceptsPayAfterConfirm`, `acceptsPayBefore`) + Till, Paybill & Account, M-Pesa Phone, Account Name, Payment Note (zero Kedirectory commission; customer never forced to pay upfront).
   - **Step 3: Booking Rules** — Advance notice, service mode, cancellation policy, AI rule suggestion chips, and up to 12 custom rules (`bookingRulesConfig`).
   - **Step 4: Preview & Finish** — Real-time Live Customer Preview showing items, photos, payment details, rules, and AI booking questions.
-- `how-it-works.html` — Explains 14-day free trial, what locks vs stays live, SEO & AI value, M-Pesa payment (`0741 986 556`), and official support contact details (`0741 986 556` & `info@kedirectory.co.ke`).
+- `how-it-works.html` — Explains 14-day free trial, what locks vs stays live, SEO & AI value, standard `KES 2,000 / year` M-Pesa payment (`0741 986 556`), and official support contact details (`0741 986 556` & `info@kedirectory.co.ke`).
 
 NICHE FIELD SOURCE (V1.6 / V2.5)
 `create-listing.html`, `edit-listing.html`, and `booking-setup.html` read niches and niche-specific fields (`nicheName`, `fields`, `bookingFormFields`, `bookingCatalogTemplate`) purely from Firestore `nicheFields/{nicheSlug}`.
 
-STANDING, PAYMENT & DRAFT FLOW (V1.7 — Phase A / V2.5)
+STANDING, PAYMENT & DRAFT FLOW (V1.7 — Phase A / V2.5 / V2.7)
 Standing check (`getOwnerStandingDetails` / `getListingStanding`, matching Engine & Backend) applies identically to both claimed directory listings and standalone `businesses` pages:
 - `actionsLocked === true` → Locked.
 - `actionsLocked === false` → Unlocked unless `actionsUnlockedUntil` has expired (1 year after payment approval).
 - `actionsLocked == null` → Trial date decides (`trialEndsAt` expired → Locked; otherwise active 14-day trial).
-Pay Now / Early Payment: Available on ALL claimed/created listings via M-Pesa `0741 986 556` (Steve Macharia).
+Pay Now / Early Payment: Available on ALL claimed/created listings via M-Pesa `0741 986 556` (Steve Macharia), defaulting to `KES 2,000 / year` unless overridden per listing by Admin (`annualPriceKES`).
 
 BOOKINGS & SHARED SMS WALLET FLOW (V2.1 — Phase E+)
 - **One Shared Wallet Per Owner (`wallets/{ownerUid}`):** Covers all claimed and self-created listings (`smsPriceKES` default `1.00`; AI Chat remains 100% free). Manual M-Pesa top-up (`submitWalletTopUp`).
@@ -116,15 +116,15 @@ AI QUOTA TRACKING
 FOLDER STRUCTURE
 owner-dashboard/
 ├── index.html — Hardened Login / Registration / Forgot Password / Magic Link / Safe Redirect
-├── dashboard.html — Branded Command Center: Header Notification Bell & Drawer (`ownerListNotifications`/`ownerMarkNotificationRead`), Pending claims & submissions, `+ Create Business Page` CTA, 4-step Setup Progress Checklist, SMS Wallet strip, Bookings tab, Wallet & Statement tab, Pay Now & Top Up modals
+├── dashboard.html — Branded Command Center: Header Notification Bell & Drawer (`ownerListNotifications`/`ownerMarkNotificationRead`), Pending claims & submissions, `+ Create Business Page` CTA, 4-step Setup Progress Checklist, SMS Wallet strip, Bookings tab, Wallet & Statement tab, Pay Now (default `KES 2,000 / year`) & Top Up modals
 ├── claim.html — Branded Claim submission page supporting both `directories` & standalone `__business__` docs, duplicate check & 3-step next-steps guide
 ├── create-listing.html — Branded Self-Creation submission page with dynamic `nicheFields`, ~200 Kenya Town → County auto-fill (`Hindi → Lamu County`), Google Maps Pin Extractor (`resolveMapLink` + local parser + 30s guide), live duplicate check (including `__business__`) & 3-step next-steps guide
-├── edit-listing.html — Branded 5-Step Guided Business Editor (`Contacts & Hours → Story & Info → Location & Details` with Google Maps Pin Extractor `→ Photos → Review & Save`) for both `directories` & `businesses`
+├── edit-listing.html — Branded 5-Step Guided Business Editor (`Contacts & Hours → Story & Info → Location & Details` with Google Maps Pin Extractor `→ Photos → Review & Save`) for both `directories` & `businesses`, plus Pay to Unlock modal (default `KES 2,000 / year`)
 ├── booking-setup.html — Branded 4-Step Custom Booking Page Builder (`Menu & Prices → Direct Payments → Booking Rules → Preview & Finish`) for both `directories` & `businesses`
-├── how-it-works.html — Branded Owner guide
+├── how-it-works.html — Branded Owner guide (standard `KES 2,000 / year` M-Pesa payment details)
 ├── firebase.json — Hosting config with HTTP security headers
 ├── .firebaserc — Target config
-└── OWNER-KNOWLEDGE.md — This file (V2.6)
+└── OWNER-KNOWLEDGE.md — This file (V2.7)
 
 DEPLOY / PUBLISH
 Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set NODE_OPTIONS=--dns-result-order=ipv4first` if network drops). Hard-refresh (`Ctrl+F5`) after deploy.
