@@ -23,6 +23,7 @@
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.65; }
 
     header { background: white; padding: 1.15rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
@@ -48,7 +49,7 @@
     .owner-notif-card.unread { background: #eff6ff; border-color: #bfdbfe; }
     .owner-notif-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.78rem; }
 
-    .container { max-width: 940px; margin: 1.75rem auto; padding: 0 1.25rem; min-height: 60vh; }
+    .container { max-width: 960px; margin: 1.75rem auto; padding: 0 1.25rem; min-height: 60vh; }
 
     .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.94rem; box-shadow: var(--shadow); }
     .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
@@ -64,7 +65,7 @@
 
     /* Tabs */
     .tabs-bar { display: flex; gap: 0.5rem; margin-bottom: 1.35rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 700; font-size: 0.94rem; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: all 0.15s; }
+    .tab-btn { background: transparent; border: none; padding: 0.6rem 1.05rem; border-radius: 8px; font-weight: 700; font-size: 0.92rem; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; transition: all 0.15s; }
     .tab-btn:hover { background: #e2e8f0; color: var(--primary); }
     .tab-btn.active { background: var(--primary); color: white; }
     .tab-badge { background: var(--booking); color: white; font-size: 0.75rem; padding: 0.1rem 0.48rem; border-radius: 999px; font-weight: 800; }
@@ -86,6 +87,8 @@
     .biz-meta h3 { margin: 0 0 0.2rem 0; color: var(--primary); font-size: 1.22rem; line-height: 1.25; }
     .biz-meta p { margin: 2px 0; color: #64748b; font-size: 0.88rem; }
 
+    .biz-mini-health { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
+
     /* Setup Progress Bar & Flow Pills */
     .setup-box { margin-top: 1rem; padding: 0.95rem 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
     .setup-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
@@ -98,7 +101,7 @@
 
     .biz-card-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; padding-top: 0.95rem; border-top: 1px solid var(--border); }
 
-    .card-stack { background: white; border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1rem; border: 1px solid var(--border); }
+    .card-stack { background: white; border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1rem; border: 1px solid var(--border); overflow-wrap: anywhere; }
 
     .btn { background: var(--accent); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: inline-block; transition: background 0.15s; }
     .btn:hover { background: var(--accent-hover); }
@@ -121,6 +124,46 @@
     .badge-blue { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-gray { display: inline-block; background: #e2e8f0; color: #475569; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-orange { display: inline-block; background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+
+    /* Owner Page Health & Analytics (Phase 5D) */
+    .own-an-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .own-range-group { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 8px; gap: 2px; }
+    .own-range-btn { border: none; background: transparent; color: #334155; padding: 0.35rem 0.75rem; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; }
+    .own-range-btn.active { background: white; color: var(--accent); box-shadow: 0 1px 2px rgba(15,23,42,0.1); }
+    .own-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; margin-bottom: 1rem; }
+    .own-kpi-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow); }
+    .own-kpi-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; }
+    .own-kpi-val { font-size: 1.48rem; font-weight: 800; color: var(--primary); line-height: 1.2; margin: 0.2rem 0; }
+    .own-kpi-sub { font-size: 0.78rem; color: #475569; }
+    .own-two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .own-bars { display: flex; flex-direction: column; gap: 0.65rem; }
+    .own-bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 3px; }
+    .own-bar-track { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .own-bar-fill { height: 100%; border-radius: 999px; }
+    .own-chart-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .own-chart-tip { font-size: 0.78rem; font-weight: 600; color: var(--accent); background: #eff6ff; padding: 3px 10px; border-radius: 999px; }
+    .own-svg { width: 100%; height: auto; display: block; }
+    .own-health-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    .own-health-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.9rem; }
+    .own-score-wrap { display: flex; align-items: center; gap: 0.85rem; }
+    .own-score-ring { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #cbd5e1; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0; }
+    .own-score-ring.excellent { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .own-score-ring.good { border-color: #0066cc; background: #eff6ff; color: #1d4ed8; }
+    .own-score-ring.fair { border-color: #d97706; background: #fffbeb; color: #92400e; }
+    .own-score-ring.low { border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
+    .own-score-ring strong { font-size: 1.32rem; }
+    .own-score-ring span { font-size: 0.68rem; margin-top: 2px; opacity: 0.85; }
+    .own-metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.45rem; margin-bottom: 0.9rem; }
+    .own-metric-chip { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.4rem; text-align: center; }
+    .own-metric-chip strong { display: block; font-size: 0.98rem; color: var(--primary); line-height: 1.2; }
+    .own-metric-chip span { font-size: 0.7rem; color: #64748b; font-weight: 600; }
+    .own-metric-chip.lead { background: #fff7ed; border-color: #fed7aa; }
+    .own-metric-chip.lead strong { color: #c2410c; }
+    .own-tips-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 0.95rem; }
+    .own-tip-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.45rem 0; border-top: 1px dashed #cbd5e1; font-size: 0.86rem; }
+    .own-tip-item:first-of-type { border-top: none; }
+    .own-roi-line { margin-top: 0.75rem; font-size: 0.85rem; color: #334155; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.6rem 0.85rem; border-radius: 8px; }
+    .own-roi-line.locked { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
 
     .selected-items-box { margin-top: 0.85rem; padding: 0.75rem 0.9rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; }
     .selected-items-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem; }
@@ -157,11 +200,20 @@
     .footer-bottom a { color: #94a3b8; text-decoration: none; }
     .footer-bottom a:hover { color: white; }
 
-    @media (max-width: 640px) {
-      header { padding: 1rem 1.15rem; }
-      .container { padding: 0 0.9rem; margin: 1.15rem auto; }
-      .biz-card { padding: 1.1rem; }
+    @media (max-width: 720px) {
+      header { padding: 0.95rem 1rem; }
+      .container { padding: 0 0.85rem; margin: 1rem auto; }
+      .biz-card { padding: 1.05rem; }
       .biz-thumb, .biz-thumb-empty { width: 58px; height: 58px; }
+      .tabs-bar { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .tabs-bar::-webkit-scrollbar { display: none; }
+      .tab-btn { flex: 0 0 auto; font-size: 0.86rem; padding: 0.55rem 0.9rem; }
+      .own-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
+      .own-kpi-val { font-size: 1.2rem; }
+      .own-two-col { grid-template-columns: 1fr; gap: 0.85rem; }
+    }
+    @media (max-width: 380px) {
+      .own-kpi-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -233,6 +285,7 @@
       <!-- Navigation Tabs -->
       <div class="tabs-bar">
         <button type="button" class="tab-btn active" id="tabBtnListings" onclick="switchOwnerTab('listings')">🏢 My Businesses</button>
+        <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchOwnerTab('analytics')">📈 Page Health &amp; Analytics</button>
         <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">📅 Customer Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
         <button type="button" class="tab-btn" id="tabBtnWallet" onclick="switchOwnerTab('wallet')">💳 SMS Wallet &amp; Statement</button>
       </div>
@@ -250,7 +303,16 @@
         <div id="listingsContainer"></div>
       </div>
 
-      <!-- TAB 2: BOOKINGS -->
+      <!-- TAB 2: PAGE HEALTH & ANALYTICS -->
+      <div id="tabAnalytics" style="display: none;">
+        <div id="ownerAnalyticsContainer">
+          <div class="card-stack" style="text-align:center; color:#64748b; padding:2rem;">
+            Loading your page health &amp; visitor analytics...
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BOOKINGS -->
       <div id="tabBookings" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
           <h2 style="font-size: 1.35rem; color: var(--primary);">Customer Bookings</h2>
@@ -260,7 +322,7 @@
         <div id="bookingsListContainer"></div>
       </div>
 
-      <!-- TAB 3: WALLET & STATEMENT -->
+      <!-- TAB 4: WALLET & STATEMENT -->
       <div id="tabWallet" style="display: none;">
         <div class="card-stack">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
@@ -402,8 +464,7 @@
       </div>
     </div>
   </div>
-
-  <script>
+<script>
     const firebaseConfig = {
       apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
       authDomain: "directory-engine-7a41f.firebaseapp.com",
@@ -433,6 +494,10 @@
     let bookingFilter = 'all';
     let pendingBookingActionContext = null;
 
+    let ownerAnalyticsDays = 30;
+    let cachedOwnerAnalytics = null;
+    let ownerAnalyticsLoading = false;
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -440,6 +505,12 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function safeOwnerHref(raw) {
+      const s = String(raw || '').trim();
+      if (!s || /^(javascript|data|vbscript):/i.test(s)) return '#';
+      return s;
     }
 
     function formatNotifTime(val) {
@@ -667,6 +738,14 @@
         renderPendingClaims();
         document.getElementById('loading').style.display = 'none';
         document.getElementById('dashboardContent').style.display = 'block';
+
+        const tabParam = new URLSearchParams(window.location.search).get('tab') || window.location.hash.replace('#', '');
+        if (['listings', 'analytics', 'bookings', 'wallet'].includes(tabParam)) {
+          switchOwnerTab(tabParam);
+        }
+
+        // Load Page Health & Analytics in background without blocking initial paint
+        loadOwnerAnalytics(ownerAnalyticsDays, true);
       } catch (err) {
         console.error('Dashboard load error:', err);
         document.getElementById('loading').textContent = 'Error loading dashboard. Please refresh.';
@@ -680,17 +759,343 @@
         loadOwnerBookings(currentUser.uid),
         loadOwnerNotifications()
       ]);
+      if (currentOwnerTab === 'analytics') {
+        loadOwnerAnalytics(ownerAnalyticsDays, false);
+      }
     }
 
     function switchOwnerTab(tab) {
       currentOwnerTab = tab;
       document.getElementById('tabListings').style.display = tab === 'listings' ? 'block' : 'none';
+      document.getElementById('tabAnalytics').style.display = tab === 'analytics' ? 'block' : 'none';
       document.getElementById('tabBookings').style.display = tab === 'bookings' ? 'block' : 'none';
       document.getElementById('tabWallet').style.display = tab === 'wallet' ? 'block' : 'none';
 
       document.getElementById('tabBtnListings').classList.toggle('active', tab === 'listings');
+      document.getElementById('tabBtnAnalytics').classList.toggle('active', tab === 'analytics');
       document.getElementById('tabBtnBookings').classList.toggle('active', tab === 'bookings');
       document.getElementById('tabBtnWallet').classList.toggle('active', tab === 'wallet');
+
+      if (tab === 'analytics' && !cachedOwnerAnalytics && !ownerAnalyticsLoading) {
+        loadOwnerAnalytics(ownerAnalyticsDays, false);
+      }
+    }
+
+    // =========================================================================
+    // OWNER PAGE HEALTH & VISITOR ANALYTICS (PHASE 5D)
+    // =========================================================================
+    function renderOwnerSvgChart(dailySeries) {
+      const series = Array.isArray(dailySeries) ? dailySeries : [];
+      if (!series.length) {
+        return '<p style="color:#64748b; font-size:0.86rem;">No daily activity recorded in this period yet.</p>';
+      }
+
+      const maxVal = Math.max(4, ...series.map(d => Math.max(Number(d.views || 0), Number(d.leads || 0))));
+      const w = 560;
+      const h = 175;
+      const padL = 30;
+      const padR = 10;
+      const padT = 14;
+      const padB = 26;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+      const step = chartW / series.length;
+      const barW = Math.max(2, Math.min(13, step * 0.44));
+
+      const grid = [0, 0.5, 1].map(frac => {
+        const y = padT + chartH - frac * chartH;
+        const val = Math.round(frac * maxVal);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${val}</text>
+        `;
+      }).join('');
+
+      const cols = series.map((d, idx) => {
+        const v = Number(d.views || 0);
+        const l = Number(d.leads || 0);
+        const xCenter = padL + idx * step + step / 2;
+        const vH = (v / maxVal) * chartH;
+        const lH = (l / maxVal) * chartH;
+        const vY = padT + chartH - vH;
+        const lY = padT + chartH - lH;
+        const tip = `${d.date}: ${v} views · ${l} leads (${d.callClicks || 0} calls, ${d.whatsappClicks || 0} WA, ${d.bookClicks || 0} book)`;
+        const showTick = idx === 0 || idx === series.length - 1 || (series.length > 10 && idx === Math.floor(series.length / 2));
+        const tick = showTick
+          ? `<text x="${xCenter.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(String(d.date || '').slice(5))}</text>`
+          : '';
+        return `
+          <g style="cursor:pointer;" data-tip="${escapeHtml(tip)}" onmouseover="showOwnerChartTip(this)" onclick="showOwnerChartTip(this)">
+            <rect x="${(xCenter - barW).toFixed(1)}" y="${vY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, vH).toFixed(1)}" rx="2" fill="#0066cc" opacity="0.88" />
+            <rect x="${xCenter.toFixed(1)}" y="${lY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(l > 0 ? 2 : 0, lH).toFixed(1)}" rx="2" fill="#ea580c" />
+            <rect x="${(xCenter - step / 2).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${chartH}" fill="transparent" />
+            ${tick}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="own-chart-head">
+          <div style="display:flex; gap:0.8rem; font-size:0.8rem; font-weight:600; color:#334155;">
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0066cc;margin-right:4px;"></span>Views</span>
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ea580c;margin-right:4px;"></span>Customer Leads</span>
+          </div>
+          <div id="ownChartTip" class="own-chart-tip">Tap or hover a day for details</div>
+        </div>
+        <div style="width:100%; overflow-x:auto;">
+          <svg viewBox="0 0 ${w} ${h}" class="own-svg" style="min-width:290px;" role="img" aria-label="Daily page views and leads chart">
+            ${grid}
+            ${cols}
+          </svg>
+        </div>
+      `;
+    }
+
+    function showOwnerChartTip(el) {
+      const tip = document.getElementById('ownChartTip');
+      if (tip && el) tip.textContent = el.getAttribute('data-tip') || '';
+    }
+
+    function renderOwnerAnalyticsView(data) {
+      const container = document.getElementById('ownerAnalyticsContainer');
+      if (!container) return;
+
+      const ov = data.overview || {};
+      const bk = data.bookings || {};
+      const wl = data.wallet || {};
+      const businesses = Array.isArray(data.businesses) ? data.businesses : [];
+
+      if (businesses.length === 0) {
+        container.innerHTML = `
+          <div class="no-listings">
+            <h3>No businesses to analyze yet</h3>
+            <p style="color:#64748b; margin-top:0.45rem;">Once your claimed or newly created business page is approved, your Page Health Score, visitor views, and customer leads will appear here automatically.</p>
+            <a href="create-listing.html" class="cta-site">+ Create Your Business Page →</a>
+          </div>
+        `;
+        return;
+      }
+
+      const channels = [
+        { label: 'Phone Call Clicks', val: ov.totalCallsPeriod || 0, color: '#0066cc' },
+        { label: 'WhatsApp Clicks', val: ov.totalWhatsappPeriod || 0, color: '#16a34a' },
+        { label: 'Google Maps Pins', val: ov.totalMapsPeriod || 0, color: '#0ea5e9' },
+        { label: 'Book Now Clicks', val: ov.totalBookClicksPeriod || 0, color: '#ea580c' },
+        { label: 'AI Chat Questions Opened', val: ov.totalChatOpensPeriod || 0, color: '#0f172a' },
+        { label: 'Website & Social Clicks', val: ov.totalWebsitePeriod || 0, color: '#6366f1' }
+      ];
+      const maxChan = Math.max(1, ...channels.map(c => c.val));
+
+      const avgScore = Number(ov.avgHealthScore || 0);
+      const avgColor = avgScore >= 85 ? '#16a34a' : avgScore >= 65 ? '#0066cc' : avgScore >= 45 ? '#d97706' : '#dc2626';
+
+      container.innerHTML = `
+        <div class="own-an-toolbar">
+          <div>
+            <h2 style="font-size:1.35rem; color:var(--primary); margin:0;">📈 Page Health &amp; Customer Analytics</h2>
+            <p style="font-size:0.86rem; color:#64748b; margin:2px 0 0;">See how customers discover your pages, what leads you receive, and how to boost your Google &amp; AI visibility.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <div class="own-range-group">
+              <button type="button" class="own-range-btn ${ownerAnalyticsDays === 7 ? 'active' : ''}" onclick="loadOwnerAnalytics(7, false)">7d</button>
+              <button type="button" class="own-range-btn ${ownerAnalyticsDays === 30 ? 'active' : ''}" onclick="loadOwnerAnalytics(30, false)">30d</button>
+              <button type="button" class="own-range-btn ${ownerAnalyticsDays === 90 ? 'active' : ''}" onclick="loadOwnerAnalytics(90, false)">90d</button>
+            </div>
+            <button type="button" class="btn-outline btn-sm" onclick="loadOwnerAnalytics(${ownerAnalyticsDays}, false)">↻ Refresh</button>
+          </div>
+        </div>
+
+        <!-- TOP 4 KPI CARDS -->
+        <div class="own-kpi-grid">
+          <div class="own-kpi-card">
+            <div class="own-kpi-label">Avg Page Health</div>
+            <div class="own-kpi-val" style="color:${avgColor};">${avgScore} / 100</div>
+            <div class="own-kpi-sub">${Number(ov.activeCount || 0)} Active · ${Number(ov.trialCount || 0)} Trial · ${Number(ov.lockedCount || 0)} Locked</div>
+          </div>
+          <div class="own-kpi-card">
+            <div class="own-kpi-label">Page Views (${ownerAnalyticsDays}d)</div>
+            <div class="own-kpi-val" style="color:#0066cc;">${Number(ov.totalViewsPeriod || 0).toLocaleString('en-KE')}</div>
+            <div class="own-kpi-sub">All-time views: <strong>${Number(ov.totalViewsAllTime || 0).toLocaleString('en-KE')}</strong></div>
+          </div>
+          <div class="own-kpi-card">
+            <div class="own-kpi-label">Customer Leads (${ownerAnalyticsDays}d)</div>
+            <div class="own-kpi-val" style="color:#ea580c;">${Number(ov.totalLeadsPeriod || 0).toLocaleString('en-KE')}</div>
+            <div class="own-kpi-sub">Conversion: <strong>${ov.leadConversionPct || 0}%</strong> · All-time: ${Number(ov.totalLeadsAllTime || 0).toLocaleString('en-KE')}</div>
+          </div>
+          <div class="own-kpi-card">
+            <div class="own-kpi-label">Booking Requests</div>
+            <div class="own-kpi-val" style="color:#16a34a;">${Number(bk.total || 0).toLocaleString('en-KE')}</div>
+            <div class="own-kpi-sub">Confirmed val: <strong>KES ${Math.round(Number(bk.confirmedKES || 0)).toLocaleString('en-KE')}</strong></div>
+          </div>
+        </div>
+
+        <!-- DAILY CHART & CHANNEL BREAKDOWN -->
+        <div class="own-two-col">
+          <div class="card-stack" style="margin-bottom:0;">
+            <h3 style="margin:0 0 0.65rem; font-size:1rem; color:var(--primary);">📊 Daily Views &amp; Leads (${ownerAnalyticsDays}d)</h3>
+            ${renderOwnerSvgChart(data.dailySeries)}
+          </div>
+
+          <div class="card-stack" style="margin-bottom:0;">
+            <h3 style="margin:0 0 0.65rem; font-size:1rem; color:var(--primary);">🎯 How Customers Contact You (${ownerAnalyticsDays}d)</h3>
+            <div class="own-bars">
+              ${channels.map(ch => {
+                const pct = Math.round((ch.val / maxChan) * 100);
+                return `
+                  <div>
+                    <div class="own-bar-head"><span>${escapeHtml(ch.label)}</span><strong>${Number(ch.val).toLocaleString('en-KE')}</strong></div>
+                    <div class="own-bar-track"><div class="own-bar-fill" style="width:${pct}%; background:${ch.color};"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- BOOKINGS & SMS WALLET HEALTH -->
+        <div class="card-stack" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+          <div style="font-size:0.88rem; color:#334155;">
+            <strong style="color:var(--primary);">📅 Bookings Summary:</strong>
+            ${Number(bk.pending || 0)} Pending · ${Number(bk.confirmed || 0)} Confirmed · ${Number(bk.completed || 0)} Completed
+            (Total requested: <strong>KES ${Math.round(Number(bk.estimatedKES || 0)).toLocaleString('en-KE')}</strong>)
+          </div>
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; font-size:0.88rem;">
+            <span>
+              <strong>📲 SMS Wallet:</strong> KES ${Number(wl.balanceKES || 0).toFixed(2)} (~${Number(wl.estSmsLeft || 0)} SMS left)
+            </span>
+            ${wl.lowBalance ? `<button type="button" class="btn-booking btn-sm" onclick="openWalletTopUpModal()">⚠ Low Balance — Top Up</button>` : ''}
+          </div>
+        </div>
+
+        <!-- PER-BUSINESS HEALTH SCORE & ACTIONABLE TIPS -->
+        <h3 style="font-size:1.15rem; color:var(--primary); margin:1.25rem 0 0.75rem;">🏥 Business-by-Business Page Health</h3>
+        ${businesses.map(b => {
+          const pm = b.period || {};
+          const am = b.allTime || {};
+          const sc = Number(b.healthScore || 0);
+          const ringCls = sc >= 85 ? 'excellent' : sc >= 65 ? 'good' : sc >= 45 ? 'fair' : 'low';
+          const standingBadge = b.standingStatus === 'locked'
+            ? '<span class="badge-rejected">🔒 Locked — Renew Required</span>'
+            : b.standingStatus === 'trial'
+              ? `<span class="badge-amber">⏳ Free Trial (${b.daysRemaining ?? '?'}d left)</span>`
+              : b.standingStatus === 'renewal_due'
+                ? `<span class="badge-amber">⚠ Renewal Due (${b.daysRemaining ?? '?'}d left)</span>`
+                : '<span class="badge-green">✅ Active &amp; Live</span>';
+
+          const tips = Array.isArray(b.missingTips) ? b.missingTips : [];
+          const roiHtml = b.standingStatus === 'locked'
+            ? `<div class="own-roi-line locked">🔒 <strong>Your Call, WhatsApp &amp; Booking buttons are currently paused.</strong> This page has received ${Number(am.views || 0).toLocaleString('en-KE')} all-time views. <button type="button" class="btn-pay btn-sm" style="margin-left:6px;" onclick="openPayModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">Renew for KES ${Number(b.annualPriceKES || 2000).toLocaleString('en-KE')}/yr</button></div>`
+            : `<div class="own-roi-line">💡 In the last <strong>${ownerAnalyticsDays} days</strong>, customers found <strong>${escapeHtml(b.name)}</strong> <strong>${Number(pm.views || 0).toLocaleString('en-KE')} times</strong> and tapped to contact or book you <strong>${Number(pm.leads || 0).toLocaleString('en-KE')} times</strong>.</div>`;
+
+          return `
+            <div class="own-health-card">
+              <div class="own-health-top">
+                <div class="own-score-wrap">
+                  <div class="own-score-ring ${ringCls}">
+                    <strong>${sc}</strong>
+                    <span>/100</span>
+                  </div>
+                  <div>
+                    <h4 style="margin:0; font-size:1.1rem; color:var(--primary);">${escapeHtml(b.name)}</h4>
+                    <p style="margin:2px 0 4px; font-size:0.84rem; color:#64748b;">${escapeHtml(b.nicheDisplay)} · ${escapeHtml(b.locationDisplay)} · Health: <strong>${escapeHtml(b.healthGrade)}</strong></p>
+                    ${standingBadge}
+                  </div>
+                </div>
+                <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                  <a href="${escapeHtml(safeOwnerHref(b.liveUrl))}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">🌐 View Live ↗</a>
+                  <a href="${escapeHtml(safeOwnerHref(b.editUrl))}" class="btn btn-sm">✏️ Edit</a>
+                  <a href="${escapeHtml(safeOwnerHref(b.bookingUrl))}" class="btn-booking btn-sm">📅 Bookings</a>
+                </div>
+              </div>
+
+              <div class="own-metrics-grid">
+                <div class="own-metric-chip"><strong>${Number(pm.views || 0).toLocaleString('en-KE')}</strong><span>Views (${ownerAnalyticsDays}d)</span></div>
+                <div class="own-metric-chip"><strong>${Number(am.views || 0).toLocaleString('en-KE')}</strong><span>All-Time</span></div>
+                <div class="own-metric-chip"><strong>${Number(pm.callClicks || 0).toLocaleString('en-KE')}</strong><span>Calls</span></div>
+                <div class="own-metric-chip"><strong>${Number(pm.whatsappClicks || 0).toLocaleString('en-KE')}</strong><span>WhatsApp</span></div>
+                <div class="own-metric-chip"><strong>${Number(pm.mapClicks || 0).toLocaleString('en-KE')}</strong><span>Map Pins</span></div>
+                <div class="own-metric-chip"><strong>${Number(pm.bookClicks || 0).toLocaleString('en-KE')}</strong><span>Book Clicks</span></div>
+                <div class="own-metric-chip"><strong>${Number(pm.chatOpens || 0).toLocaleString('en-KE')}</strong><span>AI Chats</span></div>
+                <div class="own-metric-chip lead"><strong>${Number(pm.leads || 0).toLocaleString('en-KE')}</strong><span>Total Leads</span></div>
+                <div class="own-metric-chip"><strong>${Number(b.bookingsCount || 0).toLocaleString('en-KE')}</strong><span>Bookings</span></div>
+              </div>
+
+              ${tips.length > 0 ? `
+                <div class="own-tips-box">
+                  <strong style="font-size:0.84rem; color:var(--primary); display:block; margin-bottom:0.35rem;">🚀 Quick Ways to Boost Your Score &amp; Customer Trust:</strong>
+                  ${tips.map(t => `
+                    <div class="own-tip-item">
+                      <span><strong style="color:#16a34a;">+${Number(t.points || 0)} pts</strong> · ${escapeHtml(t.tip)}</span>
+                      ${t.url
+                        ? `<a href="${escapeHtml(safeOwnerHref(t.url))}" class="btn-outline btn-sm">Fix Now →</a>`
+                        : `<button type="button" class="btn-pay btn-sm" onclick="openPayModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">Renew Now</button>`}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="own-tips-box" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534; font-size:0.86rem; font-weight:600;">
+                  🌟 Excellent! All major health checkpoints for this business page are complete.
+                </div>
+              `}
+
+              ${roiHtml}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function hydrateListingMiniHealth() {
+      if (!cachedOwnerAnalytics || !Array.isArray(cachedOwnerAnalytics.businesses)) return;
+      cachedOwnerAnalytics.businesses.forEach(b => {
+        const el = document.getElementById('miniHealth_' + b.entityKey);
+        if (!el) return;
+        const sc = Number(b.healthScore || 0);
+        const cls = sc >= 85 ? 'badge-green' : sc >= 65 ? 'badge-blue' : sc >= 45 ? 'badge-amber' : 'badge-rejected';
+        const views = Number((b.period && b.period.views) || 0);
+        const leads = Number((b.period && b.period.leads) || 0);
+        el.innerHTML = `
+          <span class="${cls}">🏥 Health: ${sc}/100</span>
+          <span class="badge-blue">👁️ ${views} views (${ownerAnalyticsDays}d)</span>
+          <span class="badge-orange">🔥 ${leads} leads</span>
+          <button type="button" class="btn-outline btn-sm" style="padding:0.15rem 0.55rem; font-size:0.75rem;" onclick="switchOwnerTab('analytics')">Full Analytics →</button>
+        `;
+      });
+    }
+
+    async function loadOwnerAnalytics(days = ownerAnalyticsDays, silent = false) {
+      ownerAnalyticsDays = Number(days) || 30;
+      ownerAnalyticsLoading = true;
+      const container = document.getElementById('ownerAnalyticsContainer');
+      if (container && !silent) {
+        container.innerHTML = `
+          <div class="card-stack" style="text-align:center; padding:2rem; color:#64748b;">
+            Loading Page Health &amp; Analytics (${ownerAnalyticsDays}d)...
+          </div>
+        `;
+      }
+
+      try {
+        const fn = functions.httpsCallable('ownerGetAnalytics');
+        const res = await fn({ days: ownerAnalyticsDays });
+        const data = res && res.data ? res.data : null;
+        if (!data || !data.success) throw new Error('Empty analytics response');
+        cachedOwnerAnalytics = data;
+        renderOwnerAnalyticsView(data);
+        hydrateListingMiniHealth();
+      } catch (err) {
+        console.warn('loadOwnerAnalytics error:', err);
+        if (container && !silent) {
+          container.innerHTML = `
+            <div class="card-stack">
+              <p style="color:#b91c1c; margin-bottom:0.75rem;">Could not load analytics: ${escapeHtml(err && err.message ? err.message : err)}</p>
+              <button type="button" class="btn-outline btn-sm" onclick="loadOwnerAnalytics(${ownerAnalyticsDays}, false)">Retry</button>
+            </div>
+          `;
+        }
+      } finally {
+        ownerAnalyticsLoading = false;
+      }
     }
 
     async function loadMyClaims(uid) {
@@ -844,6 +1249,7 @@
 
       renderStatusBanner(cachedListings);
       renderListings(cachedListings);
+      hydrateListingMiniHealth();
     }
 
     async function loadWalletAndStatement(uid) {
@@ -1261,6 +1667,7 @@
         const statusColor = standing.isLocked ? '#b91c1c' : (standing.mode === 'trial' ? '#b45309' : '#15803d');
         const lid = listing.id || listing.slug;
         const slug = listing.slug || lid;
+        const entityKey = listing.isBusiness ? `biz__${lid}` : `dir__${listing.directoryId}__${lid}`;
         const bookingItemsCount = Array.isArray(listing.bookingItems) ? listing.bookingItems.length : 0;
         const setup = computeSetupProgress(listing);
         const livePageUrl = `https://kedirectory.co.ke/${encodeURIComponent(listing.directorySlug || listing.directoryId)}/${encodeURIComponent(slug)}/`;
@@ -1312,6 +1719,7 @@
                 <p>${sublineText}</p>
                 <p style="margin-top: 4px; font-weight: 700; color: ${statusColor};">${escapeHtml(standing.label)}</p>
                 <div style="margin-top: 6px;">${badgesHtml}</div>
+                <div class="biz-mini-health" id="miniHealth_${escapeHtml(entityKey)}"></div>
               </div>
             </div>
           </div>
