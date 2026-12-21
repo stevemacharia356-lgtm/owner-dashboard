@@ -110,6 +110,8 @@
     .btn-pay:hover { background: #15803d; }
     .btn-booking { background: var(--booking); color: white; border: none; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
     .btn-booking:hover { background: #c2410c; }
+    .btn-share { background: #eff6ff; color: #0066cc; border: 1px solid #bfdbfe; padding: 0.65rem 1.05rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
+    .btn-share:hover { background: #dbeafe; }
     .btn-danger { background: #dc2626; color: white; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.05rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
@@ -165,6 +167,22 @@
     .own-roi-line { margin-top: 0.75rem; font-size: 0.85rem; color: #334155; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.6rem 0.85rem; border-radius: 8px; }
     .own-roi-line.locked { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
 
+    /* Quick Share & Link Modal */
+    .share-url-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.35rem; }
+    .share-url-box { flex: 1; min-width: 0; padding: 0.55rem 0.7rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem; color: var(--primary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .share-section { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; margin-top: 0.85rem; }
+    .share-section-title { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.35rem; }
+    .share-social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.55rem; }
+    .share-social-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.58rem 0.75rem; border-radius: 8px; font-size: 0.83rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: opacity 0.15s; }
+    .share-social-btn:hover { opacity: 0.9; }
+    .share-wa { background: #16a34a; color: white; }
+    .share-fb { background: #1877f2; color: white; }
+    .share-x { background: #0f172a; color: white; }
+    .share-ig { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+    .share-guide-steps { margin: 0.45rem 0 0.65rem 1.1rem; font-size: 0.82rem; color: #475569; line-height: 1.5; }
+    .share-code-box { background: #0f172a; color: #e2e8f0; padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.76rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 0.4rem 0 0.55rem; }
+    .share-toast { margin-top: 0.6rem; font-size: 0.82rem; font-weight: 700; color: #15803d; min-height: 1.1rem; }
+
     .selected-items-box { margin-top: 0.85rem; padding: 0.75rem 0.9rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; }
     .selected-items-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem; }
     .selected-item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px dashed #fed7aa; font-size: 0.88rem; }
@@ -182,7 +200,7 @@
     #loading { text-align: center; padding: 4rem; font-size: 1.05rem; color: #64748b; }
 
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; box-sizing: border-box; }
-    .modal { background: white; padding: 1.75rem; border-radius: 16px; max-width: 470px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); max-height: 92vh; overflow-y: auto; }
+    .modal { background: white; padding: 1.65rem; border-radius: 16px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin-top: 0; color: var(--primary); font-size: 1.25rem; }
     .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
     .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0; gap: 10px; font-size: 0.92rem; }
@@ -214,6 +232,7 @@
     }
     @media (max-width: 380px) {
       .own-kpi-grid { grid-template-columns: 1fr; }
+      .share-social-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -464,6 +483,81 @@
       </div>
     </div>
   </div>
+
+  <!-- Quick Share & Link My Page Modal -->
+  <div class="modal-overlay" id="shareModal" onclick="if (event.target === this) closeShareModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+        <div>
+          <h3>📤 Share &amp; Link My Page</h3>
+          <p id="shareModalBizName" style="font-weight:700; color:var(--accent); font-size:0.95rem; margin-top:2px;"></p>
+        </div>
+        <button type="button" class="btn-outline btn-sm" onclick="closeShareModal()" aria-label="Close share modal">✕</button>
+      </div>
+
+      <p style="font-size:0.84rem; color:#64748b; margin-top:0.35rem;">
+        Paste your Kedirectory link on Google Maps, social media, or your website. Every visit and click is tracked automatically in <strong>Page Health &amp; Analytics</strong>.
+      </p>
+
+      <!-- Live URL Copy -->
+      <div style="margin-top:0.85rem;">
+        <strong style="font-size:0.82rem; color:var(--primary);">Your Live Kedirectory Link</strong>
+        <div class="share-url-row">
+          <div id="shareLiveUrlText" class="share-url-box"></div>
+          <button type="button" class="btn btn-sm" onclick="copyShareField('live', this)">Copy</button>
+        </div>
+      </div>
+
+      <!-- Optional Booking Anchor URL -->
+      <div id="shareBookingLinkWrap" style="margin-top:0.7rem; display:none;">
+        <strong style="font-size:0.82rem; color:#9a3412;">Direct Prices &amp; Online Booking Link</strong>
+        <div class="share-url-row">
+          <div id="shareBookingUrlText" class="share-url-box"></div>
+          <button type="button" class="btn-booking btn-sm" onclick="copyShareField('booking', this)">Copy</button>
+        </div>
+      </div>
+
+      <!-- Native Device Share (mobile phones) -->
+      <button type="button" id="shareNativeBtn" class="btn" style="width:100%; margin-top:0.85rem; display:none;" onclick="nativeShareBusiness()">
+        📲 Share from My Phone (WhatsApp, IG, SMS...)
+      </button>
+
+      <!-- Social Media Quick Share -->
+      <div class="share-section">
+        <div class="share-section-title">📱 Share on Social Media</div>
+        <div class="share-social-grid">
+          <a id="shareWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-social-btn share-wa">💬 WhatsApp</a>
+          <a id="shareFbBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-social-btn share-fb">f Facebook</a>
+          <a id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-social-btn share-x">𝕏 Share on X</a>
+          <button type="button" class="share-social-btn share-ig" onclick="copyShareField('bio', this)">📸 Copy IG / TikTok Bio</button>
+        </div>
+      </div>
+
+      <!-- Google Maps / Google Business Profile -->
+      <div class="share-section">
+        <div class="share-section-title">📍 Link on Google Maps / Google Business Profile</div>
+        <ol class="share-guide-steps">
+          <li>Tap <strong>Copy Link</strong> above (or Copy Booking Link for your menu/prices).</li>
+          <li>Open your <strong>Google Business Profile</strong> &rarr; <strong>Edit profile</strong>.</li>
+          <li>Paste under <strong>Website</strong>, <strong>Social profiles</strong>, or <strong>Booking / Menu link</strong> and save.</li>
+        </ol>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-sm" onclick="copyShareField('maps', this)">Copy Link for Google Maps</button>
+          <a href="https://business.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Open Google Business Profile ↗</a>
+        </div>
+      </div>
+
+      <!-- Link on Your Own Website -->
+      <div class="share-section">
+        <div class="share-section-title">🌐 Add to Your Own Website</div>
+        <p style="font-size:0.8rem; color:#475569;">Copy this clean HTML snippet to link your website to your verified Kedirectory page:</p>
+        <div id="shareHtmlSnippet" class="share-code-box"></div>
+        <button type="button" class="btn-outline btn-sm" onclick="copyShareField('html', this)">Copy Website Button Code</button>
+      </div>
+
+      <div id="shareFeedbackToast" class="share-toast" role="status"></div>
+    </div>
+  </div>
 <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
@@ -497,6 +591,7 @@
     let ownerAnalyticsDays = 30;
     let cachedOwnerAnalytics = null;
     let ownerAnalyticsLoading = false;
+    let activeSharePayload = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -511,6 +606,132 @@
       const s = String(raw || '').trim();
       if (!s || /^(javascript|data|vbscript):/i.test(s)) return '#';
       return s;
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) resolve();
+          else reject(new Error('Copy failed'));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function openShareModal(directoryId, listingId) {
+      const listing = cachedListings.find(l => l.directoryId === directoryId && (l.id === listingId || l.slug === listingId));
+      const analyticsItem = cachedOwnerAnalytics && Array.isArray(cachedOwnerAnalytics.businesses)
+        ? cachedOwnerAnalytics.businesses.find(b => b.directoryId === directoryId && b.targetId === listingId)
+        : null;
+
+      if (!listing && !analyticsItem) return;
+
+      const name = (listing && listing.name) || (analyticsItem && analyticsItem.name) || 'My Business';
+      const slug = (listing && (listing.slug || listing.id)) || (analyticsItem && analyticsItem.targetId) || '';
+      const dirSlug = (listing && (listing.directorySlug || listing.directoryId)) || '';
+      const liveUrl = (analyticsItem && analyticsItem.liveUrl)
+        ? analyticsItem.liveUrl
+        : `https://kedirectory.co.ke/${encodeURIComponent(dirSlug)}/${encodeURIComponent(slug)}/`;
+      const bookingsEnabled = Boolean(listing && listing.bookingsEnabled === true);
+      const bookingUrl = bookingsEnabled ? `${liveUrl}#booking_showcase` : '';
+      const labelContext = (listing && listing.directoryName)
+        ? listing.directoryName
+        : `${(analyticsItem && analyticsItem.nicheDisplay) || 'Business'} in ${(analyticsItem && analyticsItem.locationDisplay) || 'Kenya'}`;
+
+      const shareMsg = `Find ${name} (${labelContext}) on Kedirectory — view photos, directions, prices, and direct contacts: ${liveUrl}`;
+      const bioText = `📍 ${name} — ${labelContext}\nPhotos, directions & contacts 👇\n${liveUrl}`;
+      const anchorText = `${name} — ${labelContext} on Kedirectory`;
+      const htmlSnippet = `<a href="${liveUrl}" target="_blank" rel="noopener">${escapeHtml(anchorText)}</a>`;
+
+      activeSharePayload = {
+        name,
+        liveUrl,
+        bookingUrl,
+        maps: bookingUrl ? liveUrl : liveUrl,
+        bio: bioText,
+        html: htmlSnippet,
+        shareMsg
+      };
+
+      document.getElementById('shareModalBizName').textContent = `${name} (${labelContext})`;
+      document.getElementById('shareLiveUrlText').textContent = liveUrl;
+
+      const bookingWrap = document.getElementById('shareBookingLinkWrap');
+      if (bookingsEnabled) {
+        document.getElementById('shareBookingUrlText').textContent = bookingUrl;
+        bookingWrap.style.display = 'block';
+      } else {
+        bookingWrap.style.display = 'none';
+      }
+
+      document.getElementById('shareWaBtn').href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
+      document.getElementById('shareFbBtn').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveUrl)}`;
+      document.getElementById('shareXBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out ${name} (${labelContext}) on Kedirectory:`)}&url=${encodeURIComponent(liveUrl)}`;
+      document.getElementById('shareHtmlSnippet').textContent = htmlSnippet;
+      document.getElementById('shareFeedbackToast').textContent = '';
+
+      const nativeBtn = document.getElementById('shareNativeBtn');
+      nativeBtn.style.display = typeof navigator.share === 'function' ? 'inline-block' : 'none';
+
+      document.getElementById('shareModal').style.display = 'flex';
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').style.display = 'none';
+      activeSharePayload = null;
+    }
+
+    function copyShareField(kind, btnEl) {
+      if (!activeSharePayload) return;
+      let val = activeSharePayload.liveUrl;
+      let label = 'Live link copied! Ready to paste.';
+      if (kind === 'booking') {
+        val = activeSharePayload.bookingUrl || activeSharePayload.liveUrl;
+        label = 'Booking & prices link copied! Paste in Google Business Profile or WhatsApp.';
+      } else if (kind === 'maps') {
+        val = activeSharePayload.liveUrl;
+        label = 'Link copied for Google Maps / Google Business Profile!';
+      } else if (kind === 'bio') {
+        val = activeSharePayload.bio;
+        label = 'Instagram / TikTok bio text copied!';
+      } else if (kind === 'html') {
+        val = activeSharePayload.html;
+        label = 'Keyword-rich HTML link copied! Paste on your website.';
+      }
+
+      const toast = document.getElementById('shareFeedbackToast');
+      copyTextSafe(val).then(() => {
+        if (toast) toast.textContent = '✅ ' + label;
+        if (btnEl) {
+          const old = btnEl.textContent;
+          btnEl.textContent = 'Copied!';
+          setTimeout(() => { btnEl.textContent = old; }, 1800);
+        }
+      }).catch(() => {
+        window.prompt('Copy this:', val);
+      });
+    }
+
+    function nativeShareBusiness() {
+      if (!activeSharePayload || typeof navigator.share !== 'function') return;
+      navigator.share({
+        title: activeSharePayload.name,
+        text: activeSharePayload.shareMsg,
+        url: activeSharePayload.liveUrl
+      }).catch(() => {});
     }
 
     function formatNotifTime(val) {
@@ -645,7 +866,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeOwnerAlertsDrawer();
+      if (e.key === 'Escape') {
+        closeOwnerAlertsDrawer();
+        closeShareModal();
+      }
     });
 
     function getListingStanding(listing) {
@@ -1002,6 +1226,7 @@
                   </div>
                 </div>
                 <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                  <button type="button" class="btn-share btn-sm" onclick="openShareModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">📤 Share &amp; Link</button>
                   <a href="${escapeHtml(safeOwnerHref(b.liveUrl))}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">🌐 View Live ↗</a>
                   <a href="${escapeHtml(safeOwnerHref(b.editUrl))}" class="btn btn-sm">✏️ Edit</a>
                   <a href="${escapeHtml(safeOwnerHref(b.bookingUrl))}" class="btn-booking btn-sm">📅 Bookings</a>
@@ -1744,6 +1969,7 @@
 
           <div class="biz-card-actions">
             <a href="${primaryCtaHref}" class="btn">${primaryCtaLabel}</a>
+            <button type="button" class="btn-share" onclick="openShareModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">📤 Share &amp; Link</button>
             <a href="${bookingPageUrl}" class="btn-booking">📅 Booking Page</a>
             <a href="${livePageUrl}" target="_blank" class="btn-outline">🌐 View Live Page ↗</a>
             ${payButtonHtml}
