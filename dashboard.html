@@ -124,6 +124,7 @@
     .badge-green { display: inline-block; background: #dcfce7; color: #15803d; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-amber { display: inline-block; background: #fef3c7; color: #92400e; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-blue { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .badge-teal { display: inline-block; background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-gray { display: inline-block; background: #e2e8f0; color: #475569; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-orange { display: inline-block; background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
 
@@ -274,7 +275,7 @@
       <div id="trialBanner" class="status-banner trial" style="display: none;"></div>
       <div id="noWalletBookingBanner" class="status-banner locked" style="display: none;"></div>
 
-      <!-- SMS Wallet Strip -->
+      <!-- SMS Wallet Summary Strip -->
       <div class="wallet-strip">
         <div class="wallet-strip-top">
           <div class="wallet-strip-metrics">
@@ -297,7 +298,7 @@
           </div>
         </div>
         <div class="wallet-strip-note">
-          Used only for instant SMS alerts when customers send or receive booking updates. Your business page &amp; AI Assistant are always free.
+          Used only for instant SMS alerts when customers send or receive order/booking updates. Your business page, online shop &amp; AI Assistant are always free.
         </div>
       </div>
 
@@ -305,7 +306,7 @@
       <div class="tabs-bar">
         <button type="button" class="tab-btn active" id="tabBtnListings" onclick="switchOwnerTab('listings')">🏢 My Businesses</button>
         <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchOwnerTab('analytics')">📈 Page Health &amp; Analytics</button>
-        <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">📅 Customer Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
+        <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">🛍️ Orders &amp; Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
         <button type="button" class="tab-btn" id="tabBtnWallet" onclick="switchOwnerTab('wallet')">💳 SMS Wallet &amp; Statement</button>
       </div>
 
@@ -315,7 +316,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
           <div>
             <h2 style="font-size: 1.35rem; color: var(--primary);">My Businesses</h2>
-            <p style="font-size: 0.88rem; color: #64748b;">Follow the 4 simple steps below each business to get your page 100% ready for customers.</p>
+            <p style="font-size: 0.88rem; color: #64748b;">Follow the 4 simple steps below each business to get your page &amp; online shop 100% ready for customers.</p>
           </div>
           <a href="create-listing.html" class="btn">+ Create Business Page</a>
         </div>
@@ -331,10 +332,10 @@
         </div>
       </div>
 
-      <!-- TAB 3: BOOKINGS -->
+      <!-- TAB 3: ORDERS & BOOKINGS -->
       <div id="tabBookings" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
-          <h2 style="font-size: 1.35rem; color: var(--primary);">Customer Bookings</h2>
+          <h2 style="font-size: 1.35rem; color: var(--primary);">Customer Orders &amp; Bookings</h2>
           <button type="button" class="btn-outline btn-sm" onclick="refreshBookingsAndWallet()">↻ Refresh</button>
         </div>
         <div class="filter-pills" id="bookingFiltersBar"></div>
@@ -347,7 +348,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
             <div>
               <h2 style="font-size:1.35rem; color:var(--primary); margin-bottom:0.25rem;">SMS Alert Wallet</h2>
-              <p style="color:#64748b; font-size:0.9rem;">Prepaid SMS credits are used only when booking alerts are texted to you and your customers. AI Chat remains free.</p>
+              <p style="color:#64748b; font-size:0.9rem;">Prepaid SMS credits are used only when order or booking alerts are texted to you and your customers. AI Chat remains free.</p>
             </div>
             <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up via M-Pesa</button>
           </div>
@@ -366,7 +367,7 @@
   <footer>
     <div style="margin-bottom: 1.5rem;">
       <h3>Kedirectory Helpline</h3>
-      <p>Need assistance managing your business listing or subscription?</p>
+      <p>Need assistance managing your business listing, online shop, or subscription?</p>
       <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
     </div>
 
@@ -374,6 +375,7 @@
       <div>© 2026 Kedirectory. All rights reserved.</div>
       <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
         <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/marketplace/" target="_blank">Marketplace ↗</a>
         <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
         <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
         <a href="how-it-works.html" style="color: #38bdf8; font-weight: 600;">How It Works (Owner Guide)</a>
@@ -425,7 +427,7 @@
     <div class="modal">
       <h3>📲 Top Up SMS Wallet</h3>
       <p style="font-size: 0.9rem; color: #64748b; margin-top: 4px;">
-        Send any amount (min KES 10) via M-Pesa so you and your customers receive instant booking SMS alerts.
+        Send any amount (min KES 10) via M-Pesa so you and your customers receive instant order &amp; booking SMS alerts.
       </p>
 
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.85rem;">
@@ -470,7 +472,7 @@
     </div>
   </div>
 
-  <!-- Low Wallet Booking Response Modal -->
+  <!-- Low Wallet Order / Booking Response Modal -->
   <div class="modal-overlay" id="lowWalletBookingModal">
     <div class="modal">
       <h3>⚠️ SMS Wallet Empty</h3>
@@ -496,25 +498,26 @@
       </div>
 
       <p style="font-size:0.84rem; color:#64748b; margin-top:0.35rem;">
-        Paste your Kedirectory link on Google Maps, social media, or your website. Every visit and click is tracked automatically in <strong>Page Health &amp; Analytics</strong>.
+        Paste your Kedirectory link on Google Maps, WhatsApp Status, Instagram, or your website. Every visit and click is tracked automatically in <strong>Page Health &amp; Analytics</strong>.
       </p>
 
-      <!-- Live URL Copy -->
+      <!-- Live Main Page URL Copy -->
       <div style="margin-top:0.85rem;">
-        <strong style="font-size:0.82rem; color:var(--primary);">Your Live Kedirectory Link</strong>
+        <strong style="font-size:0.82rem; color:var(--primary);">Your Main Business Page Link</strong>
         <div class="share-url-row">
           <div id="shareLiveUrlText" class="share-url-box"></div>
           <button type="button" class="btn btn-sm" onclick="copyShareField('live', this)">Copy</button>
         </div>
       </div>
 
-      <!-- Optional Booking Anchor URL -->
+      <!-- Direct Marketplace Shop (#shop) URL Copy -->
       <div id="shareBookingLinkWrap" style="margin-top:0.7rem; display:none;">
-        <strong style="font-size:0.82rem; color:#9a3412;">Direct Prices &amp; Online Booking Link</strong>
+        <strong style="font-size:0.82rem; color:#9a3412;">Direct Marketplace Shop &amp; Prices Link (#shop)</strong>
         <div class="share-url-row">
           <div id="shareBookingUrlText" class="share-url-box"></div>
           <button type="button" class="btn-booking btn-sm" onclick="copyShareField('booking', this)">Copy</button>
         </div>
+        <p style="font-size:0.76rem; color:#64748b; margin-top:3px;">Takes buyers straight to your prices, photos &amp; direct 0%-commission checkout on the same Google-ranked page.</p>
       </div>
 
       <!-- Native Device Share (mobile phones) -->
@@ -537,9 +540,9 @@
       <div class="share-section">
         <div class="share-section-title">📍 Link on Google Maps / Google Business Profile</div>
         <ol class="share-guide-steps">
-          <li>Tap <strong>Copy Link</strong> above (or Copy Booking Link for your menu/prices).</li>
+          <li>Tap <strong>Copy</strong> above (use your <strong>#shop</strong> link to send buyers straight to prices!).</li>
           <li>Open your <strong>Google Business Profile</strong> &rarr; <strong>Edit profile</strong>.</li>
-          <li>Paste under <strong>Website</strong>, <strong>Social profiles</strong>, or <strong>Booking / Menu link</strong> and save.</li>
+          <li>Paste under <strong>Website</strong>, <strong>Social profiles</strong>, or <strong>Menu / Order link</strong> and save.</li>
         </ol>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" class="btn-outline btn-sm" onclick="copyShareField('maps', this)">Copy Link for Google Maps</button>
@@ -646,21 +649,26 @@
         ? analyticsItem.liveUrl
         : `https://kedirectory.co.ke/${encodeURIComponent(dirSlug)}/${encodeURIComponent(slug)}/`;
       const bookingsEnabled = Boolean(listing && listing.bookingsEnabled === true);
-      const bookingUrl = bookingsEnabled ? `${liveUrl}#booking_showcase` : '';
+      const shopUrl = bookingsEnabled ? `${liveUrl}#shop` : '';
+      const primaryShareUrl = shopUrl || liveUrl;
       const labelContext = (listing && listing.directoryName)
         ? listing.directoryName
         : `${(analyticsItem && analyticsItem.nicheDisplay) || 'Business'} in ${(analyticsItem && analyticsItem.locationDisplay) || 'Kenya'}`;
 
-      const shareMsg = `Find ${name} (${labelContext}) on Kedirectory — view photos, directions, prices, and direct contacts: ${liveUrl}`;
-      const bioText = `📍 ${name} — ${labelContext}\nPhotos, directions & contacts 👇\n${liveUrl}`;
+      const shareMsg = bookingsEnabled
+        ? `Check out ${name} (${labelContext}) — see prices, photos & order/book directly with 0% extra fees: ${shopUrl}`
+        : `Find ${name} (${labelContext}) on Kedirectory — view photos, directions, prices, and direct contacts: ${liveUrl}`;
+      const bioText = bookingsEnabled
+        ? `🛍️ ${name} — ${labelContext}\nSee prices, photos & order directly 👇\n${shopUrl}`
+        : `📍 ${name} — ${labelContext}\nPhotos, directions & contacts 👇\n${liveUrl}`;
       const anchorText = `${name} — ${labelContext} on Kedirectory`;
       const htmlSnippet = `<a href="${liveUrl}" target="_blank" rel="noopener">${escapeHtml(anchorText)}</a>`;
 
       activeSharePayload = {
         name,
         liveUrl,
-        bookingUrl,
-        maps: bookingUrl ? liveUrl : liveUrl,
+        bookingUrl: shopUrl,
+        maps: primaryShareUrl,
         bio: bioText,
         html: htmlSnippet,
         shareMsg
@@ -671,15 +679,15 @@
 
       const bookingWrap = document.getElementById('shareBookingLinkWrap');
       if (bookingsEnabled) {
-        document.getElementById('shareBookingUrlText').textContent = bookingUrl;
+        document.getElementById('shareBookingUrlText').textContent = shopUrl;
         bookingWrap.style.display = 'block';
       } else {
         bookingWrap.style.display = 'none';
       }
 
       document.getElementById('shareWaBtn').href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
-      document.getElementById('shareFbBtn').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveUrl)}`;
-      document.getElementById('shareXBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out ${name} (${labelContext}) on Kedirectory:`)}&url=${encodeURIComponent(liveUrl)}`;
+      document.getElementById('shareFbBtn').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(primaryShareUrl)}`;
+      document.getElementById('shareXBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out ${name} (${labelContext}) on Kedirectory:`)}&url=${encodeURIComponent(primaryShareUrl)}`;
       document.getElementById('shareHtmlSnippet').textContent = htmlSnippet;
       document.getElementById('shareFeedbackToast').textContent = '';
 
@@ -697,12 +705,12 @@
     function copyShareField(kind, btnEl) {
       if (!activeSharePayload) return;
       let val = activeSharePayload.liveUrl;
-      let label = 'Live link copied! Ready to paste.';
+      let label = 'Main page link copied! Ready to paste.';
       if (kind === 'booking') {
         val = activeSharePayload.bookingUrl || activeSharePayload.liveUrl;
-        label = 'Booking & prices link copied! Paste in Google Business Profile or WhatsApp.';
+        label = 'Marketplace #shop link copied! Paste on WhatsApp, Instagram, or Google Maps.';
       } else if (kind === 'maps') {
-        val = activeSharePayload.liveUrl;
+        val = activeSharePayload.maps || activeSharePayload.liveUrl;
         label = 'Link copied for Google Maps / Google Business Profile!';
       } else if (kind === 'bio') {
         val = activeSharePayload.bio;
@@ -730,7 +738,7 @@
       navigator.share({
         title: activeSharePayload.name,
         text: activeSharePayload.shareMsg,
-        url: activeSharePayload.liveUrl
+        url: activeSharePayload.bookingUrl || activeSharePayload.liveUrl
       }).catch(() => {});
     }
 
@@ -924,7 +932,7 @@
         { key: 'contacts', label: '1. Contacts & Hours', done: hasContacts, url: `${editBase}&step=1` },
         { key: 'story', label: '2. Story & Info', done: hasStory, url: `${editBase}&step=2` },
         { key: 'photos', label: '3. Business Photos', done: hasPhotos, url: `${editBase}&step=4` },
-        { key: 'bookings', label: '4. Booking Page', done: hasBookings, url: bookingUrl }
+        { key: 'bookings', label: '4. Shop & Prices', done: hasBookings, url: bookingUrl }
       ];
 
       const completedCount = steps.filter(s => s.done).length;
@@ -1043,7 +1051,7 @@
         const lH = (l / maxVal) * chartH;
         const vY = padT + chartH - vH;
         const lY = padT + chartH - lH;
-        const tip = `${d.date}: ${v} views · ${l} leads (${d.callClicks || 0} calls, ${d.whatsappClicks || 0} WA, ${d.bookClicks || 0} book)`;
+        const tip = `${d.date}: ${v} views · ${l} leads (${d.callClicks || 0} calls, ${d.whatsappClicks || 0} WA, ${d.bookClicks || 0} order/book)`;
         const showTick = idx === 0 || idx === series.length - 1 || (series.length > 10 && idx === Math.floor(series.length / 2));
         const tick = showTick
           ? `<text x="${xCenter.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(String(d.date || '').slice(5))}</text>`
@@ -1079,8 +1087,7 @@
       const tip = document.getElementById('ownChartTip');
       if (tip && el) tip.textContent = el.getAttribute('data-tip') || '';
     }
-
-    function renderOwnerAnalyticsView(data) {
+function renderOwnerAnalyticsView(data) {
       const container = document.getElementById('ownerAnalyticsContainer');
       if (!container) return;
 
@@ -1104,7 +1111,7 @@
         { label: 'Phone Call Clicks', val: ov.totalCallsPeriod || 0, color: '#0066cc' },
         { label: 'WhatsApp Clicks', val: ov.totalWhatsappPeriod || 0, color: '#16a34a' },
         { label: 'Google Maps Pins', val: ov.totalMapsPeriod || 0, color: '#0ea5e9' },
-        { label: 'Book Now Clicks', val: ov.totalBookClicksPeriod || 0, color: '#ea580c' },
+        { label: 'Order / Book Now Clicks', val: ov.totalBookClicksPeriod || 0, color: '#ea580c' },
         { label: 'AI Chat Questions Opened', val: ov.totalChatOpensPeriod || 0, color: '#0f172a' },
         { label: 'Website & Social Clicks', val: ov.totalWebsitePeriod || 0, color: '#6366f1' }
       ];
@@ -1117,7 +1124,7 @@
         <div class="own-an-toolbar">
           <div>
             <h2 style="font-size:1.35rem; color:var(--primary); margin:0;">📈 Page Health &amp; Customer Analytics</h2>
-            <p style="font-size:0.86rem; color:#64748b; margin:2px 0 0;">See how customers discover your pages, what leads you receive, and how to boost your Google &amp; AI visibility.</p>
+            <p style="font-size:0.86rem; color:#64748b; margin:2px 0 0;">See how customers discover your pages &amp; Marketplace items, what leads you receive, and how to boost your Google &amp; AI visibility.</p>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
             <div class="own-range-group">
@@ -1147,7 +1154,7 @@
             <div class="own-kpi-sub">Conversion: <strong>${ov.leadConversionPct || 0}%</strong> · All-time: ${Number(ov.totalLeadsAllTime || 0).toLocaleString('en-KE')}</div>
           </div>
           <div class="own-kpi-card">
-            <div class="own-kpi-label">Booking Requests</div>
+            <div class="own-kpi-label">Orders &amp; Bookings</div>
             <div class="own-kpi-val" style="color:#16a34a;">${Number(bk.total || 0).toLocaleString('en-KE')}</div>
             <div class="own-kpi-sub">Confirmed val: <strong>KES ${Math.round(Number(bk.confirmedKES || 0)).toLocaleString('en-KE')}</strong></div>
           </div>
@@ -1176,10 +1183,10 @@
           </div>
         </div>
 
-        <!-- BOOKINGS & SMS WALLET HEALTH -->
+        <!-- ORDERS/BOOKINGS & SMS WALLET HEALTH -->
         <div class="card-stack" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
           <div style="font-size:0.88rem; color:#334155;">
-            <strong style="color:var(--primary);">📅 Bookings Summary:</strong>
+            <strong style="color:var(--primary);">🛍️ Orders &amp; Bookings Summary:</strong>
             ${Number(bk.pending || 0)} Pending · ${Number(bk.confirmed || 0)} Confirmed · ${Number(bk.completed || 0)} Completed
             (Total requested: <strong>KES ${Math.round(Number(bk.estimatedKES || 0)).toLocaleString('en-KE')}</strong>)
           </div>
@@ -1208,8 +1215,8 @@
 
           const tips = Array.isArray(b.missingTips) ? b.missingTips : [];
           const roiHtml = b.standingStatus === 'locked'
-            ? `<div class="own-roi-line locked">🔒 <strong>Your Call, WhatsApp &amp; Booking buttons are currently paused.</strong> This page has received ${Number(am.views || 0).toLocaleString('en-KE')} all-time views. <button type="button" class="btn-pay btn-sm" style="margin-left:6px;" onclick="openPayModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">Renew for KES ${Number(b.annualPriceKES || 2000).toLocaleString('en-KE')}/yr</button></div>`
-            : `<div class="own-roi-line">💡 In the last <strong>${ownerAnalyticsDays} days</strong>, customers found <strong>${escapeHtml(b.name)}</strong> <strong>${Number(pm.views || 0).toLocaleString('en-KE')} times</strong> and tapped to contact or book you <strong>${Number(pm.leads || 0).toLocaleString('en-KE')} times</strong>.</div>`;
+            ? `<div class="own-roi-line locked">🔒 <strong>Your Call, WhatsApp &amp; Order/Booking buttons are currently paused.</strong> This page has received ${Number(am.views || 0).toLocaleString('en-KE')} all-time views. <button type="button" class="btn-pay btn-sm" style="margin-left:6px;" onclick="openPayModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">Renew for KES ${Number(b.annualPriceKES || 2000).toLocaleString('en-KE')}/yr</button></div>`
+            : `<div class="own-roi-line">💡 In the last <strong>${ownerAnalyticsDays} days</strong>, customers found <strong>${escapeHtml(b.name)}</strong> <strong>${Number(pm.views || 0).toLocaleString('en-KE')} times</strong> and tapped to contact or order/book <strong>${Number(pm.leads || 0).toLocaleString('en-KE')} times</strong>.</div>`;
 
           return `
             <div class="own-health-card">
@@ -1229,7 +1236,7 @@
                   <button type="button" class="btn-share btn-sm" onclick="openShareModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">📤 Share &amp; Link</button>
                   <a href="${escapeHtml(safeOwnerHref(b.liveUrl))}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">🌐 View Live ↗</a>
                   <a href="${escapeHtml(safeOwnerHref(b.editUrl))}" class="btn btn-sm">✏️ Edit</a>
-                  <a href="${escapeHtml(safeOwnerHref(b.bookingUrl))}" class="btn-booking btn-sm">📅 Bookings</a>
+                  <a href="${escapeHtml(safeOwnerHref(b.bookingUrl))}" class="btn-booking btn-sm">🛍️ Shop / Booking</a>
                 </div>
               </div>
 
@@ -1239,10 +1246,10 @@
                 <div class="own-metric-chip"><strong>${Number(pm.callClicks || 0).toLocaleString('en-KE')}</strong><span>Calls</span></div>
                 <div class="own-metric-chip"><strong>${Number(pm.whatsappClicks || 0).toLocaleString('en-KE')}</strong><span>WhatsApp</span></div>
                 <div class="own-metric-chip"><strong>${Number(pm.mapClicks || 0).toLocaleString('en-KE')}</strong><span>Map Pins</span></div>
-                <div class="own-metric-chip"><strong>${Number(pm.bookClicks || 0).toLocaleString('en-KE')}</strong><span>Book Clicks</span></div>
+                <div class="own-metric-chip"><strong>${Number(pm.bookClicks || 0).toLocaleString('en-KE')}</strong><span>Shop/Book</span></div>
                 <div class="own-metric-chip"><strong>${Number(pm.chatOpens || 0).toLocaleString('en-KE')}</strong><span>AI Chats</span></div>
                 <div class="own-metric-chip lead"><strong>${Number(pm.leads || 0).toLocaleString('en-KE')}</strong><span>Total Leads</span></div>
-                <div class="own-metric-chip"><strong>${Number(b.bookingsCount || 0).toLocaleString('en-KE')}</strong><span>Bookings</span></div>
+                <div class="own-metric-chip"><strong>${Number(b.bookingsCount || 0).toLocaleString('en-KE')}</strong><span>Orders/Bkgs</span></div>
               </div>
 
               ${tips.length > 0 ? `
@@ -1360,7 +1367,7 @@
         html += `
           <div class="pending-claims-box" style="background:#eff6ff; border-color:#bfdbfe;">
             <h3 style="color:#1e3a8a;">📝 New Business Submission${pendingSubs.length === 1 ? '' : 's'} Pending Review</h3>
-            <p style="font-size:0.86rem; color:#1e40af; margin-bottom:0.5rem;">Our team reviews new business pages within 24 hours. Once approved, full editing (Photos, Owner Story, Bookings &amp; AI updates) unlocks automatically.</p>
+            <p style="font-size:0.86rem; color:#1e40af; margin-bottom:0.5rem;">Our team reviews new business pages within 24 hours. Once approved, full editing (Photos, Owner Story, Online Shop &amp; AI updates) unlocks automatically.</p>
             ${pendingSubs.map(s => {
               const dt = s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-KE') : '';
               return `
@@ -1378,7 +1385,7 @@
         html += `
           <div class="pending-claims-box">
             <h3>⏳ Claim${pendingClaims.length === 1 ? '' : 's'} Pending Approval</h3>
-            <p style="font-size:0.86rem; color:#92400e; margin-bottom:0.5rem;">Our team reviews claims within 24 hours. Once approved, your business will appear below with full editing &amp; booking access.</p>
+            <p style="font-size:0.86rem; color:#92400e; margin-bottom:0.5rem;">Our team reviews claims within 24 hours. Once approved, your business will appear below with full editing, online shop &amp; booking access.</p>
             ${pendingClaims.map(c => {
               const dt = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-KE') : '';
               return `
@@ -1476,8 +1483,7 @@
       renderListings(cachedListings);
       hydrateListingMiniHealth();
     }
-
-    async function loadWalletAndStatement(uid) {
+async function loadWalletAndStatement(uid) {
       try {
         const [wDoc, txSnap, topUpSnap] = await Promise.all([
           db.collection('wallets').doc(uid).get(),
@@ -1561,15 +1567,69 @@
       renderBookingsTab();
     }
 
-    function renderBookingPaymentBadges(b) {
+    function extractOrderFulfillmentBadges(b) {
+      const schema = Array.isArray(b.formSchemaSnapshot) ? b.formSchemaSnapshot : [];
+      const answers = b.nicheAnswers || {};
+      let deliveryVal = '';
+      let areaVal = '';
+      const consumedKeys = new Set();
+
+      for (const f of schema) {
+        const key = f.fieldName || '';
+        const val = answers[key];
+        if (val === undefined || val === null || String(val).trim() === '') continue;
+        const textVal = String(val).trim();
+        const labelL = `${f.label || ''} ${key}`.toLowerCase();
+
+        if (!deliveryVal && /(delivery|pickup|pick-up|fulfill|collection|order.?type|service.?mode|receive|dine.?in|takeaway)/.test(labelL)) {
+          deliveryVal = textVal;
+          consumedKeys.add(key);
+        } else if (!areaVal && /(area|estate|location|town|address|landmark|drop.?off|road|neighbo)/.test(labelL)) {
+          areaVal = textVal;
+          consumedKeys.add(key);
+        }
+      }
+
+      if (!deliveryVal || !areaVal) {
+        Object.keys(answers).forEach(key => {
+          const val = answers[key];
+          if (val === undefined || val === null || String(val).trim() === '') return;
+          const keyL = key.toLowerCase();
+          if (!deliveryVal && /(delivery|pickup|fulfill|order.?type|service.?mode)/.test(keyL)) {
+            deliveryVal = String(val).trim();
+            consumedKeys.add(key);
+          } else if (!areaVal && /(area|estate|location|address|landmark|drop)/.test(keyL)) {
+            areaVal = String(val).trim();
+            consumedKeys.add(key);
+          }
+        });
+      }
+
+      let badgesHtml = '';
+      if (deliveryVal) {
+        const isDel = /deliver|drop|rider|boda|courier/i.test(deliveryVal);
+        const isPick = /pick|collect|walk|on.?site|dine/i.test(deliveryVal);
+        const icon = isDel ? '🚚' : (isPick ? '🏪' : '📦');
+        const cls = isDel ? 'badge-teal' : (isPick ? 'badge-blue' : 'badge-gray');
+        badgesHtml += `<span class="${cls}">${icon} ${escapeHtml(deliveryVal)}</span>`;
+      }
+      if (areaVal) {
+        badgesHtml += `<span class="badge-orange">📍 Area: ${escapeHtml(areaVal)}</span>`;
+      }
+
+      return { badgesHtml, consumedKeys };
+    }
+
+    function renderBookingPaymentBadges(b, extraBadgesHtml = '') {
       const prefMap = {
-        pay_on_arrival: { label: '💵 Pay on Arrival / Delivery', cls: 'badge-gray' },
+        pay_on_arrival: { label: '💵 Pay on Delivery / Arrival', cls: 'badge-gray' },
         pay_after_confirm: { label: '⏳ Pay After I Confirm', cls: 'badge-blue' },
         paid_now: { label: '📱 Customer Marked Paid Now', cls: 'badge-green' }
       };
       const p = prefMap[b.paymentPreference] || prefMap.pay_on_arrival;
 
       let html = `<div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.55rem;">`;
+      html += extraBadgesHtml;
       html += `<span class="${p.cls}">${p.label}</span>`;
       if (b.customerMpesaCode) {
         html += `<span class="badge-green">M-Pesa Ref: ${escapeHtml(b.customerMpesaCode)}</span>`;
@@ -1608,7 +1668,7 @@
       return `
         <div class="selected-items-box">
           <div class="selected-items-head">
-            <strong style="font-size:0.82rem; color:#c2410c; text-transform:uppercase; letter-spacing:0.03em;">Selected Items (${items.length})</strong>
+            <strong style="font-size:0.82rem; color:#c2410c; text-transform:uppercase; letter-spacing:0.03em;">Ordered / Selected Items (${items.length})</strong>
             ${totalKes > 0 ? `<strong style="font-size:0.95rem; color:#9a3412;">Est. Total: KES ${totalKes.toLocaleString('en-KE')}</strong>` : ''}
           </div>
           ${rows}
@@ -1631,9 +1691,9 @@
       if (missedSmsBookings.length > 0 && Number(cachedWallet.balanceKES || 0) < Number(cachedWallet.smsPriceKES || 1)) {
         alertBanner.style.display = 'flex';
         alertBanner.innerHTML = `
-          <span>🔔 <strong>${missedSmsBookings.length} new booking${missedSmsBookings.length === 1 ? '' : 's'} arrived</strong> — but no SMS alert was sent because your wallet is empty.</span>
+          <span>🔔 <strong>${missedSmsBookings.length} new order/booking${missedSmsBookings.length === 1 ? '' : 's'} arrived</strong> — but no SMS alert was sent because your wallet is empty.</span>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn-outline btn-sm" onclick="switchOwnerTab('bookings')">View Bookings</button>
+            <button type="button" class="btn-outline btn-sm" onclick="switchOwnerTab('bookings')">View Orders &amp; Bookings</button>
             <button type="button" class="btn-booking btn-sm" onclick="openWalletTopUpModal()">Top Up Wallet</button>
           </div>
         `;
@@ -1663,8 +1723,8 @@
       if (filtered.length === 0) {
         listContainer.innerHTML = `
           <div class="no-listings">
-            <h3>No ${bookingFilter === 'all' ? '' : bookingFilter + ' '}bookings yet</h3>
-            <p style="color:#64748b; margin-top:0.5rem;">Open your <strong>Booking Page</strong> builder under "My Businesses" to add your menu, rooms, or services and turn ON bookings on kedirectory.co.ke.</p>
+            <h3>No ${bookingFilter === 'all' ? '' : bookingFilter + ' '}orders or bookings yet</h3>
+            <p style="color:#64748b; margin-top:0.5rem;">Open your <strong>Shop &amp; Booking Page</strong> under &ldquo;My Businesses&rdquo; to upload products, menus, rooms, or services (try our AI Magic Catalog Importer!) and appear on the Kedirectory Marketplace.</p>
           </div>
         `;
         return;
@@ -1690,20 +1750,24 @@
         const createdStr = b.createdAt ? new Date(b.createdAt).toLocaleString('en-KE') : '-';
         const schema = Array.isArray(b.formSchemaSnapshot) ? b.formSchemaSnapshot : [];
         const answers = b.nicheAnswers || {};
+        const fulfillment = extractOrderFulfillmentBadges(b);
 
         let answersHtml = '';
         if (schema.length > 0) {
           schema.forEach(f => {
+            if (fulfillment.consumedKeys.has(f.fieldName)) return;
             if (answers[f.fieldName] !== undefined && answers[f.fieldName] !== '') {
               answersHtml += `<div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.35rem 0.65rem; border-radius:8px; font-size:0.86rem;"><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(answers[f.fieldName])}</div>`;
             }
           });
         }
 
-        const payChoiceHtml = renderBookingPaymentBadges(b);
+        const payChoiceHtml = renderBookingPaymentBadges(b, fulfillment.badgesHtml);
         const itemsHtml = renderSelectedItemsHtml(b);
+        const isOrderLike = Array.isArray(b.selectedItems) && b.selectedItems.length > 0;
+        const noun = isOrderLike ? 'order' : 'booking';
         const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
-        const waConfirmText = encodeURIComponent(`Hello ${b.customerName || ''}, your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''} is CONFIRMED. Thank you!`);
+        const waConfirmText = encodeURIComponent(`Hello ${b.customerName || ''}, your ${noun} (${b.bookingRef || ''}) at ${b.businessName || ''}${b.summaryLine ? ` for ${b.summaryLine}` : ''} is CONFIRMED. Thank you!`);
 
         return `
           <div class="card-stack">
@@ -1714,7 +1778,7 @@
                   ${statusBadges[b.status] || statusBadges.pending}
                   <span style="font-size:0.82rem; color:#64748b;">${escapeHtml(createdStr)}</span>
                 </div>
-                <p style="font-size:0.9rem; color:#475569; margin-bottom:0.25rem;"><strong>Listing:</strong> ${escapeHtml(b.businessName || '')}</p>
+                <p style="font-size:0.9rem; color:#475569; margin-bottom:0.25rem;"><strong>Shop / Listing:</strong> ${escapeHtml(b.businessName || '')}</p>
                 <p style="font-size:0.95rem; color:var(--primary); font-weight:600;">
                   👤 ${escapeHtml(b.customerName || '')} ·
                   <a href="tel:${escapeHtml(b.customerPhone || '')}" style="color:var(--accent); text-decoration:none;">📞 ${escapeHtml(b.customerPhoneDisplay || b.customerPhone || '')}</a>
@@ -1756,11 +1820,11 @@
     async function respondToBooking(bookingId, action, skipSms = false, presetReason = null) {
       let declineReason = presetReason || '';
       if (action === 'decline' && presetReason === null) {
-        const r = prompt('Optional reason for declining (or leave blank):', 'Fully booked for this slot');
+        const r = prompt('Optional reason for declining (or leave blank):', 'Out of stock / fully booked right now');
         if (r === null) return;
         declineReason = r.trim();
       } else if (action === 'confirm' && !skipSms) {
-        if (!confirm('Confirm this booking and notify the customer via SMS?')) return;
+        if (!confirm('Confirm this order/booking and notify the customer via SMS?')) return;
       }
 
       try {
@@ -1772,22 +1836,22 @@
           const booking = cachedBookings.find(b => b.id === bookingId);
           pendingBookingActionContext = { bookingId, action, declineReason, booking };
           document.getElementById('lowWalletBookingText').textContent =
-            `${d.message} You can top up your wallet first, update the booking and message the customer for free on WhatsApp, or update the booking without sending an SMS.`;
+            `${d.message} You can top up your wallet first, update the status and message the customer for free on WhatsApp, or update without sending an SMS.`;
           document.getElementById('lowWalletBookingModal').style.display = 'flex';
           return;
         }
 
         if (action === 'confirm') {
-          alert(d.smsSent ? 'Booking confirmed! Confirmation SMS sent to customer.' : 'Booking confirmed!');
+          alert(d.smsSent ? 'Confirmed! Confirmation SMS sent to customer.' : 'Order/booking confirmed!');
         } else if (action === 'decline') {
-          alert(d.smsSent ? 'Booking declined and customer notified via SMS.' : 'Booking declined.');
+          alert(d.smsSent ? 'Declined and customer notified via SMS.' : 'Order/booking declined.');
         } else {
-          alert('Booking marked as completed!');
+          alert('Marked as completed!');
         }
 
         await refreshBookingsAndWallet();
       } catch (err) {
-        alert('Error updating booking: ' + err.message);
+        alert('Error updating status: ' + err.message);
       }
     }
 
@@ -1807,10 +1871,12 @@
       if (!pendingBookingActionContext) return;
       const ctx = pendingBookingActionContext;
       const b = ctx.booking || {};
+      const isOrderLike = Array.isArray(b.selectedItems) && b.selectedItems.length > 0;
+      const noun = isOrderLike ? 'order' : 'booking';
       const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
       const text = ctx.action === 'confirm'
-        ? `Hello ${b.customerName || ''}, your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''} is CONFIRMED. Thank you!`
-        : `Hello ${b.customerName || ''}, sorry we cannot accept your booking (${b.bookingRef || ''}) at ${b.businessName || ''} for ${b.summaryLine || ''}. Please reach out to arrange another time.`;
+        ? `Hello ${b.customerName || ''}, your ${noun} (${b.bookingRef || ''}) at ${b.businessName || ''}${b.summaryLine ? ` for ${b.summaryLine}` : ''} is CONFIRMED. Thank you!`
+        : `Hello ${b.customerName || ''}, sorry we cannot accept your ${noun} (${b.bookingRef || ''}) at ${b.businessName || ''}${b.summaryLine ? ` for ${b.summaryLine}` : ''}. Please reach out to arrange another option.`;
       if (waNum) {
         window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(text)}`, '_blank');
       }
@@ -1843,7 +1909,7 @@
         } else if (hasPendingPayment) {
           textHtml = `<span>⏳ <strong>Payment notification received.</strong> Your listing will unlock as soon as our team verifies your M-Pesa transfer.</span>`;
         } else {
-          textHtml = `<span>🔒 <strong>Your listing is locked.</strong> Direct calls &amp; WhatsApp are paused until your annual plan is active. <a href="how-it-works.html" style="color:inherit; text-decoration:underline;">How it works</a></span>`;
+          textHtml = `<span>🔒 <strong>Your listing is locked.</strong> Direct calls, WhatsApp &amp; Marketplace orders are paused until your annual plan is active. <a href="how-it-works.html" style="color:inherit; text-decoration:underline;">How it works</a></span>`;
         }
 
         const btnHtml = `<button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(firstLocked.directoryId)}', '${escapeHtml(firstLocked.id || firstLocked.slug)}')">Pay Now</button>`;
@@ -1898,14 +1964,18 @@
         const livePageUrl = `https://kedirectory.co.ke/${encodeURIComponent(listing.directorySlug || listing.directoryId)}/${encodeURIComponent(slug)}/`;
         const editPageUrl = `edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
         const bookingPageUrl = `booking-setup.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
+        const cMode = listing.commerceMode || 'booking';
+        const onLabel = cMode === 'order' ? '🛍️ Shop ON' : (cMode === 'both' ? '🛍️ Shop & Bookings ON' : '📅 Bookings ON');
+        const offLabel = cMode === 'order' ? 'Shop OFF' : 'Shop / Bookings OFF';
+        const shopBtnLabel = cMode === 'order' ? '🛍️ Shop & Prices' : (cMode === 'both' ? '🛍️ Shop & Booking' : '🛍️ Shop / Booking');
 
         let badgesHtml = '';
         if (listing.bookingsEnabled) {
-          badgesHtml += `<span class="badge-green" style="margin-right:6px;">📅 Bookings ON</span>`;
+          badgesHtml += `<span class="badge-green" style="margin-right:6px;">${onLabel}</span>`;
         } else {
-          badgesHtml += `<span class="badge-gray" style="margin-right:6px;">Bookings OFF</span>`;
+          badgesHtml += `<span class="badge-gray" style="margin-right:6px;">${offLabel}</span>`;
         }
-        badgesHtml += `<span class="badge-orange">🛍️ ${bookingItemsCount} Bookable Item${bookingItemsCount === 1 ? '' : 's'}</span>`;
+        badgesHtml += `<span class="badge-orange">🛍️ ${bookingItemsCount} Shop Item${bookingItemsCount === 1 ? '' : 's'}</span>`;
 
         if (listing.draft) {
           const cnt = Number(listing.draft.editCount || 1);
@@ -1951,7 +2021,7 @@
 
           <div class="setup-box">
             <div class="setup-head">
-              <strong style="color:var(--primary);">${setup.completedCount === setup.total ? '🌟 Page Setup Complete!' : `Setup Progress: ${setup.completedCount} of ${setup.total} steps done`}</strong>
+              <strong style="color:var(--primary);">${setup.completedCount === setup.total ? '🌟 Page & Shop Setup Complete!' : `Setup Progress: ${setup.completedCount} of ${setup.total} steps done`}</strong>
               <span style="color:#64748b; font-weight:700;">${setup.pct}%</span>
             </div>
             <div class="setup-bar-track">
@@ -1970,7 +2040,7 @@
           <div class="biz-card-actions">
             <a href="${primaryCtaHref}" class="btn">${primaryCtaLabel}</a>
             <button type="button" class="btn-share" onclick="openShareModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">📤 Share &amp; Link</button>
-            <a href="${bookingPageUrl}" class="btn-booking">📅 Booking Page</a>
+            <a href="${bookingPageUrl}" class="btn-booking">${shopBtnLabel}</a>
             <a href="${livePageUrl}" target="_blank" class="btn-outline">🌐 View Live Page ↗</a>
             ${payButtonHtml}
           </div>
