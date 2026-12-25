@@ -298,7 +298,7 @@
           </div>
         </div>
         <div class="wallet-strip-note">
-          Used only for instant SMS alerts when customers send or receive order/booking updates. Your business page, online shop &amp; AI Assistant are always free.
+          New approved accounts start with <strong>20 free welcome SMS alerts</strong> — used only for instant SMS alerts when customers send or receive order/booking updates. Your business page, online shop &amp; AI Assistant are always free.
         </div>
       </div>
 
@@ -382,8 +382,7 @@
       </div>
     </div>
   </footer>
-
-  <!-- Pay to Unlock / Subscribe Modal -->
+<!-- Pay to Unlock / Subscribe Modal -->
   <div class="modal-overlay" id="payModal">
     <div class="modal">
       <h3>💳 Pay for Annual Subscription</h3>
@@ -905,7 +904,7 @@
         if (Number.isFinite(trialMs)) {
           const diffMs = trialMs - nowMs;
           if (diffMs <= 0) {
-            return { isLocked: true, mode: 'locked', label: '🔒 Locked — 14-day free trial ended' };
+            return { isLocked: true, mode: 'locked', label: '🔒 Locked — 45-day free trial ended' };
           }
           const daysLeft = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
           return { isLocked: false, mode: 'trial', daysLeft: daysLeft, label: `⏳ Free Trial — ${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining` };
@@ -1532,7 +1531,7 @@ async function loadWalletAndStatement(uid) {
 
       const stmtBox = document.getElementById('walletStatementContainer');
       if (cachedTransactions.length === 0) {
-        stmtBox.innerHTML = '<p style="color:#64748b;">No wallet transactions yet. Once you top up or receive SMS alerts, every entry appears here.</p>';
+        stmtBox.innerHTML = '<p style="color:#64748b;">No wallet transactions yet. New approved owners start with 20 free welcome SMS alerts, and every top-up or SMS alert appears here.</p>';
         return;
       }
 
@@ -1920,7 +1919,7 @@ async function loadWalletAndStatement(uid) {
       if (trialListings.length > 0) {
         banner.classList.add('trial');
         const firstTrial = trialListings[0];
-        const minDays = Math.min(...trialListings.map(l => l.standing.daysLeft || 14));
+        const minDays = Math.min(...trialListings.map(l => l.standing.daysLeft || 45));
         banner.innerHTML = `
           <span>⏳ <strong>Free Trial Active:</strong> ${minDays} day${minDays === 1 ? '' : 's'} remaining. Ready to activate your 1-year plan now? <a href="how-it-works.html" style="color:#b45309; text-decoration:underline;">How it works</a></span>
           <button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(firstTrial.directoryId)}', '${escapeHtml(firstTrial.id || firstTrial.slug)}')">Pay Now</button>
