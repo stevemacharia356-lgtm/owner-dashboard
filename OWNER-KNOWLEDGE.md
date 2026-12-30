@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.1 (PHASE 7 SYNC: 45-DAY FREE TRIAL & 20 FREE WELCOME SMS ALERTS)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.2 (PHASE 0A COMPLETE: ROBOTS.TXT, NOINDEX, STRICT CSP & HTML NO-CACHE)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim existing listings or create their own new business page on Kedirectory, view their page, monitor page health & visitor analytics, share & link their page and `#shop` Marketplace storefront across Google Maps & social media for external SEO backlinks, import up to 50 products/items with the 3-Way AI Magic Catalog Importer (Photo OCR / POS CSV / WhatsApp Text), choose their Order / Booking / Both commerce mode, manage customer orders & bookings and SMS credits, edit their presence, set up direct manual payment details (0% commission), and configure booking/delivery rules and visual catalogs.
@@ -10,7 +10,8 @@ Vanilla HTML/CSS/JS + Firebase JS SDK v9.23.0 compat (Auth, Firestore, Functions
 LIVE DOMAIN & TARGETS
 - Primary Domain: `owners.kedirectory.co.ke`
 - Fallback URL: `owner-dashboard-d723e.web.app`
-- Hosting Config (`firebase.json`): HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`) + `no-cache, no-store, must-revalidate` on `.js`/`.css`.
+- Crawler Blocking (`robots.txt`): `User-agent: *` / `Disallow: /`
+- Hosting Config (`firebase.json`): HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Robots-Tag: noindex, nofollow`, `Cross-Origin-Opener-Policy: same-origin`, strict `Content-Security-Policy` locking scripts to `'self'`, `'unsafe-inline'`, `https://www.gstatic.com`, `object-src 'none'`, `frame-ancestors 'none'`) + `no-cache, no-store, must-revalidate` on `.js`, `.css`, and `.html` + `*.md` ignored from Hosting deploy.
 
 AUTHENTICATION & ACCOUNT RECOVERY (V2.3 / V2.5)
 Firebase Auth (Email/Password + Forgot Password + Magic Link). Registration is open to anyone; owners can immediately claim an existing listing or submit a new business page via `create-listing.html`, and business editing/shop/booking tools unlock once Admin approves their claim or submission.
@@ -147,9 +148,10 @@ owner-dashboard/
 ├── edit-listing.html — Branded 5-Step Guided Business Editor (`Contacts & Hours → Story & Info → Location & Details` with Google Maps Pin Extractor `→ Photos → Review & Save`) for both `directories` & `businesses`, plus Pay to Unlock modal (default `KES 2,000 / year`)
 ├── booking-setup.html — Branded 4-Step Shop & Booking Page Builder (`getNicheCommerceBlueprint`, `saveListingCommerceMode`, 3-Way AI Magic Catalog Importer `ownerBuildCatalogWithAI` + Preview & Edit Table, photo ranking nudge, In Stock/Out of Stock toggle, `?item={id}#shop` Copy Product Link, `#shop` Copy button, max 50 items, Direct Payments, Rules & Delivery, Live Preview)
 ├── how-it-works.html — Branded Owner guide (Zero-Commission Marketplace, 3-Way AI Catalog Importer, `#shop` links, photo ranking tip, 45-day free trial + 20 free welcome SMS alerts, standard `KES 2,000 / year` M-Pesa payment details)
-├── firebase.json — Hosting config with HTTP security headers
+├── robots.txt — Blocks search engine crawlers (`Disallow: /`)
+├── firebase.json — Hosting config with strict CSP, `X-Robots-Tag: noindex, nofollow`, `COOP: same-origin`, `*.md` ignore, and HTML/JS/CSS no-cache headers
 ├── .firebaserc — Target config
-└── OWNER-KNOWLEDGE.md — This file (V3.1)
+└── OWNER-KNOWLEDGE.md — This file (V3.2)
 
 DEPLOY / PUBLISH
 Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set NODE_OPTIONS=--dns-result-order=ipv4first` if network drops). Hard-refresh (`Ctrl+F5`) after deploy.
