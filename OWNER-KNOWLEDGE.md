@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.5 (PHASE 3B+3C COMPLETE: CALM 5-TAB APP, SME CASHBOOK, 200KB COMPRESSION, STATUS CARD & PLAIN-ENGLISH HOW IT WORKS)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.6 (PHASE 4 COMPLETE: MONTHLY SHOP VALUE REPORT DIGEST)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim existing listings or create their own new business page on Kedirectory, view their page, monitor page health & visitor analytics, share & link their page and `#shop` Marketplace storefront across Google Maps & social media for external SEO backlinks, import up to 50 products/items with the 3-Way AI Magic Catalog Importer (Photo OCR / POS CSV / WhatsApp Text), choose their Order / Booking / Both commerce mode, manage customer orders & bookings and SMS credits, edit their presence, set up direct manual payment details (0% commission), and configure booking/delivery rules and visual catalogs.
@@ -22,6 +22,11 @@ PROGRESSIVE WEB APP (PWA) & SMART OFFLINE SHELL (PHASE 0B — V3.3)
   - Displays a prominent, high-contrast orange/navy **"📲 Install KE Owner App (< 1 MB)"** banner directly below `<header>` (1-tap Android/Chrome `beforeinstallprompt`, automatic 2-step iPhone Safari guide, Chrome menu fallback if clicked before prompt fires, 7-day dismiss `ke_owner_install_dismissed_at`, automatically hidden when already installed in `standalone` mode; verified installed on desktop as `Kedirectory Owner Dashboard`).
   - Displays calm amber top offline banner (`"You are offline — showing saved info. Turn on mobile data or Wi-Fi to load latest updates or send orders."`), pauses live submit/save/AI/payment/order-action buttons (`data-ke-offline-paused="1"`) while keeping navigation and reading unlocked, shows green toast + dispatches `ke-back-online` on reconnect.
 - **All 7 HTML Pages Wired:** `index.html`, `dashboard.html`, `claim.html`, `create-listing.html`, `edit-listing.html`, `booking-setup.html`, and `how-it-works.html` all carry `theme-color: #ea580c`, `apple-mobile-web-app-*`, `manifest.webmanifest`, `icon-192.png`, `apple-touch-icon.png`, and `<script src="/pwa.js"></script>`.
+
+PHASE 4B: MONTHLY "YOUR SHOP VALUE REPORT" DIGEST (V3.6)
+- **`dashboard.html` & `dashboard.js` (`openValueReportModal`, `ownerGetMonthlyValueReport`):**
+  - Added **"📊 Monthly Shop Value Report"** card on the `Today` tab + quick launch button inside **Account & Billing**.
+  - Opens `#valueReportModal` with EAT month switcher (`‹ Prev` / `Next ›`), Page Views, Customer Clicks (Calls, WhatsApp, Maps, Shop), Orders Received, Sales Tracked (Cashbook / Confirmed KES), Approved Reviews ★, 0% commission reminder (`~KES 167/mo`), top actionable suggestion, **💬 Share WhatsApp**, and Android-safe **🖨 Print / PDF** (`triggerPrintHtml`).
 
 PHASE 3B & 3C: CALM 5-TAB APP, SME CASHBOOK, PROMO POSTERS & PLAIN-ENGLISH GUIDE (V3.5)
 - **Calm 5-Tab Owner Dashboard (`dashboard.html` + new external `dashboard.js` + `sw.js` `ke-owner-shell-v2`):**
@@ -170,7 +175,7 @@ AI QUOTA TRACKING
 FOLDER STRUCTURE
 owner-dashboard/
 ├── manifest.webmanifest — KE Owner PWA manifest (`#ea580c`, `start_url: '/dashboard.html'`)
-├── dashboard.js — External JS powering calm 5-tab Owner Dashboard (Today, Business, Marketplace, Orders/Regulars, Money Cashbook, Share, Billing & Alerts)
+├── dashboard.js — External JS powering calm 5-tab Owner Dashboard (Today, Business, Marketplace, Orders/Regulars, Money Cashbook, Monthly Shop Value Report modal w/ WhatsApp & Print, Share, Billing & Alerts)
 ├── sw.js — Network-First Service Worker (`ke-owner-shell-v2`, caches `/dashboard.js`, Stale-While-Revalidate for `how-it-works.html`, offline fallback HTML, bypasses Firebase/Cloud Functions/APIs)
 ├── pwa.js — Owner PWA manager (SW registration, prominent orange/navy `< 1 MB` install bar, calm amber offline banner, button pause, reconnect toast)
 ├── icons/ — Branded PNG app icon set (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`)
@@ -184,7 +189,7 @@ owner-dashboard/
 ├── robots.txt — Blocks search engine crawlers (`Disallow: /`)
 ├── firebase.json — Hosting config with strict CSP (incl. `manifest-src 'self'; worker-src 'self';`), `X-Robots-Tag: noindex, nofollow`, `COOP: same-origin`, `*.md` ignore, `/sw.js` + HTML/JS/CSS no-cache, and `/manifest.webmanifest` content-type
 ├── .firebaserc — Target config
-└── OWNER-KNOWLEDGE.md — This file (V3.5)
+└── OWNER-KNOWLEDGE.md — This file (V3.6)
 
 DEPLOY / PUBLISH
 Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set NODE_OPTIONS=--dns-result-order=ipv4first` if network drops). Hard-refresh (`Ctrl+F5`) after deploy.
