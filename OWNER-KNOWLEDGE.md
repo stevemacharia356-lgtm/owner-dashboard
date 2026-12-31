@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.4 (PHASE 1 COMPLETE: KENYAN PROOFREADING, KEEP-EXACT-SPELLING OVERRIDE & MARKETPLACEITEMS DUAL-READ SYNC)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.5 (PHASE 3B+3C COMPLETE: CALM 5-TAB APP, SME CASHBOOK, 200KB COMPRESSION, STATUS CARD & PLAIN-ENGLISH HOW IT WORKS)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim existing listings or create their own new business page on Kedirectory, view their page, monitor page health & visitor analytics, share & link their page and `#shop` Marketplace storefront across Google Maps & social media for external SEO backlinks, import up to 50 products/items with the 3-Way AI Magic Catalog Importer (Photo OCR / POS CSV / WhatsApp Text), choose their Order / Booking / Both commerce mode, manage customer orders & bookings and SMS credits, edit their presence, set up direct manual payment details (0% commission), and configure booking/delivery rules and visual catalogs.
@@ -16,12 +16,24 @@ LIVE DOMAIN & TARGETS
 PROGRESSIVE WEB APP (PWA) & SMART OFFLINE SHELL (PHASE 0B — V3.3)
 - **Branded PNG Icon Set (`icons/`):** Generated via `sharp` — orange `#ea580c` KE Owner badge with dark navy `OWNER` pill: `icon-192.png` (192×192), `icon-512.png` (512×512), `icon-maskable-512.png` (512×512 full-bleed safe zone), `apple-touch-icon.png` (180×180 opaque iOS icon).
 - **Manifest (`manifest.webmanifest`):** `id: '/owner-app'`, `name: 'Kedirectory Owner Dashboard'`, `short_name: 'KE Owner'`, `start_url: '/dashboard.html'`, `scope: '/'`, `display: 'standalone'`, `orientation: 'portrait-primary'`, `theme_color: '#ea580c'`, `background_color: '#f8fafc'`, referencing `any` + `maskable` icons.
-- **Network-First Service Worker (`sw.js`, cache `'ke-owner-shell-v1'`):** Pre-caches all 7 HTML pages (`index.html`, `dashboard.html`, `claim.html`, `create-listing.html`, `edit-listing.html`, `booking-setup.html`, `how-it-works.html`), `pwa.js`, `manifest.webmanifest`, and `icons/*.png`. Uses Stale-While-Revalidate for `how-it-works.html`, `/icons/`, and `/manifest.webmanifest` (instant zero-data Owner Guide access); uses Network-First with cached-page → `/dashboard.html` / `/index.html` → inline offline fallback HTML (never Chrome's dinosaur) for dynamic pages and `pwa.js`. Explicitly bypasses `/sw.js`, `/__/`, `/api/`, POST requests, and all cross-origin Firebase/Cloud Functions/Firestore calls.
+- **Network-First Service Worker (`sw.js`, cache `'ke-owner-shell-v2'` (also pre-caches `/dashboard.js`)):** Pre-caches all 7 HTML pages (`index.html`, `dashboard.html`, `claim.html`, `create-listing.html`, `edit-listing.html`, `booking-setup.html`, `how-it-works.html`), `pwa.js`, `manifest.webmanifest`, and `icons/*.png`. Uses Stale-While-Revalidate for `how-it-works.html`, `/icons/`, and `/manifest.webmanifest` (instant zero-data Owner Guide access); uses Network-First with cached-page → `/dashboard.html` / `/index.html` → inline offline fallback HTML (never Chrome's dinosaur) for dynamic pages and `pwa.js`. Explicitly bypasses `/sw.js`, `/__/`, `/api/`, POST requests, and all cross-origin Firebase/Cloud Functions/Firestore calls.
 - **Owner PWA & Offline Manager (`pwa.js`):**
   - Registers `/sw.js` across all 7 pages.
   - Displays a prominent, high-contrast orange/navy **"📲 Install KE Owner App (< 1 MB)"** banner directly below `<header>` (1-tap Android/Chrome `beforeinstallprompt`, automatic 2-step iPhone Safari guide, Chrome menu fallback if clicked before prompt fires, 7-day dismiss `ke_owner_install_dismissed_at`, automatically hidden when already installed in `standalone` mode; verified installed on desktop as `Kedirectory Owner Dashboard`).
   - Displays calm amber top offline banner (`"You are offline — showing saved info. Turn on mobile data or Wi-Fi to load latest updates or send orders."`), pauses live submit/save/AI/payment/order-action buttons (`data-ke-offline-paused="1"`) while keeping navigation and reading unlocked, shows green toast + dispatches `ke-back-online` on reconnect.
 - **All 7 HTML Pages Wired:** `index.html`, `dashboard.html`, `claim.html`, `create-listing.html`, `edit-listing.html`, `booking-setup.html`, and `how-it-works.html` all carry `theme-color: #ea580c`, `apple-mobile-web-app-*`, `manifest.webmanifest`, `icon-192.png`, `apple-touch-icon.png`, and `<script src="/pwa.js"></script>`.
+
+PHASE 3B & 3C: CALM 5-TAB APP, SME CASHBOOK, PROMO POSTERS & PLAIN-ENGLISH GUIDE (V3.5)
+- **Calm 5-Tab Owner Dashboard (`dashboard.html` + new external `dashboard.js` + `sw.js` `ke-owner-shell-v2`):**
+  - Fixed mobile 5-tab bottom bar + desktop tab bar (`Today · Business · Marketplace · Orders · Money`), conditional multi-business switcher in header, and **Account & Billing** modal tucked cleanly in top header (KES 2,000/yr plan + single shared SMS Credits Wallet + statement + Top-Up + Owner Guide + Log Out).
+  - **Today:** 3 numbers (`New Orders`, `Money In`, `Clicks 30d`), 1 smart next action card, 4 quick buttons (`+ Sale 5 sec`, `+ Add Item`, `Share #shop`, `Copy M-Pesa`), 1-tap **Price Heartbeat** (`updateMarketplaceItemQuickStatus` `confirm_prices_current`, reading `bookingCatalogUpdatedAt`), and compact **Page Health & Growth** card w/ expandable 7d/30d/90d Analytics.
+  - **Business:** Clean tap-row editing strictly for business profile (no shop clutter) + preserved Share & Link modal, Live Page link & Pay/Renew button.
+  - **Marketplace:** Scalable dual-read catalog (`getEntityMarketplaceItems`), `+ Add / Import`, `Copy #shop`, **`"Ready for Google Search Page!"`** (`seoEligible`) meter, 1-tap `Mark Sold` (restockable vs permanent) / `Out of Stock` / `Back in Stock` / `Drop Price` / `All Prices Current`, and collapsible **`Shop Settings`** (`booking-setup.html?step=1..4`).
+  - **Orders & Regulars:** WhatsApp-simple flow (`New → Confirmed → Paid & Done → Cancelled`), free WhatsApp reply, seller fake-M-Pesa **Scam Shield** warning (`*334#` / M-Pesa App check), `Paid & Done` modal auto-recording idempotently into Money via `ownerCashbookAddEntry`, Android-safe `@media print` receipts, and **`Regulars`** sub-tab (`ownerGetRegulars`) w/ 1-tap WhatsApp Re-Engage.
+  - **Money (Private Kenyan SME Cashbook):** EAT month switcher, `Money In`, `Money Out`, `Est. Profit`, M-Pesa/Cash/Bank breakdown, 5-sec `+ Sale` & `+ Expense` (7 Kenyan categories), secondary **`Deni / Unpaid`** tracker w/ 1-tap `Mark Paid` & WhatsApp reminder, 1-tap WhatsApp/print receipt, formula-safe CSV export (`ownerCashbookExportCsv`), printable monthly statement, and clear non-eTIMS disclaimer.
+- **`booking-setup.html` (Milestone 3C):** Adaptive **~200 KB Canvas photo compression** for 3G/4G uploads, collapsible **`"More pricing options & Google specs"`** (**Bulk Tiers**, **Make-an-Offer** w/ `>= 50%` floor, **Key Specs**), Level 1 / Level 2 (`seoEligible`) progress badges, 1-tap `Mark Sold` / `Out of Stock` / `Back in Stock` / `Drop Price` / `Confirm All Prices Current`, **`?step=1..4`** deep-link support, and **1-tap Vertical WhatsApp Status Promo Card Maker** (`1080×1920` Canvas PNG w/ Download & `navigator.share`).
+- **`edit-listing.html` & `create-listing.html` (Milestone 3C):** Adaptive **~200 KB Canvas photo compression** (Cover & Gallery), calm non-discouraging Two-Tier Completeness tip, 3-Moment Go-Live Flow & **"Works Alongside Your Existing Channels"** reassurance.
+- **`how-it-works.html` (Complete Plain-English Rewrite):** Warm, zero-jargon Kenyan shopkeeper guide explaining why Directory + Marketplace exist, Works Alongside WhatsApp/IG/Jiji/Jumia/Google Maps, what Kedirectory handles automatically, the calm 5-tab app, Scam Shield, 3-Moment start, and exact 45-day trial + 20 free SMS + KES 2,000/yr terms.
 
 PHASE 1 KENYAN PROOFREADING, OVERRIDE & MARKETPLACEITEMS DUAL-READ (V3.4)
 - **`edit-listing.html`:** Tracks `initialProofBaseline` to send changed-field-only `changedKeys` to upgraded Kenyan-aware `sanitizeOwnerInput` (`<= 800ms`, protected Swahili/brand terms & digit/phone/Till/URL lock); adds Step 5 `#keepExactSpellingToggle` (`"Keep my exact spelling"`) checkbox and sets it if owner clicks `"Keep My Exact Spelling"` in `#typoModal`; updates leftover `"14-day free trial"` label to `"45-day free trial"`.
@@ -158,7 +170,8 @@ AI QUOTA TRACKING
 FOLDER STRUCTURE
 owner-dashboard/
 ├── manifest.webmanifest — KE Owner PWA manifest (`#ea580c`, `start_url: '/dashboard.html'`)
-├── sw.js — Network-First Service Worker (`ke-owner-shell-v1`, Stale-While-Revalidate for `how-it-works.html`, offline fallback HTML, bypasses Firebase/Cloud Functions/APIs)
+├── dashboard.js — External JS powering calm 5-tab Owner Dashboard (Today, Business, Marketplace, Orders/Regulars, Money Cashbook, Share, Billing & Alerts)
+├── sw.js — Network-First Service Worker (`ke-owner-shell-v2`, caches `/dashboard.js`, Stale-While-Revalidate for `how-it-works.html`, offline fallback HTML, bypasses Firebase/Cloud Functions/APIs)
 ├── pwa.js — Owner PWA manager (SW registration, prominent orange/navy `< 1 MB` install bar, calm amber offline banner, button pause, reconnect toast)
 ├── icons/ — Branded PNG app icon set (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`)
 ├── index.html — Hardened Login / Registration / Forgot Password / Magic Link / Safe Redirect + PWA tags & `pwa.js`
@@ -171,7 +184,7 @@ owner-dashboard/
 ├── robots.txt — Blocks search engine crawlers (`Disallow: /`)
 ├── firebase.json — Hosting config with strict CSP (incl. `manifest-src 'self'; worker-src 'self';`), `X-Robots-Tag: noindex, nofollow`, `COOP: same-origin`, `*.md` ignore, `/sw.js` + HTML/JS/CSS no-cache, and `/manifest.webmanifest` content-type
 ├── .firebaserc — Target config
-└── OWNER-KNOWLEDGE.md — This file (V3.4)
+└── OWNER-KNOWLEDGE.md — This file (V3.5)
 
 DEPLOY / PUBLISH
 Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set NODE_OPTIONS=--dns-result-order=ipv4first` if network drops). Hard-refresh (`Ctrl+F5`) after deploy.
