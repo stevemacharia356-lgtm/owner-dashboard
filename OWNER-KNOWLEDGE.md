@@ -1,4 +1,4 @@
-# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.3 (PHASE 0B COMPLETE: OWNER PWA, BRANDED PNG ICONS, NETWORK-FIRST SW, PROMINENT INSTALL BANNER & OFFLINE SUPPORT)
+# Knowledge Base — KEDIRECTORY OWNER DASHBOARD V3.4 (PHASE 1 COMPLETE: KENYAN PROOFREADING, KEEP-EXACT-SPELLING OVERRIDE & MARKETPLACEITEMS DUAL-READ SYNC)
 
 PROJECT OVERVIEW
 A dedicated web app for Kenyan Business Owners to claim existing listings or create their own new business page on Kedirectory, view their page, monitor page health & visitor analytics, share & link their page and `#shop` Marketplace storefront across Google Maps & social media for external SEO backlinks, import up to 50 products/items with the 3-Way AI Magic Catalog Importer (Photo OCR / POS CSV / WhatsApp Text), choose their Order / Booking / Both commerce mode, manage customer orders & bookings and SMS credits, edit their presence, set up direct manual payment details (0% commission), and configure booking/delivery rules and visual catalogs.
@@ -22,6 +22,12 @@ PROGRESSIVE WEB APP (PWA) & SMART OFFLINE SHELL (PHASE 0B — V3.3)
   - Displays a prominent, high-contrast orange/navy **"📲 Install KE Owner App (< 1 MB)"** banner directly below `<header>` (1-tap Android/Chrome `beforeinstallprompt`, automatic 2-step iPhone Safari guide, Chrome menu fallback if clicked before prompt fires, 7-day dismiss `ke_owner_install_dismissed_at`, automatically hidden when already installed in `standalone` mode; verified installed on desktop as `Kedirectory Owner Dashboard`).
   - Displays calm amber top offline banner (`"You are offline — showing saved info. Turn on mobile data or Wi-Fi to load latest updates or send orders."`), pauses live submit/save/AI/payment/order-action buttons (`data-ke-offline-paused="1"`) while keeping navigation and reading unlocked, shows green toast + dispatches `ke-back-online` on reconnect.
 - **All 7 HTML Pages Wired:** `index.html`, `dashboard.html`, `claim.html`, `create-listing.html`, `edit-listing.html`, `booking-setup.html`, and `how-it-works.html` all carry `theme-color: #ea580c`, `apple-mobile-web-app-*`, `manifest.webmanifest`, `icon-192.png`, `apple-touch-icon.png`, and `<script src="/pwa.js"></script>`.
+
+PHASE 1 KENYAN PROOFREADING, OVERRIDE & MARKETPLACEITEMS DUAL-READ (V3.4)
+- **`edit-listing.html`:** Tracks `initialProofBaseline` to send changed-field-only `changedKeys` to upgraded Kenyan-aware `sanitizeOwnerInput` (`<= 800ms`, protected Swahili/brand terms & digit/phone/Till/URL lock); adds Step 5 `#keepExactSpellingToggle` (`"Keep my exact spelling"`) checkbox and sets it if owner clicks `"Keep My Exact Spelling"` in `#typoModal`; updates leftover `"14-day free trial"` label to `"45-day free trial"`.
+- **`create-listing.html`:** Adds `#createKeepExactSpelling` checkbox, `✨ Check Spelling` button, pre-submit `proofreadKenyanText` check w/ `#createProofModal`, and blocks reserved custom category names (`town`, `item`, `shop`, `search`, `marketplace`, `business`, `about`, `privacy`, `api`, `admin`).
+- **`booking-setup.html`:** Dual-reads from scalable `marketplaceItems` via `getEntityMarketplaceItems` when `marketplaceStorageMode === 'collection_v1'` (fallback to `bookingItems`), syncs `saveScalableMarketplaceItems` alongside untouched `saveListingBookingItems` so `marketplaceItems`, `seoEligible`, and `bookingCatalogSummary` stay updated immediately, and adds `#itemKeepExactSpelling` + `proofreadItemEditorFields` (`title` + `prose` modes) on item creation/editing.
+- **GitHub Repository:** Confirmed remote `https://github.com/stevemacharia356-lgtm/owner-dashboard.git`.
 
 AUTHENTICATION & ACCOUNT RECOVERY (V2.3 / V2.5)
 Firebase Auth (Email/Password + Forgot Password + Magic Link). Registration is open to anyone; owners can immediately claim an existing listing or submit a new business page via `create-listing.html`, and business editing/shop/booking tools unlock once Admin approves their claim or submission.
@@ -165,7 +171,7 @@ owner-dashboard/
 ├── robots.txt — Blocks search engine crawlers (`Disallow: /`)
 ├── firebase.json — Hosting config with strict CSP (incl. `manifest-src 'self'; worker-src 'self';`), `X-Robots-Tag: noindex, nofollow`, `COOP: same-origin`, `*.md` ignore, `/sw.js` + HTML/JS/CSS no-cache, and `/manifest.webmanifest` content-type
 ├── .firebaserc — Target config
-└── OWNER-KNOWLEDGE.md — This file (V3.3)
+└── OWNER-KNOWLEDGE.md — This file (V3.4)
 
 DEPLOY / PUBLISH
 Publish with `firebase deploy --only hosting` from `owner-dashboard` (use `set NODE_OPTIONS=--dns-result-order=ipv4first` if network drops). Hard-refresh (`Ctrl+F5`) after deploy.
