@@ -319,6 +319,7 @@
         <p style="font-size:0.74rem;color:#94a3b8;margin-top:0.45rem;">New approved owners get 20 free welcome SMS alerts. Your business page, online shop &amp; AI Chat stay free.</p>
         <button type="button" class="btn-book btn-sm btn-block" style="margin-top:0.6rem;" onclick="closeAccountModal();openWalletTopUpModal();">+ Top Up SMS Credits</button>
       </div>
+      <button type="button" class="btn btn-sm btn-block" style="margin-bottom:0.65rem;" onclick="closeAccountModal();openValueReportModal();">📊 Monthly Shop Value Report</button>
       <div id="accountBillingBody"></div>
       <div class="modal-actions">
         <a href="how-it-works.html" class="btn-out">Owner Guide</a>
@@ -495,6 +496,17 @@
         <button type="button" class="btn-out" onclick="closePaidDoneModal()">Cancel</button>
         <button type="button" class="btn-pay" id="pdConfirmBtn" onclick="confirmOrderPaidAndDone()">Complete &amp; Save to Money</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Monthly Shop Value Report Modal (Phase 4B) -->
+  <div class="modal-overlay" id="valueReportModal" onclick="if(event.target===this)closeValueReportModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+        <h3>📊 Monthly Shop Value Report</h3>
+        <button type="button" class="btn-out btn-sm" onclick="closeValueReportModal()">✕</button>
+      </div>
+      <div id="valueReportBody"><p style="color:var(--muted);font-size:0.86rem;">Loading your shop report...</p></div>
     </div>
   </div>
 

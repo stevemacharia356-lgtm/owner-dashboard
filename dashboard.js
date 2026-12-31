@@ -46,6 +46,8 @@ let cachedMktItems = [];
 let mktItemsLoadedForKey = '';
 let mktItemsLoading = false;
 let moneySubTab = 'all';
+let valueReportMonthKey = getEatToday().slice(0, 7);
+const valueReportCache = {};
 
 function getEatToday() {
   return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
@@ -514,6 +516,13 @@ function renderTodayAnalyticsWrap() {
           <div class="an-bars">${channels.map(c => `<div><div class="an-bar-head"><span>${c.label}</span><strong>${c.val}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((c.val / maxCh) * 100)}%;background:${c.color};"></div></div></div>`).join('')}</div>
           ${businesses.map(b => `<div style="margin-top:0.75rem;padding-top:0.6rem;border-top:1px dashed var(--border);font-size:0.8rem;"><strong>${escapeHtml(b.name)}</strong> (${b.healthScore}/100) — ${(b.period?.views || 0)} views, ${(b.period?.leads || 0)} clicks${(b.missingTips || []).slice(0, 2).map(t => `<div style="display:flex;justify-content:space-between;gap:0.5rem;margin-top:0.3rem;"><span>+${t.points}pts: ${escapeHtml(t.tip)}</span>${t.url ? `<a href="${escapeHtml(safeOwnerHref(t.url))}" style="color:var(--accent);font-weight:700;white-space:nowrap;">Fix →</a>` : ''}</div>`).join('')}</div>`).join('')}
         </div>` : ''}
+    </div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:0.7rem;flex-wrap:wrap;background:linear-gradient(135deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe;">
+      <div style="min-width:0;flex:1;">
+        <strong style="font-size:0.92rem;color:var(--primary);">📊 Monthly Shop Value Report</strong>
+        <div style="font-size:0.78rem;color:var(--muted);">See views, calls, WhatsApp, orders &amp; sales in 1 shareable report (0% commission).</div>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="openValueReportModal()">Open Report →</button>
     </div>
   `;
 }
@@ -1100,4 +1109,135 @@ function copyShareField(kind, btn) {
 }
 function nativeShareBusiness() { if (activeSharePayload && navigator.share) navigator.share({ title: activeSharePayload.name, text: activeSharePayload.shareMsg, url: activeSharePayload.bookingUrl || activeSharePayload.liveUrl }).catch(() => {}); }
 function logout() { auth.signOut().then(() => { window.location.href = 'index.html'; }); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeOwnerAlertsDrawer(); closeShareModal(); closeAccountModal(); closeCashbookModal(); closePaidDoneModal(); } });
+
+function openValueReportModal(mk) {
+  if (mk) valueReportMonthKey = mk;
+  else valueReportMonthKey = getEatToday().slice(0, 7);
+  document.getElementById('valueReportModal').style.display = 'flex';
+  loadMonthlyValueReport(valueReportMonthKey);
+}
+
+function closeValueReportModal() {
+  const m = document.getElementById('valueReportModal');
+  if (m) m.style.display = 'none';
+}
+
+async function loadMonthlyValueReport(mk) {
+  valueReportMonthKey = mk || getEatToday().slice(0, 7);
+  const body = document.getElementById('valueReportBody');
+  if (!body) return;
+  if (valueReportCache[valueReportMonthKey]) {
+    renderMonthlyValueReport(valueReportCache[valueReportMonthKey]);
+    return;
+  }
+  body.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;padding:1rem 0;">Building your ' + escapeHtml(monthLabel(valueReportMonthKey)) + ' report...</p>';
+  try {
+    const res = await functions.httpsCallable('ownerGetMonthlyValueReport')({ monthKey: valueReportMonthKey });
+    if (res && res.data && res.data.success) {
+      valueReportCache[valueReportMonthKey] = res.data;
+      renderMonthlyValueReport(res.data);
+    } else {
+      throw new Error('Empty report response');
+    }
+  } catch (err) {
+    body.innerHTML = '<div class="banner danger"><span>Could not load report: ' + escapeHtml(err.message || err) + '</span></div>';
+  }
+}
+
+function buildValueReportShareText(rep) {
+  const t = rep.totals || {};
+  const lines = [
+    '📊 Monthly Shop Value Report — ' + monthLabel(rep.monthKey),
+    '• Page Views: ' + Number(t.views || 0).toLocaleString('en-KE'),
+    '• Customer Clicks: ' + Number(t.totalClicks || 0).toLocaleString('en-KE') + ' (Calls: ' + Number(t.callClicks || 0) + ', WA: ' + Number(t.whatsappClicks || 0) + ', Maps: ' + Number(t.mapClicks || 0) + ', Shop: ' + Number(t.bookClicks || 0) + ')',
+    '• Orders Received: ' + Number(t.ordersReceived || 0) + ' (' + fmtKES(t.ordersConfirmedKES || 0) + ' confirmed)',
+    '• Cashbook Sales: ' + fmtKES(t.cashbookMoneyInKES || 0),
+    '• Kedirectory Fee: KES 0 commission (you keep 100%)'
+  ];
+  return lines.join('\n');
+}
+
+function shareValueReportWhatsApp() {
+  const rep = valueReportCache[valueReportMonthKey];
+  if (!rep) return;
+  const txt = buildValueReportShareText(rep);
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+
+function printValueReport() {
+  const rep = valueReportCache[valueReportMonthKey];
+  if (!rep) return;
+  const t = rep.totals || {};
+  const bizRows = (rep.businesses || []).map(b =>
+    '<tr>' +
+      '<td style="padding:6px;border-bottom:1px solid #e2e8f0;"><strong>' + escapeHtml(b.name) + '</strong><br><span style="font-size:11px;color:#64748b;">' + escapeHtml(b.locationDisplay) + '</span></td>' +
+      '<td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;">' + Number(b.views || 0) + '</td>' +
+      '<td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;">' + Number(b.totalClicks || 0) + '</td>' +
+      '<td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;">' + Number(b.ordersReceived || 0) + '</td>' +
+      '<td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;">' + fmtKES(b.cashbookSalesKES || b.ordersConfirmedKES || 0) + '</td>' +
+    '</tr>'
+  ).join('');
+  triggerPrintHtml(
+    '<h2>📊 Monthly Shop Value Report — ' + escapeHtml(monthLabel(rep.monthKey)) + '</h2>' +
+    '<p style="color:#475569;margin-bottom:12px;">Generated from Kedirectory · 0% Commission</p>' +
+    '<p><strong>Views:</strong> ' + Number(t.views || 0) + ' · <strong>Clicks:</strong> ' + Number(t.totalClicks || 0) + ' · <strong>Orders:</strong> ' + Number(t.ordersReceived || 0) + ' · <strong>Cashbook Sales:</strong> ' + fmtKES(t.cashbookMoneyInKES || 0) + '</p>' +
+    '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;">' +
+      '<thead><tr style="background:#f8fafc;"><th style="text-align:left;padding:6px;">Business</th><th style="text-align:right;padding:6px;">Views</th><th style="text-align:right;padding:6px;">Clicks</th><th style="text-align:right;padding:6px;">Orders</th><th style="text-align:right;padding:6px;">Sales</th></tr></thead>' +
+      '<tbody>' + bizRows + '</tbody>' +
+    '</table>' +
+    '<p style="margin-top:16px;"><strong>Top Tip:</strong> ' + escapeHtml(rep.topSuggestion || '') + '</p>' +
+    '<p style="margin-top:16px;font-size:12px;color:#64748b;">Kedirectory Annual Plan: KES 2,000/yr (~KES 167/mo) · 0% Commission</p>'
+  );
+}
+
+function renderMonthlyValueReport(rep) {
+  const body = document.getElementById('valueReportBody');
+  if (!body || !rep) return;
+  const t = rep.totals || {};
+  const businesses = Array.isArray(rep.businesses) ? rep.businesses : [];
+  const salesShown = Number(t.cashbookMoneyInKES || 0) > 0 ? t.cashbookMoneyInKES : t.ordersConfirmedKES;
+  const prevMk = shiftMonth(rep.monthKey, -1);
+  const nextMk = shiftMonth(rep.monthKey, 1);
+  const isFutureNext = nextMk > getEatToday().slice(0, 7);
+
+  body.innerHTML =
+    '<div class="month-bar">' +
+      '<button type="button" class="btn-out btn-sm" onclick="loadMonthlyValueReport(\'' + escapeHtml(prevMk) + '\')">‹ Prev</button>' +
+      '<strong style="font-size:0.94rem;">' + escapeHtml(monthLabel(rep.monthKey)) + '</strong>' +
+      '<button type="button" class="btn-out btn-sm" ' + (isFutureNext ? 'disabled' : '') + ' onclick="loadMonthlyValueReport(\'' + escapeHtml(nextMk) + '\')">Next ›</button>' +
+    '</div>' +
+    '<div class="today-nums" style="grid-template-columns:repeat(2,1fr);">' +
+      '<div class="stat-tile"><div class="lbl">Page Views</div><div class="val" style="color:var(--primary);">' + Number(t.views || 0).toLocaleString('en-KE') + '</div></div>' +
+      '<div class="stat-tile"><div class="lbl">Customer Clicks</div><div class="val" style="color:var(--accent);">' + Number(t.totalClicks || 0).toLocaleString('en-KE') + '</div></div>' +
+      '<div class="stat-tile"><div class="lbl">Orders Received</div><div class="val" style="color:var(--booking);">' + Number(t.ordersReceived || 0) + '</div></div>' +
+      '<div class="stat-tile"><div class="lbl">Sales Tracked</div><div class="val" style="color:var(--success);font-size:1.02rem;">' + fmtKES(salesShown) + '</div></div>' +
+    '</div>' +
+    '<div class="card" style="padding:0.7rem 0.85rem;font-size:0.79rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">' +
+      '<span>📞 Calls: <strong>' + Number(t.callClicks || 0) + '</strong></span>' +
+      '<span>💬 WA: <strong>' + Number(t.whatsappClicks || 0) + '</strong></span>' +
+      '<span>📍 Maps: <strong>' + Number(t.mapClicks || 0) + '</strong></span>' +
+      '<span>🛍️ Shop: <strong>' + Number(t.bookClicks || 0) + '</strong></span>' +
+    '</div>' +
+    '<div class="banner ok" style="font-size:0.8rem;"><span>✅ <strong>0% Commission Kept:</strong> All clicks &amp; sales went straight to you (plan works out to ~KES 167/mo).</span></div>' +
+    '<div class="card" style="background:#fffbeb;border-color:#fde68a;">' +
+      '<strong style="font-size:0.82rem;color:#92400e;">💡 Top Next Suggestion</strong>' +
+      '<p style="font-size:0.82rem;color:#78350f;margin:0.25rem 0 0;">' + escapeHtml(rep.topSuggestion || '') + '</p>' +
+    '</div>' +
+    businesses.map(b =>
+      '<div class="card" style="padding:0.75rem 0.85rem;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+          '<strong style="font-size:0.88rem;">' + escapeHtml(b.name) + '</strong>' +
+          (b.reviewCount > 0 ? '<span class="badge b-amber">★ ' + Number(b.avgRating || 0).toFixed(1) + ' (' + b.reviewCount + ')</span>' : '<span class="badge b-gray">Health ' + b.healthScore + '/100</span>') +
+        '</div>' +
+        '<div style="font-size:0.76rem;color:var(--muted);margin-top:0.25rem;">' +
+          b.views + ' views · ' + b.totalClicks + ' clicks (📞 ' + b.callClicks + ' · 💬 ' + b.whatsappClicks + ' · 📍 ' + b.mapClicks + ' · 🛍️ ' + b.bookClicks + ') · ' + b.ordersReceived + ' orders' +
+        '</div>' +
+      '</div>'
+    ).join('') +
+    '<div class="modal-actions">' +
+      '<button type="button" class="btn-pay" onclick="shareValueReportWhatsApp()">💬 Share WhatsApp</button>' +
+      '<button type="button" class="btn-out" onclick="printValueReport()">🖨 Print / PDF</button>' +
+    '</div>';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeOwnerAlertsDrawer(); closeShareModal(); closeAccountModal(); closeCashbookModal(); closePaidDoneModal(); closeValueReportModal(); } });
