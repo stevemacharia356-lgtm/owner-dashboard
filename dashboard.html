@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory Owners | My Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Kedirectory Owners | My Shop Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -11,229 +11,177 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <style>
     :root {
-      --primary: #0f172a;
-      --accent: #0066cc;
-      --accent-hover: #004999;
-      --booking: #ea580c;
-      --bg: #f8fafc;
-      --text: #1e293b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --primary: #0f172a; --accent: #0066cc; --accent-hover: #004999;
+      --booking: #ea580c; --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
+      --muted: #64748b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626;
+      --amber: #d97706; --radius: 14px; --shadow: 0 2px 10px rgba(15,23,42,0.06);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { max-width: 100%; overflow-x: clip; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.65; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 84px; }
 
-    header { background: white; padding: 1.15rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
-    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
-    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
+    /* Header */
+    header { position: sticky; top: 0; z-index: 900; background: #fff; padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+    .head-row { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.45rem; font-size: 1.08rem; font-weight: 800; color: var(--primary); text-decoration: none; white-space: nowrap; }
+    .brand span { background: var(--booking); color: #fff; padding: 0.16rem 0.45rem; border-radius: 7px; font-size: 0.88rem; }
+    .head-actions { display: flex; align-items: center; gap: 0.4rem; }
+    .biz-switcher { max-width: 960px; margin: 0.45rem auto 0; display: none; align-items: center; gap: 0.45rem; }
+    .biz-switcher select { flex: 1; min-width: 0; padding: 0.38rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem; font-weight: 700; color: var(--primary); background: #f8fafc; }
+    .icon-btn { position: relative; background: #f1f5f9; border: 1px solid var(--border); border-radius: 9px; padding: 0.38rem 0.6rem; font-size: 0.84rem; font-weight: 700; color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+    .icon-btn:hover { background: #e2e8f0; }
+    .alert-badge { position: absolute; top: -5px; right: -5px; background: var(--danger); color: #fff; font-size: 0.66rem; font-weight: 800; min-width: 17px; height: 17px; border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid #fff; }
 
-    .user-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .nav-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
-    .nav-link:hover { text-decoration: underline; }
-    button.logout { background: #ef4444; color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: background 0.15s; }
-    button.logout:hover { background: #dc2626; }
+    /* Container & Desktop Tabs */
+    .container { max-width: 960px; margin: 0.9rem auto; padding: 0 0.85rem; }
+    .desktop-tabs { display: none; max-width: 960px; margin: 0.7rem auto 0; padding: 0 0.85rem; gap: 0.4rem; }
+    .dtab { border: 1px solid var(--border); background: #fff; color: var(--muted); padding: 0.55rem 1rem; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .dtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Notification Bell & Drawer */
-    .alert-bell-btn { position: relative; background: #f1f5f9; border: 1px solid var(--border); border-radius: 9px; padding: 6px 11px; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-weight: 600; transition: background 0.15s; }
-    .alert-bell-btn:hover { background: #e2e8f0; }
-    .alert-badge { position: absolute; top: -6px; right: -6px; background: #dc2626; color: white; font-size: 0.7rem; font-weight: 800; min-width: 19px; height: 19px; border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid white; }
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1100; display: none; }
-    .alerts-drawer { position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100%; background: white; z-index: 1101; box-shadow: -8px 0 28px rgba(15,23,42,0.18); display: flex; flex-direction: column; transition: right 0.22s ease; }
-    .alerts-drawer.open { right: 0; }
-    .alerts-drawer-head { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; background: #f8fafc; }
-    .alerts-drawer-body { flex: 1; overflow-y: auto; padding: 1rem; }
-    .owner-notif-card { border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 0.95rem; margin-bottom: 0.75rem; background: white; }
-    .owner-notif-card.unread { background: #eff6ff; border-color: #bfdbfe; }
-    .owner-notif-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.78rem; }
+    /* Mobile Fixed 5-Tab Bottom Bar */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 950; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -2px 12px rgba(15,23,42,0.08); display: grid; grid-template-columns: repeat(5, 1fr); padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom)); }
+    .bnav-btn { background: transparent; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.12rem; padding: 0.32rem 0.1rem; border-radius: 9px; cursor: pointer; position: relative; }
+    .bnav-btn .ico { font-size: 1.18rem; line-height: 1; }
+    .bnav-btn.active { color: var(--booking); background: #fff7ed; }
+    .bnav-badge { position: absolute; top: 1px; right: 16%; background: var(--danger); color: #fff; font-size: 0.62rem; font-weight: 800; min-width: 16px; height: 16px; border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 4px; }
 
-    .container { max-width: 960px; margin: 1.75rem auto; padding: 0 1.25rem; min-height: 60vh; }
+    /* Cards & Controls */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 0.85rem; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+    .banner { padding: 0.75rem 0.95rem; border-radius: 11px; margin-bottom: 0.8rem; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border: 1px solid; }
+    .banner.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .banner.danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .banner.ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .banner.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
 
-    .status-banner { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.94rem; box-shadow: var(--shadow); }
-    .status-banner.trial { background: #fffbeb; border-color: #fde68a; color: #b45309; }
-    .status-banner.locked { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-
-    /* Wallet Summary Strip */
-    .wallet-strip { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border-radius: var(--radius); padding: 1.15rem 1.4rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
-    .wallet-strip-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-    .wallet-strip-metrics { display: flex; gap: 1.75rem; flex-wrap: wrap; align-items: center; }
-    .wallet-metric-label { font-size: 0.76rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
-    .wallet-metric-val { font-size: 1.32rem; font-weight: 800; color: white; }
-    .wallet-strip-note { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.82rem; color: #cbd5e1; }
-
-    /* Tabs */
-    .tabs-bar { display: flex; gap: 0.5rem; margin-bottom: 1.35rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: none; padding: 0.6rem 1.05rem; border-radius: 8px; font-weight: 700; font-size: 0.92rem; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; transition: all 0.15s; }
-    .tab-btn:hover { background: #e2e8f0; color: var(--primary); }
-    .tab-btn.active { background: var(--primary); color: white; }
-    .tab-badge { background: var(--booking); color: white; font-size: 0.75rem; padding: 0.1rem 0.48rem; border-radius: 999px; font-weight: 800; }
-
-    /* Pending Claims & Submissions Card */
-    .pending-claims-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 1.15rem 1.3rem; margin-bottom: 1.25rem; }
-    .pending-claims-box h3 { color: #92400e; font-size: 1.05rem; margin-bottom: 0.35rem; }
-    .pending-claim-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0; border-top: 1px dashed #fcd34d; font-size: 0.9rem; color: #78350f; }
-    .pending-claim-row:first-of-type { border-top: none; }
-
-    .rejected-submissions-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius); padding: 1.05rem 1.3rem; margin-bottom: 1.25rem; color: #991b1b; }
-
-    /* Business Listing Card */
-    .biz-card { background: white; border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid var(--border); }
-    .biz-card-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
-    .biz-identity { display: flex; gap: 1rem; flex: 1; min-width: 240px; align-items: flex-start; }
-    .biz-thumb { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: #f1f5f9; }
-    .biz-thumb-empty { width: 72px; height: 72px; border-radius: 10px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #94a3b8; flex-shrink: 0; }
-    .biz-meta h3 { margin: 0 0 0.2rem 0; color: var(--primary); font-size: 1.22rem; line-height: 1.25; }
-    .biz-meta p { margin: 2px 0; color: #64748b; font-size: 0.88rem; }
-
-    .biz-mini-health { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
-
-    /* Setup Progress Bar & Flow Pills */
-    .setup-box { margin-top: 1rem; padding: 0.95rem 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
-    .setup-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
-    .setup-bar-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 0.75rem; }
-    .setup-bar-fill { height: 100%; background: linear-gradient(90deg, #0066cc 0%, #16a34a 100%); border-radius: 999px; transition: width 0.3s ease; }
-    .setup-steps-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.5rem; }
-    .setup-step-link { display: flex; align-items: center; gap: 0.45rem; padding: 0.48rem 0.7rem; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--border); background: white; color: var(--primary); transition: border-color 0.15s, background 0.15s; }
-    .setup-step-link:hover { border-color: var(--accent); background: #eff6ff; }
-    .setup-step-link.done { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
-
-    .biz-card-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; padding-top: 0.95rem; border-top: 1px solid var(--border); }
-
-    .card-stack { background: white; border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1rem; border: 1px solid var(--border); overflow-wrap: anywhere; }
-
-    .btn { background: var(--accent); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: inline-block; transition: background 0.15s; }
-    .btn:hover { background: var(--accent-hover); }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 0.58rem 0.95rem; border-radius: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-pay { background: var(--success); color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: background 0.15s; text-decoration: none; display: inline-block; }
-    .btn-pay:hover { background: #15803d; }
-    .btn-booking { background: var(--booking); color: white; border: none; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
-    .btn-booking:hover { background: #c2410c; }
-    .btn-share { background: #eff6ff; color: #0066cc; border: 1px solid #bfdbfe; padding: 0.65rem 1.05rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
-    .btn-share:hover { background: #dbeafe; }
-    .btn-danger { background: #dc2626; color: white; border: none; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.05rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; transition: background 0.15s; }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.84rem; }
+    .btn-pay { background: var(--success); color: #fff; border: none; padding: 0.58rem 0.95rem; border-radius: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
+    .btn-book { background: var(--booking); color: #fff; border: none; padding: 0.58rem 0.95rem; border-radius: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; padding: 0.52rem 0.85rem; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .btn-out { background: #fff; color: var(--primary); border: 1px solid var(--border); padding: 0.52rem 0.85rem; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
+    .btn-sm { padding: 0.38rem 0.68rem; font-size: 0.78rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
 
-    .badge-draft { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
-    .badge-pending { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
-    .badge-rejected { display: inline-block; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
-    .badge-green { display: inline-block; background: #dcfce7; color: #15803d; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
-    .badge-amber { display: inline-block; background: #fef3c7; color: #92400e; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
-    .badge-blue { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
-    .badge-teal { display: inline-block; background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
-    .badge-gray { display: inline-block; background: #e2e8f0; color: #475569; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
-    .badge-orange { display: inline-block; background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .badge { display: inline-block; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-gray { background: #e2e8f0; color: #475569; }
+    .b-teal { background: #ccfbf1; color: #0f766e; }
 
-    /* Owner Page Health & Analytics (Phase 5D) */
-    .own-an-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
-    .own-range-group { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 8px; gap: 2px; }
-    .own-range-btn { border: none; background: transparent; color: #334155; padding: 0.35rem 0.75rem; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; }
-    .own-range-btn.active { background: white; color: var(--accent); box-shadow: 0 1px 2px rgba(15,23,42,0.1); }
-    .own-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; margin-bottom: 1rem; }
-    .own-kpi-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow); }
-    .own-kpi-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; }
-    .own-kpi-val { font-size: 1.48rem; font-weight: 800; color: var(--primary); line-height: 1.2; margin: 0.2rem 0; }
-    .own-kpi-sub { font-size: 0.78rem; color: #475569; }
-    .own-two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem; }
-    .own-bars { display: flex; flex-direction: column; gap: 0.65rem; }
-    .own-bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 3px; }
-    .own-bar-track { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
-    .own-bar-fill { height: 100%; border-radius: 999px; }
-    .own-chart-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
-    .own-chart-tip { font-size: 0.78rem; font-weight: 600; color: var(--accent); background: #eff6ff; padding: 3px 10px; border-radius: 999px; }
-    .own-svg { width: 100%; height: auto; display: block; }
-    .own-health-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
-    .own-health-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.9rem; }
-    .own-score-wrap { display: flex; align-items: center; gap: 0.85rem; }
-    .own-score-ring { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #cbd5e1; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0; }
-    .own-score-ring.excellent { border-color: #16a34a; background: #f0fdf4; color: #166534; }
-    .own-score-ring.good { border-color: #0066cc; background: #eff6ff; color: #1d4ed8; }
-    .own-score-ring.fair { border-color: #d97706; background: #fffbeb; color: #92400e; }
-    .own-score-ring.low { border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
-    .own-score-ring strong { font-size: 1.32rem; }
-    .own-score-ring span { font-size: 0.68rem; margin-top: 2px; opacity: 0.85; }
-    .own-metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.45rem; margin-bottom: 0.9rem; }
-    .own-metric-chip { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.4rem; text-align: center; }
-    .own-metric-chip strong { display: block; font-size: 0.98rem; color: var(--primary); line-height: 1.2; }
-    .own-metric-chip span { font-size: 0.7rem; color: #64748b; font-weight: 600; }
-    .own-metric-chip.lead { background: #fff7ed; border-color: #fed7aa; }
-    .own-metric-chip.lead strong { color: #c2410c; }
-    .own-tips-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 0.95rem; }
-    .own-tip-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.45rem 0; border-top: 1px dashed #cbd5e1; font-size: 0.86rem; }
-    .own-tip-item:first-of-type { border-top: none; }
-    .own-roi-line { margin-top: 0.75rem; font-size: 0.85rem; color: #334155; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.6rem 0.85rem; border-radius: 8px; }
-    .own-roi-line.locked { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    /* Today Grid */
+    .today-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; margin-bottom: 0.8rem; }
+    .stat-tile { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 0.78rem 0.55rem; text-align: center; box-shadow: var(--shadow); cursor: pointer; }
+    .stat-tile .lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+    .stat-tile .val { font-size: 1.24rem; font-weight: 800; color: var(--primary); margin-top: 0.15rem; line-height: 1.15; }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; margin-bottom: 0.8rem; }
+    .quick-btn { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.72rem 0.6rem; font-weight: 800; font-size: 0.84rem; color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.35rem; text-decoration: none; box-shadow: var(--shadow); }
+    .quick-btn.primary { background: var(--booking); color: #fff; border-color: var(--booking); }
+    .next-action { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 14px; padding: 0.95rem 1rem; margin-bottom: 0.8rem; }
+    .next-action h3 { font-size: 0.98rem; margin-bottom: 0.25rem; }
+    .next-action p { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.65rem; }
 
-    /* Quick Share & Link Modal */
-    .share-url-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.35rem; }
-    .share-url-box { flex: 1; min-width: 0; padding: 0.55rem 0.7rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem; color: var(--primary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .share-section { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; margin-top: 0.85rem; }
-    .share-section-title { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.35rem; }
-    .share-social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.55rem; }
-    .share-social-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.58rem 0.75rem; border-radius: 8px; font-size: 0.83rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: opacity 0.15s; }
-    .share-social-btn:hover { opacity: 0.9; }
-    .share-wa { background: #16a34a; color: white; }
-    .share-fb { background: #1877f2; color: white; }
-    .share-x { background: #0f172a; color: white; }
-    .share-ig { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
-    .share-guide-steps { margin: 0.45rem 0 0.65rem 1.1rem; font-size: 0.82rem; color: #475569; line-height: 1.5; }
-    .share-code-box { background: #0f172a; color: #e2e8f0; padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.76rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 0.4rem 0 0.55rem; }
-    .share-toast { margin-top: 0.6rem; font-size: 0.82rem; font-weight: 700; color: #15803d; min-height: 1.1rem; }
+    /* Tap Rows (Business Tab) */
+    .tap-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; margin-top: 0.7rem; }
+    .tap-row { display: flex; justify-content: space-between; align-items: center; padding: 0.72rem 0.85rem; background: #fff; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--primary); font-weight: 700; font-size: 0.88rem; }
+    .tap-row:last-child { border-bottom: none; }
+    .tap-row:hover { background: #f8fafc; }
+    .tap-row small { display: block; font-weight: 500; font-size: 0.76rem; color: var(--muted); }
+    .biz-head { display: flex; gap: 0.75rem; align-items: center; }
+    .biz-thumb { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; flex-shrink: 0; }
+    .biz-thumb-empty { width: 58px; height: 58px; border-radius: 10px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
 
-    .selected-items-box { margin-top: 0.85rem; padding: 0.75rem 0.9rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; }
-    .selected-items-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem; }
-    .selected-item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px dashed #fed7aa; font-size: 0.88rem; }
-    .selected-item-row:last-child { border-bottom: none; padding-bottom: 0; }
+    /* Progress & Meter */
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0066cc, #16a34a); border-radius: 999px; }
 
-    .filter-pills { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .pill-btn { background: white; border: 1px solid var(--border); padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: #475569; cursor: pointer; }
-    .pill-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    /* Marketplace Item Rows */
+    .mkt-row { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+    .mkt-row:last-child { border-bottom: none; }
+    .mkt-row-top { display: flex; gap: 0.65rem; align-items: flex-start; }
+    .mkt-img { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: #f1f5f9; }
+    .mkt-img-empty { width: 52px; height: 52px; border-radius: 9px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; color: #94a3b8; }
+    .mkt-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 
-    .amt-chip { background: #f1f5f9; border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--primary); }
-    .amt-chip:hover { background: #e2e8f0; }
+    /* Pills & Filters */
+    .pills { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.2rem; margin-bottom: 0.75rem; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill { flex: 0 0 auto; background: #fff; border: 1px solid var(--border); padding: 0.36rem 0.78rem; border-radius: 999px; font-size: 0.79rem; font-weight: 700; color: #475569; cursor: pointer; }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .no-listings { text-align: center; padding: 2.5rem 1.5rem; background: white; border-radius: var(--radius); border: 2px dashed var(--border); box-shadow: var(--shadow); }
-    .no-listings a.cta-site { display: inline-block; margin-top: 1rem; background: var(--accent); color: white; padding: 0.7rem 1.35rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
-    #loading { text-align: center; padding: 4rem; font-size: 1.05rem; color: #64748b; }
+    /* Money / Cashbook */
+    .month-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .money-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+    .money-tile { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.72rem 0.5rem; text-align: center; box-shadow: var(--shadow); }
+    .money-tile .lbl { font-size: 0.67rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .money-tile .val { font-size: 1.05rem; font-weight: 800; margin-top: 0.15rem; }
+    .entry-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .entry-row:last-child { border-bottom: none; }
+    .scam-box { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 0.62rem 0.8rem; font-size: 0.8rem; margin-bottom: 0.75rem; }
+    .disclaimer { font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: 0.65rem; }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; box-sizing: border-box; }
-    .modal { background: white; padding: 1.65rem; border-radius: 16px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); max-height: 92vh; overflow-y: auto; }
-    .modal h3 { margin-top: 0; color: var(--primary); font-size: 1.25rem; }
-    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
-    .mpesa-row { display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0; gap: 10px; font-size: 0.92rem; }
-    .copy-btn { background: var(--primary); color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .form-input { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; margin-top: 6px; outline: none; }
+    /* Selected items on orders */
+    .sel-items { margin-top: 0.55rem; padding: 0.6rem 0.75rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 9px; font-size: 0.82rem; }
+    .sel-item-row { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px dashed #fed7aa; }
+    .sel-item-row:last-child { border-bottom: none; }
+
+    /* Analytics */
+    .an-bars { display: flex; flex-direction: column; gap: 0.5rem; }
+    .an-bar-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 2px; }
+    .an-svg { width: 100%; height: auto; display: block; }
+    .score-ring { width: 52px; height: 52px; border-radius: 50%; border: 4px solid #cbd5e1; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; }
+    .score-ring.excellent { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .score-ring.good { border-color: #0066cc; background: #eff6ff; color: #1d4ed8; }
+    .score-ring.fair { border-color: #d97706; background: #fffbeb; color: #92400e; }
+    .score-ring.low { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+
+    /* Drawer & Modals */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1100; display: none; }
+    .alerts-drawer { position: fixed; top: 0; right: -420px; width: 100%; max-width: 390px; height: 100%; background: #fff; z-index: 1101; box-shadow: -8px 0 28px rgba(15,23,42,0.18); display: flex; flex-direction: column; transition: right 0.22s ease; }
+    .alerts-drawer.open { right: 0; }
+    .drawer-head { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f8fafc; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 0.85rem; }
+    .notif-card { border: 1px solid var(--border); border-radius: 10px; padding: 0.72rem 0.85rem; margin-bottom: 0.6rem; }
+    .notif-card.unread { background: #eff6ff; border-color: #bfdbfe; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; justify-content: center; align-items: center; z-index: 1200; padding: 0.85rem; }
+    .modal { background: #fff; padding: 1.25rem; border-radius: 16px; max-width: 480px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 30px rgba(0,0,0,0.18); }
+    .modal h3 { font-size: 1.12rem; color: var(--primary); margin-bottom: 0.35rem; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-top: 0.65rem; }
+    .form-input { width: 100%; padding: 0.62rem 0.7rem; border: 1px solid var(--border); border-radius: 9px; font-size: 0.92rem; margin-top: 0.25rem; outline: none; background: #fff; }
     .form-input:focus { border-color: var(--accent); }
-    .modal-actions { display: flex; gap: 10px; margin-top: 1.25rem; flex-wrap: wrap; }
-    .modal-actions button { flex: 1; }
+    .modal-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+    .modal-actions > * { flex: 1; }
+    .mpesa-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 0.8rem; margin: 0.75rem 0; font-size: 0.86rem; }
+    .mpesa-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+    .share-url-row { display: flex; gap: 0.45rem; align-items: center; margin-top: 0.3rem; }
+    .share-url-box { flex: 1; min-width: 0; padding: 0.48rem 0.6rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .share-sec { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; margin-top: 0.7rem; }
+    .share-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; margin-top: 0.45rem; }
+    .share-code { background: #0f172a; color: #e2e8f0; padding: 0.5rem; border-radius: 8px; font-size: 0.72rem; font-family: ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; margin: 0.35rem 0; }
+    .amt-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.6rem 0; }
 
-    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
-    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
-    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
-    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
-    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
-    .footer-bottom a { color: #94a3b8; text-decoration: none; }
-    .footer-bottom a:hover { color: white; }
+    details.calm-details summary { cursor: pointer; font-weight: 800; font-size: 0.9rem; color: var(--primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.calm-details summary::-webkit-details-marker { display: none; }
+    details.calm-details[open] summary { margin-bottom: 0.65rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
 
-    @media (max-width: 720px) {
-      header { padding: 0.95rem 1rem; }
-      .container { padding: 0 0.85rem; margin: 1rem auto; }
-      .biz-card { padding: 1.05rem; }
-      .biz-thumb, .biz-thumb-empty { width: 58px; height: 58px; }
-      .tabs-bar { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-      .tabs-bar::-webkit-scrollbar { display: none; }
-      .tab-btn { flex: 0 0 auto; font-size: 0.86rem; padding: 0.55rem 0.9rem; }
-      .own-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
-      .own-kpi-val { font-size: 1.2rem; }
-      .own-two-col { grid-template-columns: 1fr; gap: 0.85rem; }
+    footer { max-width: 960px; margin: 1.5rem auto 0; padding: 1.15rem 1rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    /* Print sheet (Android-safe — no popup blocked) */
+    #printSheet { display: none; padding: 1.5rem; background: #fff; color: #0f172a; max-width: 720px; margin: 0 auto; }
+    @media print {
+      body > *:not(#printSheet) { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; }
+      #printSheet { display: block !important; }
     }
-    @media (max-width: 380px) {
-      .own-kpi-grid { grid-template-columns: 1fr; }
-      .share-social-grid { grid-template-columns: 1fr; }
+    @media (min-width: 769px) {
+      body { padding-bottom: 2rem; }
+      .desktop-tabs { display: flex; }
+      .bottom-nav { display: none; }
+      .quick-grid { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
   <meta name="theme-color" content="#ea580c">
@@ -247,1932 +195,313 @@
 <body>
 
   <header>
-    <h1><span>KE</span>Directory Owners</h1>
-    <div class="user-info">
-      <a href="create-listing.html" class="nav-link">+ Create Business</a>
-      <a href="how-it-works.html" class="nav-link">How It Works</a>
-      <button type="button" id="ownerAlertBellBtn" class="alert-bell-btn" onclick="openOwnerAlertsDrawer()" aria-label="Notifications">
-        🔔 <span style="font-size:0.84rem;">Alerts</span>
-        <span id="ownerAlertBadge" class="alert-badge">0</span>
-      </button>
-      <span id="userEmail" style="font-size: 0.88rem; color: #64748b;"></span>
-      <button class="logout" onclick="logout()">Log Out</button>
+    <div class="head-row">
+      <a href="dashboard.html" class="brand"><span>KE</span>My Shop</a>
+      <div class="head-actions">
+        <button type="button" id="ownerAlertBellBtn" class="icon-btn" onclick="openOwnerAlertsDrawer()" aria-label="Alerts">
+          🔔<span id="ownerAlertBadge" class="alert-badge">0</span>
+        </button>
+        <button type="button" class="icon-btn" onclick="openAccountModal()" aria-label="Account and Billing">
+          👤 Account
+        </button>
+      </div>
+    </div>
+    <div class="biz-switcher" id="bizSwitcherBar">
+      <span style="font-size:0.75rem;font-weight:700;color:var(--muted);">Shop:</span>
+      <select id="bizSwitcherSelect" onchange="selectActiveBusiness(this.value)"></select>
     </div>
   </header>
 
-  <!-- Notifications Slide-Over Drawer -->
+  <nav class="desktop-tabs" aria-label="Main sections">
+    <button type="button" class="dtab active" data-tab="today" onclick="switchOwnerTab('today')">🏠 Today</button>
+    <button type="button" class="dtab" data-tab="business" onclick="switchOwnerTab('business')">🏢 Business</button>
+    <button type="button" class="dtab" data-tab="marketplace" onclick="switchOwnerTab('marketplace')">🛍️ Marketplace</button>
+    <button type="button" class="dtab" data-tab="orders" onclick="switchOwnerTab('orders')">📦 Orders <span id="dOrdersBadge" class="badge b-orange" style="display:none;">0</span></button>
+    <button type="button" class="dtab" data-tab="money" onclick="switchOwnerTab('money')">💰 Money</button>
+  </nav>
+
+  <main class="container">
+    <div id="loading" class="card" style="text-align:center;color:var(--muted);padding:2.5rem 1rem;">Loading your shop...</div>
+
+    <div id="dashboardContent" style="display:none;">
+      <div id="topStatusBanner"></div>
+
+      <!-- TAB 1: TODAY -->
+      <section id="tabToday">
+        <div id="todayContent"></div>
+        <div id="todayAnalyticsWrap"></div>
+      </section>
+
+      <!-- TAB 2: BUSINESS -->
+      <section id="tabBusiness" style="display:none;">
+        <div id="pendingClaimsContainer"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <div>
+            <h2 style="font-size:1.18rem;color:var(--primary);">My Business Profile</h2>
+            <p style="font-size:0.8rem;color:var(--muted);">Tap any row below to update your info, hours, map pin, or photos.</p>
+          </div>
+          <a href="create-listing.html" class="btn btn-sm">+ Add Business</a>
+        </div>
+        <div id="businessTabContainer"></div>
+      </section>
+
+      <!-- TAB 3: MARKETPLACE -->
+      <section id="tabMarketplace" style="display:none;">
+        <div id="marketplaceTabContainer"></div>
+      </section>
+
+      <!-- TAB 4: ORDERS & REGULARS -->
+      <section id="tabOrders" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">
+          <h2 style="font-size:1.18rem;color:var(--primary);">Orders &amp; Regulars</h2>
+          <button type="button" class="btn-out btn-sm" onclick="refreshOrdersMoneyAndAlerts()">↻ Refresh</button>
+        </div>
+        <div class="pills">
+          <button type="button" class="pill active" id="ordSubInbox" onclick="switchOrdersSubTab('inbox')">📦 Orders Inbox</button>
+          <button type="button" class="pill" id="ordSubRegulars" onclick="switchOrdersSubTab('regulars')">🤝 Regulars</button>
+        </div>
+        <div id="ordersInboxPane">
+          <div class="scam-box">🛡️ <strong>Scam Shield:</strong> Never release goods on an SMS screenshot alone. Always dial <strong>*334#</strong> or check your M-Pesa App to confirm money arrived.</div>
+          <div class="pills" id="bookingFiltersBar"></div>
+          <div id="bookingsListContainer"></div>
+        </div>
+        <div id="ordersRegularsPane" style="display:none;">
+          <div id="regularsListContainer"><p style="color:var(--muted);font-size:0.88rem;">Loading your repeat customers...</p></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MONEY (PRIVATE SME CASHBOOK) -->
+      <section id="tabMoney" style="display:none;">
+        <div id="moneyTabContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>Helpline: <a href="tel:+254741986556">0741 986 556</a> · <a href="how-it-works.html">Owner Guide</a> · <a href="https://kedirectory.co.ke/marketplace/" target="_blank" rel="noopener">Marketplace ↗</a></div>
+    <div style="margin-top:0.25rem;">© 2026 Kedirectory · 0% Commission</div>
+  </footer>
+
+  <!-- Mobile 5-Tab Bottom Bar -->
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <button type="button" class="bnav-btn active" data-tab="today" onclick="switchOwnerTab('today')"><span class="ico">🏠</span>Today</button>
+    <button type="button" class="bnav-btn" data-tab="business" onclick="switchOwnerTab('business')"><span class="ico">🏢</span>Business</button>
+    <button type="button" class="bnav-btn" data-tab="marketplace" onclick="switchOwnerTab('marketplace')"><span class="ico">🛍️</span>Shop</button>
+    <button type="button" class="bnav-btn" data-tab="orders" onclick="switchOwnerTab('orders')"><span class="ico">📦</span>Orders<span id="mOrdersBadge" class="bnav-badge">0</span></button>
+    <button type="button" class="bnav-btn" data-tab="money" onclick="switchOwnerTab('money')"><span class="ico">💰</span>Money</button>
+  </nav>
+
+  <!-- Alerts Drawer -->
   <div id="ownerAlertsBackdrop" class="drawer-backdrop" onclick="closeOwnerAlertsDrawer()"></div>
   <aside id="ownerAlertsDrawer" class="alerts-drawer" aria-hidden="true">
-    <div class="alerts-drawer-head">
-      <strong style="font-size:1.05rem; color:var(--primary);">🔔 Your Notifications</strong>
-      <div style="display:flex; gap:0.5rem; align-items:center;">
-        <button type="button" class="btn-outline btn-sm" id="markAllOwnerReadBtn" onclick="markAllOwnerNotificationsRead()">Mark all read</button>
-        <button type="button" class="btn-outline btn-sm" onclick="closeOwnerAlertsDrawer()" aria-label="Close notifications">✕</button>
+    <div class="drawer-head">
+      <strong style="font-size:0.98rem;">🔔 Your Alerts</strong>
+      <div style="display:flex;gap:0.4rem;">
+        <button type="button" class="btn-out btn-sm" onclick="markAllOwnerNotificationsRead()">Mark all read</button>
+        <button type="button" class="btn-out btn-sm" onclick="closeOwnerAlertsDrawer()">✕</button>
       </div>
     </div>
-    <div id="ownerAlertsBody" class="alerts-drawer-body">
-      <p style="color:#64748b; font-size:0.9rem;">Loading notifications...</p>
-    </div>
+    <div id="ownerAlertsBody" class="drawer-body"><p style="color:var(--muted);font-size:0.88rem;">Loading...</p></div>
   </aside>
 
-  <div class="container">
-    <div id="loading">Loading your business dashboard...</div>
-
-    <div id="dashboardContent" style="display: none;">
-      <div id="trialBanner" class="status-banner trial" style="display: none;"></div>
-      <div id="noWalletBookingBanner" class="status-banner locked" style="display: none;"></div>
-
-      <!-- SMS Wallet Summary Strip -->
-      <div class="wallet-strip">
-        <div class="wallet-strip-top">
-          <div class="wallet-strip-metrics">
-            <div>
-              <div class="wallet-metric-label">SMS Wallet Balance</div>
-              <div class="wallet-metric-val" id="stripWalletBal">KES 0.00</div>
-            </div>
-            <div>
-              <div class="wallet-metric-label">Est. SMS Alerts Left</div>
-              <div class="wallet-metric-val" id="stripSmsLeft">0</div>
-            </div>
-            <div>
-              <div class="wallet-metric-label">SMS Sent This Month</div>
-              <div class="wallet-metric-val" id="stripSmsMonth">0</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up Wallet</button>
-            <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.1); color:white; border-color:rgba(255,255,255,0.25);" onclick="switchOwnerTab('wallet')">Statement →</button>
-          </div>
-        </div>
-        <div class="wallet-strip-note">
-          New approved accounts start with <strong>20 free welcome SMS alerts</strong> — used only for instant SMS alerts when customers send or receive order/booking updates. Your business page, online shop &amp; AI Assistant are always free.
-        </div>
+  <!-- Account & Billing Modal (KES 2,000/yr + Single Shared SMS Wallet) -->
+  <div class="modal-overlay" id="accountModal" onclick="if(event.target===this)closeAccountModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>👤 Account &amp; Billing</h3>
+        <button type="button" class="btn-out btn-sm" onclick="closeAccountModal()">✕</button>
       </div>
-
-      <!-- Navigation Tabs -->
-      <div class="tabs-bar">
-        <button type="button" class="tab-btn active" id="tabBtnListings" onclick="switchOwnerTab('listings')">🏢 My Businesses</button>
-        <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchOwnerTab('analytics')">📈 Page Health &amp; Analytics</button>
-        <button type="button" class="tab-btn" id="tabBtnBookings" onclick="switchOwnerTab('bookings')">🛍️ Orders &amp; Bookings <span class="tab-badge" id="pendingBookingsBadge" style="display:none;">0</span></button>
-        <button type="button" class="tab-btn" id="tabBtnWallet" onclick="switchOwnerTab('wallet')">💳 SMS Wallet &amp; Statement</button>
+      <p id="userEmail" style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;"></p>
+      <div class="mpesa-box" style="background:#0f172a;border-color:#1e293b;color:#fff;">
+        <div class="mpesa-row"><span>Shared SMS Credits</span><strong id="accWalletBal">KES 0.00</strong></div>
+        <div class="mpesa-row"><span>Est. SMS Alerts Left</span><strong id="accSmsLeft">0</strong></div>
+        <div class="mpesa-row"><span>SMS Sent This Month</span><strong id="accSmsMonth">0</strong></div>
+        <p style="font-size:0.74rem;color:#94a3b8;margin-top:0.45rem;">New approved owners get 20 free welcome SMS alerts. Your business page, online shop &amp; AI Chat stay free.</p>
+        <button type="button" class="btn-book btn-sm btn-block" style="margin-top:0.6rem;" onclick="closeAccountModal();openWalletTopUpModal();">+ Top Up SMS Credits</button>
       </div>
-
-      <!-- TAB 1: MY BUSINESSES -->
-      <div id="tabListings">
-        <div id="pendingClaimsContainer"></div>
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
-          <div>
-            <h2 style="font-size: 1.35rem; color: var(--primary);">My Businesses</h2>
-            <p style="font-size: 0.88rem; color: #64748b;">Follow the 4 simple steps below each business to get your page &amp; online shop 100% ready for customers.</p>
-          </div>
-          <a href="create-listing.html" class="btn">+ Create Business Page</a>
-        </div>
-        <div id="listingsContainer"></div>
-      </div>
-
-      <!-- TAB 2: PAGE HEALTH & ANALYTICS -->
-      <div id="tabAnalytics" style="display: none;">
-        <div id="ownerAnalyticsContainer">
-          <div class="card-stack" style="text-align:center; color:#64748b; padding:2rem;">
-            Loading your page health &amp; visitor analytics...
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: ORDERS & BOOKINGS -->
-      <div id="tabBookings" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:0.75rem; margin-bottom: 1rem;">
-          <h2 style="font-size: 1.35rem; color: var(--primary);">Customer Orders &amp; Bookings</h2>
-          <button type="button" class="btn-outline btn-sm" onclick="refreshBookingsAndWallet()">↻ Refresh</button>
-        </div>
-        <div class="filter-pills" id="bookingFiltersBar"></div>
-        <div id="bookingsListContainer"></div>
-      </div>
-
-      <!-- TAB 4: WALLET & STATEMENT -->
-      <div id="tabWallet" style="display: none;">
-        <div class="card-stack">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-            <div>
-              <h2 style="font-size:1.35rem; color:var(--primary); margin-bottom:0.25rem;">SMS Alert Wallet</h2>
-              <p style="color:#64748b; font-size:0.9rem;">Prepaid SMS credits are used only when order or booking alerts are texted to you and your customers. AI Chat remains free.</p>
-            </div>
-            <button type="button" class="btn-booking" onclick="openWalletTopUpModal()">+ Top Up via M-Pesa</button>
-          </div>
-          <div id="walletPendingRequestsBox" style="margin-top:1rem;"></div>
-        </div>
-
-        <div class="card-stack">
-          <h3 style="margin-bottom:0.85rem; color:var(--primary);">Wallet Usage Statement</h3>
-          <div id="walletStatementContainer"><p style="color:#64748b;">Loading statement...</p></div>
-        </div>
+      <div id="accountBillingBody"></div>
+      <div class="modal-actions">
+        <a href="how-it-works.html" class="btn-out">Owner Guide</a>
+        <button type="button" class="btn-danger" onclick="logout()">Log Out</button>
       </div>
     </div>
   </div>
 
-  <!-- Identical Kedirectory Navy Footer -->
-  <footer>
-    <div style="margin-bottom: 1.5rem;">
-      <h3>Kedirectory Helpline</h3>
-      <p>Need assistance managing your business listing, online shop, or subscription?</p>
-      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
-    </div>
-
-    <div class="footer-bottom">
-      <div>© 2026 Kedirectory. All rights reserved.</div>
-      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
-        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
-        <a href="https://kedirectory.co.ke/marketplace/" target="_blank">Marketplace ↗</a>
-        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
-        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
-        <a href="how-it-works.html" style="color: #38bdf8; font-weight: 600;">How It Works (Owner Guide)</a>
-      </div>
-    </div>
-  </footer>
-<!-- Pay to Unlock / Subscribe Modal -->
-  <div class="modal-overlay" id="payModal">
+  <!-- Pay Annual Plan Modal -->
+  <div class="modal-overlay" id="payModal" onclick="if(event.target===this)closePayModal()">
     <div class="modal">
-      <h3>💳 Pay for Annual Subscription</h3>
-      <p id="payModalListingName" style="font-weight: 600; color: var(--primary); margin-bottom: 6px;"></p>
-      <p style="font-size: 0.9rem; color: #64748b; margin-top: 0;">
-        Send your annual subscription via M-Pesa, then click the confirmation button below.
-      </p>
-
+      <h3>💳 Annual Plan (0% Commission)</h3>
+      <p id="payModalListingName" style="font-weight:700;color:var(--primary);"></p>
       <div class="mpesa-box">
-        <div class="mpesa-row">
-          <span>Amount Due:</span>
-          <strong id="payAmountText" style="font-size: 1.1rem; color: #15803d;">KES 2,000 / year</strong>
-        </div>
-        <div class="mpesa-row">
-          <span>M-Pesa Number:</span>
-          <span>
-            <strong style="font-size: 1.05rem;">0741 986 556</strong>
-            <button type="button" class="copy-btn" id="copyMpesaBtn" onclick="copyMpesaNumber('copyMpesaBtn')">Copy</button>
-          </span>
-        </div>
-        <div class="mpesa-row">
-          <span>Account Name:</span>
-          <strong>Steve Macharia</strong>
-        </div>
+        <div class="mpesa-row"><span>Amount Due</span><strong id="payAmountText" style="color:#15803d;">KES 2,000 / year</strong></div>
+        <div class="mpesa-row"><span>M-Pesa Number</span><span><strong>0741 986 556</strong> <button type="button" class="btn btn-sm" id="copyMpesaBtn" onclick="copyMpesaNumber('copyMpesaBtn')">Copy</button></span></div>
+        <div class="mpesa-row"><span>Account Name</span><strong>Steve Macharia</strong></div>
       </div>
-
-      <div>
-        <label for="mpesaRefInput" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">M-Pesa Confirmation Code (optional)</label>
-        <input type="text" id="mpesaRefInput" class="form-input" placeholder="e.g., TLA8X29KPQ">
-      </div>
-
+      <label class="form-label" for="mpesaRefInput">M-Pesa Confirmation Code (optional)</label>
+      <input type="text" id="mpesaRefInput" class="form-input" placeholder="e.g., TLA8X29KPQ">
       <div class="modal-actions">
-        <button type="button" class="btn-outline" onclick="closePayModal()">Cancel</button>
-        <button type="button" class="btn-pay" id="confirmPaidBtn" onclick="submitPaymentNotification()">I have paid — notify Kedirectory</button>
+        <button type="button" class="btn-out" onclick="closePayModal()">Cancel</button>
+        <button type="button" class="btn-pay" id="confirmPaidBtn" onclick="submitPaymentNotification()">I have paid</button>
       </div>
     </div>
   </div>
 
   <!-- SMS Wallet Top-Up Modal -->
-  <div class="modal-overlay" id="walletTopUpModal">
+  <div class="modal-overlay" id="walletTopUpModal" onclick="if(event.target===this)closeWalletTopUpModal()">
     <div class="modal">
-      <h3>📲 Top Up SMS Wallet</h3>
-      <p style="font-size: 0.9rem; color: #64748b; margin-top: 4px;">
-        Send any amount (min KES 10) via M-Pesa so you and your customers receive instant order &amp; booking SMS alerts.
-      </p>
-
-      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.85rem;">
-        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(50)">KES 50</button>
-        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(100)">KES 100</button>
-        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(200)">KES 200</button>
-        <button type="button" class="amt-chip" onclick="setWalletTopUpAmount(500)">KES 500</button>
+      <h3>📲 Top Up SMS Credits</h3>
+      <p style="font-size:0.82rem;color:var(--muted);">One shared SMS wallet covers all your businesses (min KES 10).</p>
+      <div class="amt-chips">
+        <button type="button" class="btn-out btn-sm" onclick="setWalletTopUpAmount(50)">KES 50</button>
+        <button type="button" class="btn-out btn-sm" onclick="setWalletTopUpAmount(100)">KES 100</button>
+        <button type="button" class="btn-out btn-sm" onclick="setWalletTopUpAmount(200)">KES 200</button>
+        <button type="button" class="btn-out btn-sm" onclick="setWalletTopUpAmount(500)">KES 500</button>
       </div>
-
-      <div style="margin-top:0.75rem;">
-        <label for="walletTopUpAmtInput" style="font-size:0.85rem; font-weight:600; color:var(--primary);">Top-Up Amount (KES) *</label>
-        <input type="number" id="walletTopUpAmtInput" class="form-input" min="10" max="50000" value="100">
-      </div>
-
+      <label class="form-label" for="walletTopUpAmtInput">Amount (KES) *</label>
+      <input type="number" id="walletTopUpAmtInput" class="form-input" min="10" max="50000" value="100">
       <div class="mpesa-box">
-        <div class="mpesa-row">
-          <span>M-Pesa Number:</span>
-          <span>
-            <strong style="font-size: 1.05rem;">0741 986 556</strong>
-            <button type="button" class="copy-btn" id="copyMpesaWalletBtn" onclick="copyMpesaNumber('copyMpesaWalletBtn')">Copy</button>
-          </span>
-        </div>
-        <div class="mpesa-row">
-          <span>Account Name:</span>
-          <strong>Steve Macharia</strong>
-        </div>
-        <div class="mpesa-row">
-          <span>SMS Rate:</span>
-          <strong id="modalSmsRateText">KES 1.00 / SMS</strong>
-        </div>
+        <div class="mpesa-row"><span>M-Pesa Number</span><span><strong>0741 986 556</strong> <button type="button" class="btn btn-sm" id="copyMpesaWalletBtn" onclick="copyMpesaNumber('copyMpesaWalletBtn')">Copy</button></span></div>
+        <div class="mpesa-row"><span>Account Name</span><strong>Steve Macharia</strong></div>
+        <div class="mpesa-row"><span>Rate</span><strong id="modalSmsRateText">KES 1.00 / SMS</strong></div>
       </div>
-
-      <div>
-        <label for="walletMpesaRefInput" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">M-Pesa Confirmation Code *</label>
-        <input type="text" id="walletMpesaRefInput" class="form-input" placeholder="e.g., UBK4X92P1">
-      </div>
-
+      <label class="form-label" for="walletMpesaRefInput">M-Pesa Confirmation Code *</label>
+      <input type="text" id="walletMpesaRefInput" class="form-input" placeholder="e.g., UBK4X92P1">
       <div class="modal-actions">
-        <button type="button" class="btn-outline" onclick="closeWalletTopUpModal()">Cancel</button>
-        <button type="button" class="btn-booking" id="confirmWalletTopUpBtn" onclick="submitWalletTopUpNotification()">I have paid — Top Up Wallet</button>
+        <button type="button" class="btn-out" onclick="closeWalletTopUpModal()">Cancel</button>
+        <button type="button" class="btn-book" id="confirmWalletTopUpBtn" onclick="submitWalletTopUpNotification()">Submit Top-Up</button>
       </div>
     </div>
   </div>
 
-  <!-- Low Wallet Order / Booking Response Modal -->
+  <!-- Low Wallet Modal -->
   <div class="modal-overlay" id="lowWalletBookingModal">
     <div class="modal">
-      <h3>⚠️ SMS Wallet Empty</h3>
-      <p id="lowWalletBookingText" style="font-size: 0.92rem; color: #475569; margin: 0.65rem 0 1rem 0;"></p>
-      <div style="display:flex; flex-direction:column; gap:0.65rem;">
-        <button type="button" class="btn-booking" onclick="closeLowWalletBookingModal(); openWalletTopUpModal();">💳 Top Up Wallet First</button>
-        <button type="button" class="btn-pay" id="btnConfirmViaWhatsApp" onclick="proceedBookingViaWhatsApp()">💬 Update Status &amp; Message Customer on WhatsApp (Free)</button>
-        <button type="button" class="btn-outline" id="btnConfirmWithoutSms" onclick="proceedBookingWithoutSms()">Update Status Without Sending SMS</button>
-        <button type="button" class="btn-outline" onclick="closeLowWalletBookingModal()">Cancel</button>
+      <h3>⚠️ SMS Wallet Low</h3>
+      <p id="lowWalletBookingText" style="font-size:0.86rem;color:var(--muted);margin:0.5rem 0 0.85rem;"></p>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;">
+        <button type="button" class="btn-book" onclick="closeLowWalletBookingModal();openWalletTopUpModal();">Top Up SMS Credits</button>
+        <button type="button" class="btn-pay" onclick="proceedBookingViaWhatsApp()">Update &amp; Reply on WhatsApp (Free)</button>
+        <button type="button" class="btn-out" onclick="proceedBookingWithoutSms()">Update Without SMS</button>
+        <button type="button" class="btn-out" onclick="closeLowWalletBookingModal()">Cancel</button>
       </div>
     </div>
   </div>
 
-  <!-- Quick Share & Link My Page Modal -->
-  <div class="modal-overlay" id="shareModal" onclick="if (event.target === this) closeShareModal()">
+  <!-- Share & Link Modal -->
+  <div class="modal-overlay" id="shareModal" onclick="if(event.target===this)closeShareModal()">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
-        <div>
-          <h3>📤 Share &amp; Link My Page</h3>
-          <p id="shareModalBizName" style="font-weight:700; color:var(--accent); font-size:0.95rem; margin-top:2px;"></p>
-        </div>
-        <button type="button" class="btn-outline btn-sm" onclick="closeShareModal()" aria-label="Close share modal">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+        <div><h3>📤 Share &amp; Link My Page</h3><p id="shareModalBizName" style="font-size:0.84rem;font-weight:700;color:var(--accent);"></p></div>
+        <button type="button" class="btn-out btn-sm" onclick="closeShareModal()">✕</button>
       </div>
-
-      <p style="font-size:0.84rem; color:#64748b; margin-top:0.35rem;">
-        Paste your Kedirectory link on Google Maps, WhatsApp Status, Instagram, or your website. Every visit and click is tracked automatically in <strong>Page Health &amp; Analytics</strong>.
-      </p>
-
-      <!-- Live Main Page URL Copy -->
-      <div style="margin-top:0.85rem;">
-        <strong style="font-size:0.82rem; color:var(--primary);">Your Main Business Page Link</strong>
-        <div class="share-url-row">
-          <div id="shareLiveUrlText" class="share-url-box"></div>
-          <button type="button" class="btn btn-sm" onclick="copyShareField('live', this)">Copy</button>
-        </div>
+      <label class="form-label">Main Business Page Link</label>
+      <div class="share-url-row"><div id="shareLiveUrlText" class="share-url-box"></div><button type="button" class="btn btn-sm" onclick="copyShareField('live',this)">Copy</button></div>
+      <div id="shareBookingLinkWrap" style="display:none;">
+        <label class="form-label" style="color:#9a3412;">Direct #shop Link (Prices &amp; Orders)</label>
+        <div class="share-url-row"><div id="shareBookingUrlText" class="share-url-box"></div><button type="button" class="btn-book btn-sm" onclick="copyShareField('booking',this)">Copy</button></div>
       </div>
-
-      <!-- Direct Marketplace Shop (#shop) URL Copy -->
-      <div id="shareBookingLinkWrap" style="margin-top:0.7rem; display:none;">
-        <strong style="font-size:0.82rem; color:#9a3412;">Direct Marketplace Shop &amp; Prices Link (#shop)</strong>
-        <div class="share-url-row">
-          <div id="shareBookingUrlText" class="share-url-box"></div>
-          <button type="button" class="btn-booking btn-sm" onclick="copyShareField('booking', this)">Copy</button>
-        </div>
-        <p style="font-size:0.76rem; color:#64748b; margin-top:3px;">Takes buyers straight to your prices, photos &amp; direct 0%-commission checkout on the same Google-ranked page.</p>
-      </div>
-
-      <!-- Native Device Share (mobile phones) -->
-      <button type="button" id="shareNativeBtn" class="btn" style="width:100%; margin-top:0.85rem; display:none;" onclick="nativeShareBusiness()">
-        📲 Share from My Phone (WhatsApp, IG, SMS...)
-      </button>
-
-      <!-- Social Media Quick Share -->
-      <div class="share-section">
-        <div class="share-section-title">📱 Share on Social Media</div>
-        <div class="share-social-grid">
-          <a id="shareWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-social-btn share-wa">💬 WhatsApp</a>
-          <a id="shareFbBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-social-btn share-fb">f Facebook</a>
-          <a id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-social-btn share-x">𝕏 Share on X</a>
-          <button type="button" class="share-social-btn share-ig" onclick="copyShareField('bio', this)">📸 Copy IG / TikTok Bio</button>
+      <button type="button" id="shareNativeBtn" class="btn btn-block" style="margin-top:0.7rem;display:none;" onclick="nativeShareBusiness()">📲 Share from Phone</button>
+      <div class="share-sec">
+        <strong style="font-size:0.82rem;">Social Media</strong>
+        <div class="share-grid">
+          <a id="shareWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-pay btn-sm">💬 WhatsApp</a>
+          <a id="shareFbBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm">f Facebook</a>
+          <a id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-out btn-sm">𝕏 Share on X</a>
+          <button type="button" class="btn-out btn-sm" onclick="copyShareField('bio',this)">IG / TikTok Bio</button>
         </div>
       </div>
-
-      <!-- Google Maps / Google Business Profile -->
-      <div class="share-section">
-        <div class="share-section-title">📍 Link on Google Maps / Google Business Profile</div>
-        <ol class="share-guide-steps">
-          <li>Tap <strong>Copy</strong> above (use your <strong>#shop</strong> link to send buyers straight to prices!).</li>
-          <li>Open your <strong>Google Business Profile</strong> &rarr; <strong>Edit profile</strong>.</li>
-          <li>Paste under <strong>Website</strong>, <strong>Social profiles</strong>, or <strong>Menu / Order link</strong> and save.</li>
-        </ol>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button type="button" class="btn-outline btn-sm" onclick="copyShareField('maps', this)">Copy Link for Google Maps</button>
-          <a href="https://business.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Open Google Business Profile ↗</a>
+      <div class="share-sec">
+        <strong style="font-size:0.82rem;">Google Maps / Business Profile</strong>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0.25rem 0 0.45rem;">Copy your #shop link and paste it under Website or Menu/Order link on Google Business Profile.</p>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button type="button" class="btn-out btn-sm" onclick="copyShareField('maps',this)">Copy for Maps</button>
+          <a href="https://business.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Open Google Profile ↗</a>
         </div>
       </div>
-
-      <!-- Link on Your Own Website -->
-      <div class="share-section">
-        <div class="share-section-title">🌐 Add to Your Own Website</div>
-        <p style="font-size:0.8rem; color:#475569;">Copy this clean HTML snippet to link your website to your verified Kedirectory page:</p>
-        <div id="shareHtmlSnippet" class="share-code-box"></div>
-        <button type="button" class="btn-outline btn-sm" onclick="copyShareField('html', this)">Copy Website Button Code</button>
+      <div class="share-sec">
+        <strong style="font-size:0.82rem;">Website Button HTML</strong>
+        <div id="shareHtmlSnippet" class="share-code"></div>
+        <button type="button" class="btn-out btn-sm" onclick="copyShareField('html',this)">Copy HTML Code</button>
       </div>
-
-      <div id="shareFeedbackToast" class="share-toast" role="status"></div>
+      <div id="shareFeedbackToast" style="margin-top:0.5rem;font-size:0.8rem;font-weight:700;color:#15803d;"></div>
     </div>
   </div>
-<script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyAhCSuSWNX3cgBf8RCzpXr8zvf6IGrJIho",
-      authDomain: "directory-engine-7a41f.firebaseapp.com",
-      projectId: "directory-engine-7a41f",
-      storageBucket: "directory-engine-7a41f.firebasestorage.app",
-      messagingSenderId: "411515509449",
-      appId: "1:411515509449:web:d148091695d5830b760b18"
-    };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-    const functions = firebase.functions();
-    let currentUser = null;
-    let cachedListings = [];
-    let cachedClaims = [];
-    let cachedSubmissions = [];
-    let cachedBookings = [];
-    let cachedWallet = { balanceKES: 0, smsPriceKES: 1.00, smsSentThisMonth: 0 };
-    let cachedTransactions = [];
-    let cachedTopUps = [];
-    let cachedOwnerNotifications = [];
-    let ownerNotifUnreadCount = 0;
-    let ownerNotifPollTimer = null;
-    let selectedPayListing = null;
-    let currentOwnerTab = 'listings';
-    let bookingFilter = 'all';
-    let pendingBookingActionContext = null;
-
-    let ownerAnalyticsDays = 30;
-    let cachedOwnerAnalytics = null;
-    let ownerAnalyticsLoading = false;
-    let activeSharePayload = null;
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function safeOwnerHref(raw) {
-      const s = String(raw || '').trim();
-      if (!s || /^(javascript|data|vbscript):/i.test(s)) return '#';
-      return s;
-    }
-
-    function copyTextSafe(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text);
-      }
-      return new Promise((resolve, reject) => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) resolve();
-          else reject(new Error('Copy failed'));
-        } catch (err) {
-          reject(err);
-        }
-      });
-    }
-
-    function openShareModal(directoryId, listingId) {
-      const listing = cachedListings.find(l => l.directoryId === directoryId && (l.id === listingId || l.slug === listingId));
-      const analyticsItem = cachedOwnerAnalytics && Array.isArray(cachedOwnerAnalytics.businesses)
-        ? cachedOwnerAnalytics.businesses.find(b => b.directoryId === directoryId && b.targetId === listingId)
-        : null;
-
-      if (!listing && !analyticsItem) return;
-
-      const name = (listing && listing.name) || (analyticsItem && analyticsItem.name) || 'My Business';
-      const slug = (listing && (listing.slug || listing.id)) || (analyticsItem && analyticsItem.targetId) || '';
-      const dirSlug = (listing && (listing.directorySlug || listing.directoryId)) || '';
-      const liveUrl = (analyticsItem && analyticsItem.liveUrl)
-        ? analyticsItem.liveUrl
-        : `https://kedirectory.co.ke/${encodeURIComponent(dirSlug)}/${encodeURIComponent(slug)}/`;
-      const bookingsEnabled = Boolean(listing && listing.bookingsEnabled === true);
-      const shopUrl = bookingsEnabled ? `${liveUrl}#shop` : '';
-      const primaryShareUrl = shopUrl || liveUrl;
-      const labelContext = (listing && listing.directoryName)
-        ? listing.directoryName
-        : `${(analyticsItem && analyticsItem.nicheDisplay) || 'Business'} in ${(analyticsItem && analyticsItem.locationDisplay) || 'Kenya'}`;
-
-      const shareMsg = bookingsEnabled
-        ? `Check out ${name} (${labelContext}) — see prices, photos & order/book directly with 0% extra fees: ${shopUrl}`
-        : `Find ${name} (${labelContext}) on Kedirectory — view photos, directions, prices, and direct contacts: ${liveUrl}`;
-      const bioText = bookingsEnabled
-        ? `🛍️ ${name} — ${labelContext}\nSee prices, photos & order directly 👇\n${shopUrl}`
-        : `📍 ${name} — ${labelContext}\nPhotos, directions & contacts 👇\n${liveUrl}`;
-      const anchorText = `${name} — ${labelContext} on Kedirectory`;
-      const htmlSnippet = `<a href="${liveUrl}" target="_blank" rel="noopener">${escapeHtml(anchorText)}</a>`;
-
-      activeSharePayload = {
-        name,
-        liveUrl,
-        bookingUrl: shopUrl,
-        maps: primaryShareUrl,
-        bio: bioText,
-        html: htmlSnippet,
-        shareMsg
-      };
-
-      document.getElementById('shareModalBizName').textContent = `${name} (${labelContext})`;
-      document.getElementById('shareLiveUrlText').textContent = liveUrl;
-
-      const bookingWrap = document.getElementById('shareBookingLinkWrap');
-      if (bookingsEnabled) {
-        document.getElementById('shareBookingUrlText').textContent = shopUrl;
-        bookingWrap.style.display = 'block';
-      } else {
-        bookingWrap.style.display = 'none';
-      }
-
-      document.getElementById('shareWaBtn').href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
-      document.getElementById('shareFbBtn').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(primaryShareUrl)}`;
-      document.getElementById('shareXBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out ${name} (${labelContext}) on Kedirectory:`)}&url=${encodeURIComponent(primaryShareUrl)}`;
-      document.getElementById('shareHtmlSnippet').textContent = htmlSnippet;
-      document.getElementById('shareFeedbackToast').textContent = '';
-
-      const nativeBtn = document.getElementById('shareNativeBtn');
-      nativeBtn.style.display = typeof navigator.share === 'function' ? 'inline-block' : 'none';
-
-      document.getElementById('shareModal').style.display = 'flex';
-    }
-
-    function closeShareModal() {
-      document.getElementById('shareModal').style.display = 'none';
-      activeSharePayload = null;
-    }
-
-    function copyShareField(kind, btnEl) {
-      if (!activeSharePayload) return;
-      let val = activeSharePayload.liveUrl;
-      let label = 'Main page link copied! Ready to paste.';
-      if (kind === 'booking') {
-        val = activeSharePayload.bookingUrl || activeSharePayload.liveUrl;
-        label = 'Marketplace #shop link copied! Paste on WhatsApp, Instagram, or Google Maps.';
-      } else if (kind === 'maps') {
-        val = activeSharePayload.maps || activeSharePayload.liveUrl;
-        label = 'Link copied for Google Maps / Google Business Profile!';
-      } else if (kind === 'bio') {
-        val = activeSharePayload.bio;
-        label = 'Instagram / TikTok bio text copied!';
-      } else if (kind === 'html') {
-        val = activeSharePayload.html;
-        label = 'Keyword-rich HTML link copied! Paste on your website.';
-      }
-
-      const toast = document.getElementById('shareFeedbackToast');
-      copyTextSafe(val).then(() => {
-        if (toast) toast.textContent = '✅ ' + label;
-        if (btnEl) {
-          const old = btnEl.textContent;
-          btnEl.textContent = 'Copied!';
-          setTimeout(() => { btnEl.textContent = old; }, 1800);
-        }
-      }).catch(() => {
-        window.prompt('Copy this:', val);
-      });
-    }
-
-    function nativeShareBusiness() {
-      if (!activeSharePayload || typeof navigator.share !== 'function') return;
-      navigator.share({
-        title: activeSharePayload.name,
-        text: activeSharePayload.shareMsg,
-        url: activeSharePayload.bookingUrl || activeSharePayload.liveUrl
-      }).catch(() => {});
-    }
-
-    function formatNotifTime(val) {
-      if (!val) return '';
-      try {
-        let d = null;
-        if (typeof val === 'string' || typeof val === 'number') d = new Date(val);
-        else if (typeof val.toDate === 'function') d = val.toDate();
-        else if (typeof val._seconds === 'number') d = new Date(val._seconds * 1000);
-        else if (typeof val.seconds === 'number') d = new Date(val.seconds * 1000);
-        if (!d || isNaN(d.getTime())) return '';
-        return d.toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
-      } catch (_) {
-        return '';
-      }
-    }
-
-    async function loadOwnerNotifications() {
-      if (!currentUser) return;
-      try {
-        const fn = functions.httpsCallable('ownerListNotifications');
-        const res = await fn({ limit: 40 });
-        const d = res.data || {};
-        cachedOwnerNotifications = Array.isArray(d.notifications) ? d.notifications : (Array.isArray(d.items) ? d.items : []);
-        ownerNotifUnreadCount = typeof d.unreadCount === 'number'
-          ? d.unreadCount
-          : cachedOwnerNotifications.filter(n => !n.read).length;
-        renderOwnerNotifications();
-      } catch (err) {
-        console.warn('Could not load owner notifications:', err.message);
-      }
-    }
-
-    function renderOwnerNotifications() {
-      const badge = document.getElementById('ownerAlertBadge');
-      if (badge) {
-        if (ownerNotifUnreadCount > 0) {
-          badge.textContent = ownerNotifUnreadCount > 99 ? '99+' : String(ownerNotifUnreadCount);
-          badge.style.display = 'inline-flex';
-        } else {
-          badge.style.display = 'none';
-        }
-      }
-
-      const body = document.getElementById('ownerAlertsBody');
-      if (!body) return;
-
-      if (cachedOwnerNotifications.length === 0) {
-        body.innerHTML = '<p style="color:#64748b; text-align:center; padding:2rem 0.5rem; font-size:0.92rem;">No notifications yet. Trial reminders, renewal alerts, and page updates will appear here.</p>';
-        return;
-      }
-
-      const typeLabels = {
-        trial_expiring: { label: '⏳ Free Trial Ending', cls: 'badge-amber' },
-        renewal_upcoming: { label: '📅 Renewal Reminder', cls: 'badge-blue' },
-        subscription_expired: { label: '🔒 Subscription Expired', cls: 'badge-rejected' },
-        page_creation_failed: { label: '⚠️ Page Setup Notice', cls: 'badge-rejected' }
-      };
-
-      body.innerHTML = cachedOwnerNotifications.map(n => {
-        const meta = typeLabels[n.type] || { label: '🔔 Notification', cls: 'badge-gray' };
-        const dt = formatNotifTime(n.createdAt);
-        const safeId = escapeHtml(n.id);
-        const isBillingAlert = n.type === 'trial_expiring' || n.type === 'renewal_upcoming' || n.type === 'subscription_expired';
-        const safeTargetId = escapeHtml(n.targetId || '');
-
-        return `
-          <div class="owner-notif-card ${n.read ? '' : 'unread'}">
-            <div class="owner-notif-top">
-              <span class="${meta.cls}">${meta.label}</span>
-              <span style="color:#64748b;">${escapeHtml(dt)}</span>
-            </div>
-            <p style="font-size:0.9rem; color:var(--primary); margin:0.25rem 0 0.45rem 0;">${escapeHtml(n.message || '')}</p>
-            ${n.errorDetail ? `<p style="font-size:0.8rem; color:#b91c1c; background:#fef2f2; padding:0.35rem 0.55rem; border-radius:6px; margin-bottom:0.45rem;">${escapeHtml(n.errorDetail)}</p>` : ''}
-            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
-              ${isBillingAlert ? `<button type="button" class="btn-pay btn-sm" onclick="handleOwnerNotifPay('${safeTargetId}')">💳 Pay / Renew</button>` : ''}
-              ${!n.read ? `<button type="button" class="btn-outline btn-sm" onclick="markOwnerNotifRead('${safeId}')">Mark read</button>` : '<span style="font-size:0.78rem; color:#64748b;">Read</span>'}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openOwnerAlertsDrawer() {
-      document.getElementById('ownerAlertsBackdrop').style.display = 'block';
-      const drawer = document.getElementById('ownerAlertsDrawer');
-      drawer.classList.add('open');
-      drawer.setAttribute('aria-hidden', 'false');
-      loadOwnerNotifications();
-    }
-
-    function closeOwnerAlertsDrawer() {
-      document.getElementById('ownerAlertsBackdrop').style.display = 'none';
-      const drawer = document.getElementById('ownerAlertsDrawer');
-      drawer.classList.remove('open');
-      drawer.setAttribute('aria-hidden', 'true');
-    }
-
-    function handleOwnerNotifPay(targetId) {
-      closeOwnerAlertsDrawer();
-      switchOwnerTab('listings');
-      const match = cachedListings.find(l => (l.id === targetId || l.slug === targetId)) || cachedListings[0];
-      if (match) {
-        openPayModal(match.directoryId, match.id || match.slug);
-      }
-    }
-
-    async function markOwnerNotifRead(notificationId) {
-      if (!notificationId) return;
-      cachedOwnerNotifications = cachedOwnerNotifications.map(n => n.id === notificationId ? { ...n, read: true } : n);
-      ownerNotifUnreadCount = cachedOwnerNotifications.filter(n => !n.read).length;
-      renderOwnerNotifications();
-      try {
-        const fn = functions.httpsCallable('ownerMarkNotificationRead');
-        await fn({ notificationId });
-      } catch (err) {
-        console.warn('Could not mark notification read:', err.message);
-      }
-    }
-
-    async function markAllOwnerNotificationsRead() {
-      if (cachedOwnerNotifications.every(n => n.read)) return;
-      cachedOwnerNotifications = cachedOwnerNotifications.map(n => ({ ...n, read: true }));
-      ownerNotifUnreadCount = 0;
-      renderOwnerNotifications();
-      try {
-        const fn = functions.httpsCallable('ownerMarkNotificationRead');
-        await fn({ markAll: true, all: true });
-      } catch (err) {
-        console.warn('Could not mark all notifications read:', err.message);
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeOwnerAlertsDrawer();
-        closeShareModal();
-      }
-    });
-
-    function getListingStanding(listing) {
-      const nowMs = Date.now();
-      const rawLock = listing.actionsLocked;
-
-      if (rawLock === true) {
-        return { isLocked: true, mode: 'locked', label: '🔒 Locked — Subscription paused' };
-      }
-
-      if (rawLock === false) {
-        if (listing.actionsUnlockedUntil) {
-          const unlockMs = new Date(listing.actionsUnlockedUntil).getTime();
-          const dateStr = new Date(listing.actionsUnlockedUntil).toLocaleDateString('en-KE');
-          if (Number.isFinite(unlockMs) && nowMs > unlockMs) {
-            return { isLocked: true, mode: 'locked', label: `🔒 Locked — Annual plan expired (${dateStr})` };
-          }
-          return { isLocked: false, mode: 'paid', label: `✅ Active & Unlocked (until ${dateStr})` };
-        }
-        return { isLocked: false, mode: 'paid', label: '✅ Verified Owner — Active' };
-      }
-
-      if (listing.trialEndsAt) {
-        const trialMs = new Date(listing.trialEndsAt).getTime();
-        if (Number.isFinite(trialMs)) {
-          const diffMs = trialMs - nowMs;
-          if (diffMs <= 0) {
-            return { isLocked: true, mode: 'locked', label: '🔒 Locked — 45-day free trial ended' };
-          }
-          const daysLeft = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
-          return { isLocked: false, mode: 'trial', daysLeft: daysLeft, label: `⏳ Free Trial — ${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining` };
-        }
-      }
-
-      return { isLocked: false, mode: 'paid', label: '✅ Verified Owner' };
-    }
-
-    function computeSetupProgress(listing) {
-      const effective = listing.draft ? { ...listing, ...listing.draft } : listing;
-      const effectiveHours = effective.hours || effective.openingHours;
-      const effectiveSummary = effective.summary || effective.description || effective.tagline;
-      const hasContacts = Boolean((effective.phone || effective.whatsapp) && effectiveHours);
-      const hasStory = Boolean((effectiveSummary && String(effectiveSummary).trim().length > 10) || (effective.ownerStory && effective.ownerStory.trim().length > 10));
-      const hasPhotos = Boolean(listing.thumbnail || listing.heroImage || (Array.isArray(effective.gallery) && effective.gallery.some(g => Array.isArray(g.photos) && g.photos.length > 0)));
-      const hasBookings = Boolean(listing.bookingsEnabled && Array.isArray(listing.bookingItems) && listing.bookingItems.length > 0);
-
-      const lid = listing.id || listing.slug;
-      const editBase = `edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
-      const bookingUrl = `booking-setup.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
-
-      const steps = [
-        { key: 'contacts', label: '1. Contacts & Hours', done: hasContacts, url: `${editBase}&step=1` },
-        { key: 'story', label: '2. Story & Info', done: hasStory, url: `${editBase}&step=2` },
-        { key: 'photos', label: '3. Business Photos', done: hasPhotos, url: `${editBase}&step=4` },
-        { key: 'bookings', label: '4. Shop & Prices', done: hasBookings, url: bookingUrl }
-      ];
-
-      const completedCount = steps.filter(s => s.done).length;
-      const pct = Math.round((completedCount / steps.length) * 100);
-      const nextIncomplete = steps.find(s => !s.done) || null;
-
-      return { steps, completedCount, total: steps.length, pct, nextIncomplete };
-    }
-
-    auth.onAuthStateChanged(user => {
-      if (user) {
-        currentUser = user;
-        document.getElementById('userEmail').textContent = user.email;
-        loadAllOwnerData(user.uid);
-        if (!ownerNotifPollTimer) {
-          ownerNotifPollTimer = setInterval(() => {
-            if (document.visibilityState === 'visible' && currentUser) loadOwnerNotifications();
-          }, 60000);
-        }
-      } else {
-        window.location.href = 'index.html';
-      }
-    });
-
-    async function loadAllOwnerData(uid) {
-      try {
-        await Promise.all([
-          loadMyListings(uid),
-          loadMyClaims(uid),
-          loadMySubmissions(uid),
-          loadWalletAndStatement(uid),
-          loadOwnerBookings(uid),
-          loadOwnerNotifications()
-        ]);
-        renderPendingClaims();
-        document.getElementById('loading').style.display = 'none';
-        document.getElementById('dashboardContent').style.display = 'block';
-
-        const tabParam = new URLSearchParams(window.location.search).get('tab') || window.location.hash.replace('#', '');
-        if (['listings', 'analytics', 'bookings', 'wallet'].includes(tabParam)) {
-          switchOwnerTab(tabParam);
-        }
-
-        // Load Page Health & Analytics in background without blocking initial paint
-        loadOwnerAnalytics(ownerAnalyticsDays, true);
-      } catch (err) {
-        console.error('Dashboard load error:', err);
-        document.getElementById('loading').textContent = 'Error loading dashboard. Please refresh.';
-      }
-    }
-
-    async function refreshBookingsAndWallet() {
-      if (!currentUser) return;
-      await Promise.all([
-        loadWalletAndStatement(currentUser.uid),
-        loadOwnerBookings(currentUser.uid),
-        loadOwnerNotifications()
-      ]);
-      if (currentOwnerTab === 'analytics') {
-        loadOwnerAnalytics(ownerAnalyticsDays, false);
-      }
-    }
-
-    function switchOwnerTab(tab) {
-      currentOwnerTab = tab;
-      document.getElementById('tabListings').style.display = tab === 'listings' ? 'block' : 'none';
-      document.getElementById('tabAnalytics').style.display = tab === 'analytics' ? 'block' : 'none';
-      document.getElementById('tabBookings').style.display = tab === 'bookings' ? 'block' : 'none';
-      document.getElementById('tabWallet').style.display = tab === 'wallet' ? 'block' : 'none';
-
-      document.getElementById('tabBtnListings').classList.toggle('active', tab === 'listings');
-      document.getElementById('tabBtnAnalytics').classList.toggle('active', tab === 'analytics');
-      document.getElementById('tabBtnBookings').classList.toggle('active', tab === 'bookings');
-      document.getElementById('tabBtnWallet').classList.toggle('active', tab === 'wallet');
-
-      if (tab === 'analytics' && !cachedOwnerAnalytics && !ownerAnalyticsLoading) {
-        loadOwnerAnalytics(ownerAnalyticsDays, false);
-      }
-    }
-
-    // =========================================================================
-    // OWNER PAGE HEALTH & VISITOR ANALYTICS (PHASE 5D)
-    // =========================================================================
-    function renderOwnerSvgChart(dailySeries) {
-      const series = Array.isArray(dailySeries) ? dailySeries : [];
-      if (!series.length) {
-        return '<p style="color:#64748b; font-size:0.86rem;">No daily activity recorded in this period yet.</p>';
-      }
-
-      const maxVal = Math.max(4, ...series.map(d => Math.max(Number(d.views || 0), Number(d.leads || 0))));
-      const w = 560;
-      const h = 175;
-      const padL = 30;
-      const padR = 10;
-      const padT = 14;
-      const padB = 26;
-      const chartW = w - padL - padR;
-      const chartH = h - padT - padB;
-      const step = chartW / series.length;
-      const barW = Math.max(2, Math.min(13, step * 0.44));
-
-      const grid = [0, 0.5, 1].map(frac => {
-        const y = padT + chartH - frac * chartH;
-        const val = Math.round(frac * maxVal);
-        return `
-          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" />
-          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${val}</text>
-        `;
-      }).join('');
-
-      const cols = series.map((d, idx) => {
-        const v = Number(d.views || 0);
-        const l = Number(d.leads || 0);
-        const xCenter = padL + idx * step + step / 2;
-        const vH = (v / maxVal) * chartH;
-        const lH = (l / maxVal) * chartH;
-        const vY = padT + chartH - vH;
-        const lY = padT + chartH - lH;
-        const tip = `${d.date}: ${v} views · ${l} leads (${d.callClicks || 0} calls, ${d.whatsappClicks || 0} WA, ${d.bookClicks || 0} order/book)`;
-        const showTick = idx === 0 || idx === series.length - 1 || (series.length > 10 && idx === Math.floor(series.length / 2));
-        const tick = showTick
-          ? `<text x="${xCenter.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(String(d.date || '').slice(5))}</text>`
-          : '';
-        return `
-          <g style="cursor:pointer;" data-tip="${escapeHtml(tip)}" onmouseover="showOwnerChartTip(this)" onclick="showOwnerChartTip(this)">
-            <rect x="${(xCenter - barW).toFixed(1)}" y="${vY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, vH).toFixed(1)}" rx="2" fill="#0066cc" opacity="0.88" />
-            <rect x="${xCenter.toFixed(1)}" y="${lY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(l > 0 ? 2 : 0, lH).toFixed(1)}" rx="2" fill="#ea580c" />
-            <rect x="${(xCenter - step / 2).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${chartH}" fill="transparent" />
-            ${tick}
-          </g>
-        `;
-      }).join('');
-
-      return `
-        <div class="own-chart-head">
-          <div style="display:flex; gap:0.8rem; font-size:0.8rem; font-weight:600; color:#334155;">
-            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0066cc;margin-right:4px;"></span>Views</span>
-            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ea580c;margin-right:4px;"></span>Customer Leads</span>
-          </div>
-          <div id="ownChartTip" class="own-chart-tip">Tap or hover a day for details</div>
-        </div>
-        <div style="width:100%; overflow-x:auto;">
-          <svg viewBox="0 0 ${w} ${h}" class="own-svg" style="min-width:290px;" role="img" aria-label="Daily page views and leads chart">
-            ${grid}
-            ${cols}
-          </svg>
-        </div>
-      `;
-    }
-
-    function showOwnerChartTip(el) {
-      const tip = document.getElementById('ownChartTip');
-      if (tip && el) tip.textContent = el.getAttribute('data-tip') || '';
-    }
-function renderOwnerAnalyticsView(data) {
-      const container = document.getElementById('ownerAnalyticsContainer');
-      if (!container) return;
-
-      const ov = data.overview || {};
-      const bk = data.bookings || {};
-      const wl = data.wallet || {};
-      const businesses = Array.isArray(data.businesses) ? data.businesses : [];
-
-      if (businesses.length === 0) {
-        container.innerHTML = `
-          <div class="no-listings">
-            <h3>No businesses to analyze yet</h3>
-            <p style="color:#64748b; margin-top:0.45rem;">Once your claimed or newly created business page is approved, your Page Health Score, visitor views, and customer leads will appear here automatically.</p>
-            <a href="create-listing.html" class="cta-site">+ Create Your Business Page →</a>
-          </div>
-        `;
-        return;
-      }
-
-      const channels = [
-        { label: 'Phone Call Clicks', val: ov.totalCallsPeriod || 0, color: '#0066cc' },
-        { label: 'WhatsApp Clicks', val: ov.totalWhatsappPeriod || 0, color: '#16a34a' },
-        { label: 'Google Maps Pins', val: ov.totalMapsPeriod || 0, color: '#0ea5e9' },
-        { label: 'Order / Book Now Clicks', val: ov.totalBookClicksPeriod || 0, color: '#ea580c' },
-        { label: 'AI Chat Questions Opened', val: ov.totalChatOpensPeriod || 0, color: '#0f172a' },
-        { label: 'Website & Social Clicks', val: ov.totalWebsitePeriod || 0, color: '#6366f1' }
-      ];
-      const maxChan = Math.max(1, ...channels.map(c => c.val));
-
-      const avgScore = Number(ov.avgHealthScore || 0);
-      const avgColor = avgScore >= 85 ? '#16a34a' : avgScore >= 65 ? '#0066cc' : avgScore >= 45 ? '#d97706' : '#dc2626';
-
-      container.innerHTML = `
-        <div class="own-an-toolbar">
-          <div>
-            <h2 style="font-size:1.35rem; color:var(--primary); margin:0;">📈 Page Health &amp; Customer Analytics</h2>
-            <p style="font-size:0.86rem; color:#64748b; margin:2px 0 0;">See how customers discover your pages &amp; Marketplace items, what leads you receive, and how to boost your Google &amp; AI visibility.</p>
-          </div>
-          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-            <div class="own-range-group">
-              <button type="button" class="own-range-btn ${ownerAnalyticsDays === 7 ? 'active' : ''}" onclick="loadOwnerAnalytics(7, false)">7d</button>
-              <button type="button" class="own-range-btn ${ownerAnalyticsDays === 30 ? 'active' : ''}" onclick="loadOwnerAnalytics(30, false)">30d</button>
-              <button type="button" class="own-range-btn ${ownerAnalyticsDays === 90 ? 'active' : ''}" onclick="loadOwnerAnalytics(90, false)">90d</button>
-            </div>
-            <button type="button" class="btn-outline btn-sm" onclick="loadOwnerAnalytics(${ownerAnalyticsDays}, false)">↻ Refresh</button>
-          </div>
-        </div>
-
-        <!-- TOP 4 KPI CARDS -->
-        <div class="own-kpi-grid">
-          <div class="own-kpi-card">
-            <div class="own-kpi-label">Avg Page Health</div>
-            <div class="own-kpi-val" style="color:${avgColor};">${avgScore} / 100</div>
-            <div class="own-kpi-sub">${Number(ov.activeCount || 0)} Active · ${Number(ov.trialCount || 0)} Trial · ${Number(ov.lockedCount || 0)} Locked</div>
-          </div>
-          <div class="own-kpi-card">
-            <div class="own-kpi-label">Page Views (${ownerAnalyticsDays}d)</div>
-            <div class="own-kpi-val" style="color:#0066cc;">${Number(ov.totalViewsPeriod || 0).toLocaleString('en-KE')}</div>
-            <div class="own-kpi-sub">All-time views: <strong>${Number(ov.totalViewsAllTime || 0).toLocaleString('en-KE')}</strong></div>
-          </div>
-          <div class="own-kpi-card">
-            <div class="own-kpi-label">Customer Leads (${ownerAnalyticsDays}d)</div>
-            <div class="own-kpi-val" style="color:#ea580c;">${Number(ov.totalLeadsPeriod || 0).toLocaleString('en-KE')}</div>
-            <div class="own-kpi-sub">Conversion: <strong>${ov.leadConversionPct || 0}%</strong> · All-time: ${Number(ov.totalLeadsAllTime || 0).toLocaleString('en-KE')}</div>
-          </div>
-          <div class="own-kpi-card">
-            <div class="own-kpi-label">Orders &amp; Bookings</div>
-            <div class="own-kpi-val" style="color:#16a34a;">${Number(bk.total || 0).toLocaleString('en-KE')}</div>
-            <div class="own-kpi-sub">Confirmed val: <strong>KES ${Math.round(Number(bk.confirmedKES || 0)).toLocaleString('en-KE')}</strong></div>
-          </div>
-        </div>
-
-        <!-- DAILY CHART & CHANNEL BREAKDOWN -->
-        <div class="own-two-col">
-          <div class="card-stack" style="margin-bottom:0;">
-            <h3 style="margin:0 0 0.65rem; font-size:1rem; color:var(--primary);">📊 Daily Views &amp; Leads (${ownerAnalyticsDays}d)</h3>
-            ${renderOwnerSvgChart(data.dailySeries)}
-          </div>
-
-          <div class="card-stack" style="margin-bottom:0;">
-            <h3 style="margin:0 0 0.65rem; font-size:1rem; color:var(--primary);">🎯 How Customers Contact You (${ownerAnalyticsDays}d)</h3>
-            <div class="own-bars">
-              ${channels.map(ch => {
-                const pct = Math.round((ch.val / maxChan) * 100);
-                return `
-                  <div>
-                    <div class="own-bar-head"><span>${escapeHtml(ch.label)}</span><strong>${Number(ch.val).toLocaleString('en-KE')}</strong></div>
-                    <div class="own-bar-track"><div class="own-bar-fill" style="width:${pct}%; background:${ch.color};"></div></div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-
-        <!-- ORDERS/BOOKINGS & SMS WALLET HEALTH -->
-        <div class="card-stack" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
-          <div style="font-size:0.88rem; color:#334155;">
-            <strong style="color:var(--primary);">🛍️ Orders &amp; Bookings Summary:</strong>
-            ${Number(bk.pending || 0)} Pending · ${Number(bk.confirmed || 0)} Confirmed · ${Number(bk.completed || 0)} Completed
-            (Total requested: <strong>KES ${Math.round(Number(bk.estimatedKES || 0)).toLocaleString('en-KE')}</strong>)
-          </div>
-          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; font-size:0.88rem;">
-            <span>
-              <strong>📲 SMS Wallet:</strong> KES ${Number(wl.balanceKES || 0).toFixed(2)} (~${Number(wl.estSmsLeft || 0)} SMS left)
-            </span>
-            ${wl.lowBalance ? `<button type="button" class="btn-booking btn-sm" onclick="openWalletTopUpModal()">⚠ Low Balance — Top Up</button>` : ''}
-          </div>
-        </div>
-
-        <!-- PER-BUSINESS HEALTH SCORE & ACTIONABLE TIPS -->
-        <h3 style="font-size:1.15rem; color:var(--primary); margin:1.25rem 0 0.75rem;">🏥 Business-by-Business Page Health</h3>
-        ${businesses.map(b => {
-          const pm = b.period || {};
-          const am = b.allTime || {};
-          const sc = Number(b.healthScore || 0);
-          const ringCls = sc >= 85 ? 'excellent' : sc >= 65 ? 'good' : sc >= 45 ? 'fair' : 'low';
-          const standingBadge = b.standingStatus === 'locked'
-            ? '<span class="badge-rejected">🔒 Locked — Renew Required</span>'
-            : b.standingStatus === 'trial'
-              ? `<span class="badge-amber">⏳ Free Trial (${b.daysRemaining ?? '?'}d left)</span>`
-              : b.standingStatus === 'renewal_due'
-                ? `<span class="badge-amber">⚠ Renewal Due (${b.daysRemaining ?? '?'}d left)</span>`
-                : '<span class="badge-green">✅ Active &amp; Live</span>';
-
-          const tips = Array.isArray(b.missingTips) ? b.missingTips : [];
-          const roiHtml = b.standingStatus === 'locked'
-            ? `<div class="own-roi-line locked">🔒 <strong>Your Call, WhatsApp &amp; Order/Booking buttons are currently paused.</strong> This page has received ${Number(am.views || 0).toLocaleString('en-KE')} all-time views. <button type="button" class="btn-pay btn-sm" style="margin-left:6px;" onclick="openPayModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">Renew for KES ${Number(b.annualPriceKES || 2000).toLocaleString('en-KE')}/yr</button></div>`
-            : `<div class="own-roi-line">💡 In the last <strong>${ownerAnalyticsDays} days</strong>, customers found <strong>${escapeHtml(b.name)}</strong> <strong>${Number(pm.views || 0).toLocaleString('en-KE')} times</strong> and tapped to contact or order/book <strong>${Number(pm.leads || 0).toLocaleString('en-KE')} times</strong>.</div>`;
-
-          return `
-            <div class="own-health-card">
-              <div class="own-health-top">
-                <div class="own-score-wrap">
-                  <div class="own-score-ring ${ringCls}">
-                    <strong>${sc}</strong>
-                    <span>/100</span>
-                  </div>
-                  <div>
-                    <h4 style="margin:0; font-size:1.1rem; color:var(--primary);">${escapeHtml(b.name)}</h4>
-                    <p style="margin:2px 0 4px; font-size:0.84rem; color:#64748b;">${escapeHtml(b.nicheDisplay)} · ${escapeHtml(b.locationDisplay)} · Health: <strong>${escapeHtml(b.healthGrade)}</strong></p>
-                    ${standingBadge}
-                  </div>
-                </div>
-                <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-                  <button type="button" class="btn-share btn-sm" onclick="openShareModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">📤 Share &amp; Link</button>
-                  <a href="${escapeHtml(safeOwnerHref(b.liveUrl))}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">🌐 View Live ↗</a>
-                  <a href="${escapeHtml(safeOwnerHref(b.editUrl))}" class="btn btn-sm">✏️ Edit</a>
-                  <a href="${escapeHtml(safeOwnerHref(b.bookingUrl))}" class="btn-booking btn-sm">🛍️ Shop / Booking</a>
-                </div>
-              </div>
-
-              <div class="own-metrics-grid">
-                <div class="own-metric-chip"><strong>${Number(pm.views || 0).toLocaleString('en-KE')}</strong><span>Views (${ownerAnalyticsDays}d)</span></div>
-                <div class="own-metric-chip"><strong>${Number(am.views || 0).toLocaleString('en-KE')}</strong><span>All-Time</span></div>
-                <div class="own-metric-chip"><strong>${Number(pm.callClicks || 0).toLocaleString('en-KE')}</strong><span>Calls</span></div>
-                <div class="own-metric-chip"><strong>${Number(pm.whatsappClicks || 0).toLocaleString('en-KE')}</strong><span>WhatsApp</span></div>
-                <div class="own-metric-chip"><strong>${Number(pm.mapClicks || 0).toLocaleString('en-KE')}</strong><span>Map Pins</span></div>
-                <div class="own-metric-chip"><strong>${Number(pm.bookClicks || 0).toLocaleString('en-KE')}</strong><span>Shop/Book</span></div>
-                <div class="own-metric-chip"><strong>${Number(pm.chatOpens || 0).toLocaleString('en-KE')}</strong><span>AI Chats</span></div>
-                <div class="own-metric-chip lead"><strong>${Number(pm.leads || 0).toLocaleString('en-KE')}</strong><span>Total Leads</span></div>
-                <div class="own-metric-chip"><strong>${Number(b.bookingsCount || 0).toLocaleString('en-KE')}</strong><span>Orders/Bkgs</span></div>
-              </div>
-
-              ${tips.length > 0 ? `
-                <div class="own-tips-box">
-                  <strong style="font-size:0.84rem; color:var(--primary); display:block; margin-bottom:0.35rem;">🚀 Quick Ways to Boost Your Score &amp; Customer Trust:</strong>
-                  ${tips.map(t => `
-                    <div class="own-tip-item">
-                      <span><strong style="color:#16a34a;">+${Number(t.points || 0)} pts</strong> · ${escapeHtml(t.tip)}</span>
-                      ${t.url
-                        ? `<a href="${escapeHtml(safeOwnerHref(t.url))}" class="btn-outline btn-sm">Fix Now →</a>`
-                        : `<button type="button" class="btn-pay btn-sm" onclick="openPayModal('${escapeHtml(b.directoryId)}', '${escapeHtml(b.targetId)}')">Renew Now</button>`}
-                    </div>
-                  `).join('')}
-                </div>
-              ` : `
-                <div class="own-tips-box" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534; font-size:0.86rem; font-weight:600;">
-                  🌟 Excellent! All major health checkpoints for this business page are complete.
-                </div>
-              `}
-
-              ${roiHtml}
-            </div>
-          `;
-        }).join('')}
-      `;
-    }
-
-    function hydrateListingMiniHealth() {
-      if (!cachedOwnerAnalytics || !Array.isArray(cachedOwnerAnalytics.businesses)) return;
-      cachedOwnerAnalytics.businesses.forEach(b => {
-        const el = document.getElementById('miniHealth_' + b.entityKey);
-        if (!el) return;
-        const sc = Number(b.healthScore || 0);
-        const cls = sc >= 85 ? 'badge-green' : sc >= 65 ? 'badge-blue' : sc >= 45 ? 'badge-amber' : 'badge-rejected';
-        const views = Number((b.period && b.period.views) || 0);
-        const leads = Number((b.period && b.period.leads) || 0);
-        el.innerHTML = `
-          <span class="${cls}">🏥 Health: ${sc}/100</span>
-          <span class="badge-blue">👁️ ${views} views (${ownerAnalyticsDays}d)</span>
-          <span class="badge-orange">🔥 ${leads} leads</span>
-          <button type="button" class="btn-outline btn-sm" style="padding:0.15rem 0.55rem; font-size:0.75rem;" onclick="switchOwnerTab('analytics')">Full Analytics →</button>
-        `;
-      });
-    }
-
-    async function loadOwnerAnalytics(days = ownerAnalyticsDays, silent = false) {
-      ownerAnalyticsDays = Number(days) || 30;
-      ownerAnalyticsLoading = true;
-      const container = document.getElementById('ownerAnalyticsContainer');
-      if (container && !silent) {
-        container.innerHTML = `
-          <div class="card-stack" style="text-align:center; padding:2rem; color:#64748b;">
-            Loading Page Health &amp; Analytics (${ownerAnalyticsDays}d)...
-          </div>
-        `;
-      }
-
-      try {
-        const fn = functions.httpsCallable('ownerGetAnalytics');
-        const res = await fn({ days: ownerAnalyticsDays });
-        const data = res && res.data ? res.data : null;
-        if (!data || !data.success) throw new Error('Empty analytics response');
-        cachedOwnerAnalytics = data;
-        renderOwnerAnalyticsView(data);
-        hydrateListingMiniHealth();
-      } catch (err) {
-        console.warn('loadOwnerAnalytics error:', err);
-        if (container && !silent) {
-          container.innerHTML = `
-            <div class="card-stack">
-              <p style="color:#b91c1c; margin-bottom:0.75rem;">Could not load analytics: ${escapeHtml(err && err.message ? err.message : err)}</p>
-              <button type="button" class="btn-outline btn-sm" onclick="loadOwnerAnalytics(${ownerAnalyticsDays}, false)">Retry</button>
-            </div>
-          `;
-        }
-      } finally {
-        ownerAnalyticsLoading = false;
-      }
-    }
-
-    async function loadMyClaims(uid) {
-      try {
-        const snap = await db.collection('claims').where('ownerUid', '==', uid).get();
-        cachedClaims = [];
-        snap.forEach(doc => cachedClaims.push({ id: doc.id, ...doc.data() }));
-        cachedClaims.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-      } catch (err) {
-        console.warn('Could not load claims:', err);
-        cachedClaims = [];
-      }
-    }
-
-    async function loadMySubmissions(uid) {
-      try {
-        const snap = await db.collection('listingSubmissions').where('ownerUid', '==', uid).get();
-        cachedSubmissions = [];
-        snap.forEach(doc => cachedSubmissions.push({ id: doc.id, ...doc.data() }));
-        cachedSubmissions.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-      } catch (err) {
-        console.warn('Could not load listingSubmissions:', err);
-        cachedSubmissions = [];
-      }
-    }
-
-    function renderPendingClaims() {
-      const box = document.getElementById('pendingClaimsContainer');
-      const ownedKeys = new Set(cachedListings.map(l => `${l.directoryId}::${l.id || l.slug}`));
-      const pendingClaims = cachedClaims.filter(c => c.status === 'pending' && !ownedKeys.has(`${c.directoryId}::${c.listingId}`));
-      const pendingSubs = cachedSubmissions.filter(s => s.status === 'pending');
-      const rejectedSubs = cachedSubmissions.filter(s => s.status === 'rejected').slice(0, 3);
-
-      let html = '';
-
-      if (pendingSubs.length > 0) {
-        html += `
-          <div class="pending-claims-box" style="background:#eff6ff; border-color:#bfdbfe;">
-            <h3 style="color:#1e3a8a;">📝 New Business Submission${pendingSubs.length === 1 ? '' : 's'} Pending Review</h3>
-            <p style="font-size:0.86rem; color:#1e40af; margin-bottom:0.5rem;">Our team reviews new business pages within 24 hours. Once approved, full editing (Photos, Owner Story, Online Shop &amp; AI updates) unlocks automatically.</p>
-            ${pendingSubs.map(s => {
-              const dt = s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-KE') : '';
-              return `
-                <div class="pending-claim-row" style="border-top-color:#bfdbfe; color:#1e3a8a;">
-                  <span><strong>${escapeHtml(s.name)}</strong> · ${escapeHtml(s.nicheDisplay || '')} in ${escapeHtml(s.location || '')}</span>
-                  <span>Submitted ${escapeHtml(dt)} · Awaiting approval</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      }
-
-      if (pendingClaims.length > 0) {
-        html += `
-          <div class="pending-claims-box">
-            <h3>⏳ Claim${pendingClaims.length === 1 ? '' : 's'} Pending Approval</h3>
-            <p style="font-size:0.86rem; color:#92400e; margin-bottom:0.5rem;">Our team reviews claims within 24 hours. Once approved, your business will appear below with full editing, online shop &amp; booking access.</p>
-            ${pendingClaims.map(c => {
-              const dt = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-KE') : '';
-              return `
-                <div class="pending-claim-row">
-                  <strong>${escapeHtml(c.listingName || c.listingId)}</strong>
-                  <span>Submitted ${escapeHtml(dt)} · Awaiting review</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      }
-
-      if (rejectedSubs.length > 0) {
-        html += `
-          <div class="rejected-submissions-box">
-            <h3 style="font-size:1rem; margin-bottom:0.3rem;">⚠️ Recent Submission Feedback</h3>
-            ${rejectedSubs.map(s => `
-              <p style="font-size:0.87rem; margin:0.25rem 0;">
-                <strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.location || '')}) was not approved${s.rejectionReason ? `: ${escapeHtml(s.rejectionReason)}` : '.'}
-              </p>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      box.innerHTML = html;
-    }
-
-    async function loadMyListings(uid) {
-      const [dirsSnapshot, bizSnapshot] = await Promise.all([
-        db.collection('directories').get(),
-        db.collection('businesses').where('ownerUid', '==', uid).get()
-      ]);
-
-      let myListings = [];
-
-      dirsSnapshot.forEach(doc => {
-        const d = doc.data();
-        const listings = d.listings || [];
-        listings.forEach(listing => {
-          if (listing.ownerUid === uid) {
-            myListings.push({
-              isBusiness: false,
-              directoryId: doc.id,
-              directorySlug: d.directory || doc.id,
-              directoryName: (d.nicheDisplay || '') + ' in ' + (d.locationDisplay || ''),
-              ...listing
-            });
-          }
-        });
-      });
-
-      bizSnapshot.forEach(doc => {
-        const b = doc.data();
-        const isNicheLoc = b.routeType === 'niche_location' && b.routeDirectory;
-        const dirSlug = isNicheLoc ? b.routeDirectory : 'business';
-        const slugVal = b.slug || doc.id;
-        myListings.push({
-          ...b,
-          id: doc.id,
-          slug: slugVal,
-          isBusiness: true,
-          directoryId: '__business__',
-          directorySlug: dirSlug,
-          directoryName: `${b.nicheDisplay || b.category || 'Business'} in ${b.locationDisplay || b.location || 'Kenya'}`,
-          thumbnail: b.thumbnail || b.heroImage || '',
-          summary: b.summary || b.description || b.tagline || '',
-          hours: b.hours || b.openingHours || ''
-        });
-      });
-
-      let requestsByKey = {};
-      try {
-        const reqSnap = await db.collection('paymentRequests').where('ownerUid', '==', uid).get();
-        const allReqs = [];
-        reqSnap.forEach(doc => allReqs.push({ id: doc.id, ...doc.data() }));
-        allReqs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-        allReqs.forEach(req => {
-          const targetId = req.businessId || req.listingId;
-          const key = (req.directoryId || '__business__') + '::' + targetId;
-          if (!requestsByKey[key]) requestsByKey[key] = req;
-        });
-      } catch (reqErr) {
-        console.warn('Could not load payment requests:', reqErr);
-      }
-
-      cachedListings = myListings.map(l => ({
-        ...l,
-        standing: getListingStanding(l),
-        latestRequest: requestsByKey[l.directoryId + '::' + (l.id || l.slug)] || requestsByKey[l.directoryId + '::' + l.slug] || null
-      }));
-
-      renderStatusBanner(cachedListings);
-      renderListings(cachedListings);
-      hydrateListingMiniHealth();
-    }
-async function loadWalletAndStatement(uid) {
-      try {
-        const [wDoc, txSnap, topUpSnap] = await Promise.all([
-          db.collection('wallets').doc(uid).get(),
-          db.collection('walletTransactions').where('ownerUid', '==', uid).limit(100).get(),
-          db.collection('walletTopUpRequests').where('ownerUid', '==', uid).limit(30).get()
-        ]);
-
-        cachedWallet = wDoc.exists ? wDoc.data() : { balanceKES: 0, smsPriceKES: 1.00, smsSentThisMonth: 0 };
-        cachedTransactions = [];
-        txSnap.forEach(doc => cachedTransactions.push({ id: doc.id, ...doc.data() }));
-        cachedTransactions.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-
-        cachedTopUps = [];
-        topUpSnap.forEach(doc => cachedTopUps.push({ id: doc.id, ...doc.data() }));
-        cachedTopUps.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-      } catch (err) {
-        console.warn('Could not load wallet data:', err);
-      }
-
-      renderWalletStripAndTab();
-    }
-
-    function renderWalletStripAndTab() {
-      const bal = Number(cachedWallet.balanceKES || 0);
-      const price = Number(cachedWallet.smsPriceKES || 1.00) > 0 ? Number(cachedWallet.smsPriceKES || 1.00) : 1.00;
-      const curMonth = new Date().toISOString().slice(0, 7);
-      const smsMonth = cachedWallet.monthKey === curMonth ? Number(cachedWallet.smsSentThisMonth || 0) : 0;
-      const smsLeft = Math.floor(bal / price);
-
-      document.getElementById('stripWalletBal').textContent = 'KES ' + bal.toFixed(2);
-      document.getElementById('stripSmsLeft').textContent = String(smsLeft);
-      document.getElementById('stripSmsMonth').textContent = String(smsMonth);
-      document.getElementById('modalSmsRateText').textContent = 'KES ' + price.toFixed(2) + ' / SMS';
-
-      const topBox = document.getElementById('walletPendingRequestsBox');
-      const pendingTopUps = cachedTopUps.filter(t => t.status === 'pending');
-      if (pendingTopUps.length > 0) {
-        topBox.innerHTML = pendingTopUps.map(t => `
-          <div style="background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:0.75rem 1rem; border-radius:8px; margin-bottom:0.5rem; font-size:0.9rem;">
-            ⏳ <strong>Top-Up Pending Verification:</strong> KES ${Number(t.amountKES || 0).toFixed(2)} (M-Pesa: ${escapeHtml(t.mpesaReference || '-')})
-          </div>
-        `).join('');
-      } else {
-        topBox.innerHTML = '';
-      }
-
-      const stmtBox = document.getElementById('walletStatementContainer');
-      if (cachedTransactions.length === 0) {
-        stmtBox.innerHTML = '<p style="color:#64748b;">No wallet transactions yet. New approved owners start with 20 free welcome SMS alerts, and every top-up or SMS alert appears here.</p>';
-        return;
-      }
-
-      stmtBox.innerHTML = cachedTransactions.map(tx => {
-        const isCredit = tx.type === 'credit';
-        const sign = isCredit ? '+' : '-';
-        const color = isCredit ? '#15803d' : '#b91c1c';
-        const dt = tx.createdAt ? new Date(tx.createdAt).toLocaleString('en-KE') : '-';
-        return `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.75rem 0; border-bottom:1px solid var(--border); font-size:0.9rem;">
-            <div>
-              <strong style="color:${color};">${sign}KES ${Number(tx.amountKES || 0).toFixed(2)}</strong>
-              <span style="margin-left:0.5rem; color:var(--primary);">${escapeHtml(tx.description || '')}</span>
-            </div>
-            <div style="color:#64748b; font-size:0.84rem;">
-              Balance: <strong>KES ${Number(tx.balanceAfterKES || 0).toFixed(2)}</strong> · ${escapeHtml(dt)}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function loadOwnerBookings(uid) {
-      try {
-        const snap = await db.collection('bookings').where('ownerUid', '==', uid).limit(100).get();
-        cachedBookings = [];
-        snap.forEach(doc => cachedBookings.push({ id: doc.id, ...doc.data() }));
-        cachedBookings.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-      } catch (err) {
-        console.warn('Could not load bookings:', err);
-      }
-      renderBookingsTab();
-    }
-
-    function extractOrderFulfillmentBadges(b) {
-      const schema = Array.isArray(b.formSchemaSnapshot) ? b.formSchemaSnapshot : [];
-      const answers = b.nicheAnswers || {};
-      let deliveryVal = '';
-      let areaVal = '';
-      const consumedKeys = new Set();
-
-      for (const f of schema) {
-        const key = f.fieldName || '';
-        const val = answers[key];
-        if (val === undefined || val === null || String(val).trim() === '') continue;
-        const textVal = String(val).trim();
-        const labelL = `${f.label || ''} ${key}`.toLowerCase();
-
-        if (!deliveryVal && /(delivery|pickup|pick-up|fulfill|collection|order.?type|service.?mode|receive|dine.?in|takeaway)/.test(labelL)) {
-          deliveryVal = textVal;
-          consumedKeys.add(key);
-        } else if (!areaVal && /(area|estate|location|town|address|landmark|drop.?off|road|neighbo)/.test(labelL)) {
-          areaVal = textVal;
-          consumedKeys.add(key);
-        }
-      }
-
-      if (!deliveryVal || !areaVal) {
-        Object.keys(answers).forEach(key => {
-          const val = answers[key];
-          if (val === undefined || val === null || String(val).trim() === '') return;
-          const keyL = key.toLowerCase();
-          if (!deliveryVal && /(delivery|pickup|fulfill|order.?type|service.?mode)/.test(keyL)) {
-            deliveryVal = String(val).trim();
-            consumedKeys.add(key);
-          } else if (!areaVal && /(area|estate|location|address|landmark|drop)/.test(keyL)) {
-            areaVal = String(val).trim();
-            consumedKeys.add(key);
-          }
-        });
-      }
-
-      let badgesHtml = '';
-      if (deliveryVal) {
-        const isDel = /deliver|drop|rider|boda|courier/i.test(deliveryVal);
-        const isPick = /pick|collect|walk|on.?site|dine/i.test(deliveryVal);
-        const icon = isDel ? '🚚' : (isPick ? '🏪' : '📦');
-        const cls = isDel ? 'badge-teal' : (isPick ? 'badge-blue' : 'badge-gray');
-        badgesHtml += `<span class="${cls}">${icon} ${escapeHtml(deliveryVal)}</span>`;
-      }
-      if (areaVal) {
-        badgesHtml += `<span class="badge-orange">📍 Area: ${escapeHtml(areaVal)}</span>`;
-      }
-
-      return { badgesHtml, consumedKeys };
-    }
-
-    function renderBookingPaymentBadges(b, extraBadgesHtml = '') {
-      const prefMap = {
-        pay_on_arrival: { label: '💵 Pay on Delivery / Arrival', cls: 'badge-gray' },
-        pay_after_confirm: { label: '⏳ Pay After I Confirm', cls: 'badge-blue' },
-        paid_now: { label: '📱 Customer Marked Paid Now', cls: 'badge-green' }
-      };
-      const p = prefMap[b.paymentPreference] || prefMap.pay_on_arrival;
-
-      let html = `<div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.55rem;">`;
-      html += extraBadgesHtml;
-      html += `<span class="${p.cls}">${p.label}</span>`;
-      if (b.customerMpesaCode) {
-        html += `<span class="badge-green">M-Pesa Ref: ${escapeHtml(b.customerMpesaCode)}</span>`;
-      }
-      if (b.acceptedRules) {
-        html += `<span class="badge-gray">✅ Rules Accepted</span>`;
-      }
-      html += `</div>`;
-      return html;
-    }
-
-    function renderSelectedItemsHtml(b) {
-      const items = Array.isArray(b.selectedItems) ? b.selectedItems : [];
-      if (items.length === 0) return '';
-
-      const totalKes = Number(b.estimatedTotalKES) || 0;
-      const rows = items.map(it => {
-        const qty = Number(it.quantity) || 1;
-        const unitPrice = Number(it.priceKES) || 0;
-        const lineTotal = Number(it.lineTotalKES) || 0;
-        const priceTxt = unitPrice > 0
-          ? `KES ${lineTotal.toLocaleString('en-KE')} (${qty} × KES ${unitPrice.toLocaleString('en-KE')} ${escapeHtml(it.priceUnit || '')})`
-          : `${qty} × Price on request`;
-
-        return `
-          <div class="selected-item-row">
-            <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
-              ${it.photo ? `<img src="${escapeHtml(it.photo)}" alt="${escapeHtml(it.name || '')}" style="width:36px; height:36px; object-fit:cover; border-radius:6px; flex-shrink:0;">` : ''}
-              <span style="font-weight:700; color:var(--primary);">${qty}× ${escapeHtml(it.name || 'Item')}</span>
-            </div>
-            <span style="color:#9a3412; font-weight:600; white-space:nowrap;">${priceTxt}</span>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="selected-items-box">
-          <div class="selected-items-head">
-            <strong style="font-size:0.82rem; color:#c2410c; text-transform:uppercase; letter-spacing:0.03em;">Ordered / Selected Items (${items.length})</strong>
-            ${totalKes > 0 ? `<strong style="font-size:0.95rem; color:#9a3412;">Est. Total: KES ${totalKes.toLocaleString('en-KE')}</strong>` : ''}
-          </div>
-          ${rows}
-        </div>
-      `;
-    }
-
-    function renderBookingsTab() {
-      const pendingCount = cachedBookings.filter(b => b.status === 'pending').length;
-      const badge = document.getElementById('pendingBookingsBadge');
-      if (pendingCount > 0) {
-        badge.style.display = 'inline-block';
-        badge.textContent = String(pendingCount);
-      } else {
-        badge.style.display = 'none';
-      }
-
-      const missedSmsBookings = cachedBookings.filter(b => b.status === 'pending' && b.smsOwnerStatus === 'no_wallet');
-      const alertBanner = document.getElementById('noWalletBookingBanner');
-      if (missedSmsBookings.length > 0 && Number(cachedWallet.balanceKES || 0) < Number(cachedWallet.smsPriceKES || 1)) {
-        alertBanner.style.display = 'flex';
-        alertBanner.innerHTML = `
-          <span>🔔 <strong>${missedSmsBookings.length} new order/booking${missedSmsBookings.length === 1 ? '' : 's'} arrived</strong> — but no SMS alert was sent because your wallet is empty.</span>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn-outline btn-sm" onclick="switchOwnerTab('bookings')">View Orders &amp; Bookings</button>
-            <button type="button" class="btn-booking btn-sm" onclick="openWalletTopUpModal()">Top Up Wallet</button>
-          </div>
-        `;
-      } else {
-        alertBanner.style.display = 'none';
-      }
-
-      const counts = {
-        all: cachedBookings.length,
-        pending: pendingCount,
-        confirmed: cachedBookings.filter(b => b.status === 'confirmed').length,
-        completed: cachedBookings.filter(b => b.status === 'completed').length,
-        declined: cachedBookings.filter(b => b.status === 'declined').length
-      };
-
-      const pillsBar = document.getElementById('bookingFiltersBar');
-      pillsBar.innerHTML = ['all', 'pending', 'confirmed', 'completed', 'declined'].map(st => {
-        const label = st.charAt(0).toUpperCase() + st.slice(1) + ` (${counts[st]})`;
-        return `<button type="button" class="pill-btn ${bookingFilter === st ? 'active' : ''}" onclick="setOwnerBookingFilter('${st}')">${label}</button>`;
-      }).join('');
-
-      const listContainer = document.getElementById('bookingsListContainer');
-      const filtered = bookingFilter === 'all'
-        ? cachedBookings
-        : cachedBookings.filter(b => b.status === bookingFilter);
-
-      if (filtered.length === 0) {
-        listContainer.innerHTML = `
-          <div class="no-listings">
-            <h3>No ${bookingFilter === 'all' ? '' : bookingFilter + ' '}orders or bookings yet</h3>
-            <p style="color:#64748b; margin-top:0.5rem;">Open your <strong>Shop &amp; Booking Page</strong> under &ldquo;My Businesses&rdquo; to upload products, menus, rooms, or services (try our AI Magic Catalog Importer!) and appear on the Kedirectory Marketplace.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const statusBadges = {
-        pending: '<span class="badge-amber">⏳ Pending</span>',
-        confirmed: '<span class="badge-green">✅ Confirmed</span>',
-        completed: '<span class="badge-blue">✔ Completed</span>',
-        declined: '<span class="badge-rejected">❌ Declined</span>',
-        cancelled: '<span class="badge-gray">Cancelled</span>'
-      };
-
-      const smsLabelMap = {
-        sent: '✅ SMS Alert Sent',
-        no_wallet: '⚠️ No SMS (Wallet Empty)',
-        dry_run_no_key: '🧪 Test Mode (No SMS)',
-        failed: '⚠️ SMS Failed'
-      };
-
-      listContainer.innerHTML = filtered.map(b => {
-        const safeId = escapeHtml(b.id);
-        const createdStr = b.createdAt ? new Date(b.createdAt).toLocaleString('en-KE') : '-';
-        const schema = Array.isArray(b.formSchemaSnapshot) ? b.formSchemaSnapshot : [];
-        const answers = b.nicheAnswers || {};
-        const fulfillment = extractOrderFulfillmentBadges(b);
-
-        let answersHtml = '';
-        if (schema.length > 0) {
-          schema.forEach(f => {
-            if (fulfillment.consumedKeys.has(f.fieldName)) return;
-            if (answers[f.fieldName] !== undefined && answers[f.fieldName] !== '') {
-              answersHtml += `<div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.35rem 0.65rem; border-radius:8px; font-size:0.86rem;"><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(answers[f.fieldName])}</div>`;
-            }
-          });
-        }
-
-        const payChoiceHtml = renderBookingPaymentBadges(b, fulfillment.badgesHtml);
-        const itemsHtml = renderSelectedItemsHtml(b);
-        const isOrderLike = Array.isArray(b.selectedItems) && b.selectedItems.length > 0;
-        const noun = isOrderLike ? 'order' : 'booking';
-        const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
-        const waConfirmText = encodeURIComponent(`Hello ${b.customerName || ''}, your ${noun} (${b.bookingRef || ''}) at ${b.businessName || ''}${b.summaryLine ? ` for ${b.summaryLine}` : ''} is CONFIRMED. Thank you!`);
-
-        return `
-          <div class="card-stack">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
-              <div>
-                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.3rem;">
-                  <strong style="font-size:1.05rem; color:var(--primary);">${escapeHtml(b.bookingRef || b.id)}</strong>
-                  ${statusBadges[b.status] || statusBadges.pending}
-                  <span style="font-size:0.82rem; color:#64748b;">${escapeHtml(createdStr)}</span>
-                </div>
-                <p style="font-size:0.9rem; color:#475569; margin-bottom:0.25rem;"><strong>Shop / Listing:</strong> ${escapeHtml(b.businessName || '')}</p>
-                <p style="font-size:0.95rem; color:var(--primary); font-weight:600;">
-                  👤 ${escapeHtml(b.customerName || '')} ·
-                  <a href="tel:${escapeHtml(b.customerPhone || '')}" style="color:var(--accent); text-decoration:none;">📞 ${escapeHtml(b.customerPhoneDisplay || b.customerPhone || '')}</a>
-                </p>
-                ${b.customerEmail ? `<p style="font-size:0.86rem; color:#64748b;">✉️ ${escapeHtml(b.customerEmail)}</p>` : ''}
-              </div>
-              <div style="font-size:0.8rem; color:#64748b;">
-                ${escapeHtml(smsLabelMap[b.smsOwnerStatus] || '')}
-              </div>
-            </div>
-
-            ${payChoiceHtml}
-            ${itemsHtml}
-            ${answersHtml ? `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem;">${answersHtml}</div>` : ''}
-            ${b.notes ? `<p style="margin-top:0.65rem; font-size:0.88rem; color:#475569; background:#f8fafc; padding:0.5rem 0.75rem; border-radius:8px;"><strong>Notes:</strong> ${escapeHtml(b.notes)}</p>` : ''}
-            ${b.declineReason ? `<p style="margin-top:0.5rem; font-size:0.85rem; color:#b91c1c;"><strong>Decline reason:</strong> ${escapeHtml(b.declineReason)}</p>` : ''}
-
-            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--border);">
-              ${b.status === 'pending' ? `
-                <button type="button" class="btn-pay btn-sm" onclick="respondToBooking('${safeId}', 'confirm')">✅ Confirm</button>
-                <button type="button" class="btn-danger btn-sm" onclick="respondToBooking('${safeId}', 'decline')">❌ Decline</button>
-              ` : ''}
-              ${b.status === 'confirmed' ? `
-                <button type="button" class="btn btn-sm" onclick="respondToBooking('${safeId}', 'complete')">✔ Mark Completed</button>
-              ` : ''}
-              <a href="tel:${escapeHtml(b.customerPhone || '')}" class="btn-outline btn-sm">📞 Call Customer</a>
-              ${waNum ? `<a href="https://wa.me/${escapeHtml(waNum)}?text=${waConfirmText}" target="_blank" class="btn-outline btn-sm">💬 WhatsApp Customer</a>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function setOwnerBookingFilter(st) {
-      bookingFilter = st;
-      renderBookingsTab();
-    }
-
-    async function respondToBooking(bookingId, action, skipSms = false, presetReason = null) {
-      let declineReason = presetReason || '';
-      if (action === 'decline' && presetReason === null) {
-        const r = prompt('Optional reason for declining (or leave blank):', 'Out of stock / fully booked right now');
-        if (r === null) return;
-        declineReason = r.trim();
-      } else if (action === 'confirm' && !skipSms) {
-        if (!confirm('Confirm this order/booking and notify the customer via SMS?')) return;
-      }
-
-      try {
-        const fn = functions.httpsCallable('ownerRespondBooking');
-        const res = await fn({ bookingId, action, declineReason, skipSms });
-        const d = res.data || {};
-
-        if (d.needsTopUp) {
-          const booking = cachedBookings.find(b => b.id === bookingId);
-          pendingBookingActionContext = { bookingId, action, declineReason, booking };
-          document.getElementById('lowWalletBookingText').textContent =
-            `${d.message} You can top up your wallet first, update the status and message the customer for free on WhatsApp, or update without sending an SMS.`;
-          document.getElementById('lowWalletBookingModal').style.display = 'flex';
-          return;
-        }
-
-        if (action === 'confirm') {
-          alert(d.smsSent ? 'Confirmed! Confirmation SMS sent to customer.' : 'Order/booking confirmed!');
-        } else if (action === 'decline') {
-          alert(d.smsSent ? 'Declined and customer notified via SMS.' : 'Order/booking declined.');
-        } else {
-          alert('Marked as completed!');
-        }
-
-        await refreshBookingsAndWallet();
-      } catch (err) {
-        alert('Error updating status: ' + err.message);
-      }
-    }
-
-    function closeLowWalletBookingModal() {
-      document.getElementById('lowWalletBookingModal').style.display = 'none';
-      pendingBookingActionContext = null;
-    }
-
-    async function proceedBookingWithoutSms() {
-      if (!pendingBookingActionContext) return;
-      const ctx = pendingBookingActionContext;
-      closeLowWalletBookingModal();
-      await respondToBooking(ctx.bookingId, ctx.action, true, ctx.declineReason);
-    }
-
-    async function proceedBookingViaWhatsApp() {
-      if (!pendingBookingActionContext) return;
-      const ctx = pendingBookingActionContext;
-      const b = ctx.booking || {};
-      const isOrderLike = Array.isArray(b.selectedItems) && b.selectedItems.length > 0;
-      const noun = isOrderLike ? 'order' : 'booking';
-      const waNum = String(b.customerPhone || '').replace(/[^0-9]/g, '');
-      const text = ctx.action === 'confirm'
-        ? `Hello ${b.customerName || ''}, your ${noun} (${b.bookingRef || ''}) at ${b.businessName || ''}${b.summaryLine ? ` for ${b.summaryLine}` : ''} is CONFIRMED. Thank you!`
-        : `Hello ${b.customerName || ''}, sorry we cannot accept your ${noun} (${b.bookingRef || ''}) at ${b.businessName || ''}${b.summaryLine ? ` for ${b.summaryLine}` : ''}. Please reach out to arrange another option.`;
-      if (waNum) {
-        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(text)}`, '_blank');
-      }
-      closeLowWalletBookingModal();
-      await respondToBooking(ctx.bookingId, ctx.action, true, ctx.declineReason);
-    }
-
-    function renderStatusBanner(listings) {
-      const banner = document.getElementById('trialBanner');
-      if (!listings || listings.length === 0) {
-        banner.style.display = 'none';
-        return;
-      }
-
-      const lockedListings = listings.filter(l => l.standing.isLocked);
-      const trialListings = listings.filter(l => !l.standing.isLocked && l.standing.mode === 'trial');
-
-      banner.style.display = 'flex';
-      banner.className = 'status-banner';
-
-      if (lockedListings.length > 0) {
-        banner.classList.add('locked');
-        const firstLocked = lockedListings[0];
-        const totalDraftEdits = lockedListings.reduce((sum, l) => l.draft ? sum + Number(l.draft.editCount || 1) : sum, 0);
-        const hasPendingPayment = lockedListings.some(l => l.latestRequest && l.latestRequest.status === 'pending');
-
-        let textHtml = '';
-        if (totalDraftEdits > 0) {
-          textHtml = `<span>🔒 <strong>Your listing is locked.</strong> ${totalDraftEdits} pending change${totalDraftEdits === 1 ? '' : 's'} saved as draft. <a href="how-it-works.html" style="color:inherit; text-decoration:underline;">How it works</a></span>`;
-        } else if (hasPendingPayment) {
-          textHtml = `<span>⏳ <strong>Payment notification received.</strong> Your listing will unlock as soon as our team verifies your M-Pesa transfer.</span>`;
-        } else {
-          textHtml = `<span>🔒 <strong>Your listing is locked.</strong> Direct calls, WhatsApp &amp; Marketplace orders are paused until your annual plan is active. <a href="how-it-works.html" style="color:inherit; text-decoration:underline;">How it works</a></span>`;
-        }
-
-        const btnHtml = `<button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(firstLocked.directoryId)}', '${escapeHtml(firstLocked.id || firstLocked.slug)}')">Pay Now</button>`;
-        banner.innerHTML = textHtml + btnHtml;
-        return;
-      }
-
-      if (trialListings.length > 0) {
-        banner.classList.add('trial');
-        const firstTrial = trialListings[0];
-        const minDays = Math.min(...trialListings.map(l => l.standing.daysLeft || 45));
-        banner.innerHTML = `
-          <span>⏳ <strong>Free Trial Active:</strong> ${minDays} day${minDays === 1 ? '' : 's'} remaining. Ready to activate your 1-year plan now? <a href="how-it-works.html" style="color:#b45309; text-decoration:underline;">How it works</a></span>
-          <button type="button" class="btn-pay" onclick="openPayModal('${escapeHtml(firstTrial.directoryId)}', '${escapeHtml(firstTrial.id || firstTrial.slug)}')">Pay Now</button>
-        `;
-        return;
-      }
-
-      banner.innerHTML = `
-        <span>✅ <strong>All your businesses are active and unlocked.</strong></span>
-        <a href="how-it-works.html" style="color:#15803d; font-weight:600;">How It Works →</a>
-      `;
-    }
-
-    function renderListings(listings) {
-      const container = document.getElementById('listingsContainer');
-      container.innerHTML = '';
-
-      if (listings.length === 0) {
-        container.innerHTML = `
-          <div class="no-listings">
-            <h3>No approved businesses yet</h3>
-            <p style="color:#64748b; margin-top:0.45rem;">Create your own business page in 2 minutes, or find an existing listing on Kedirectory and click <strong>"Claim this business"</strong>.</p>
-            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;">
-              <a href="create-listing.html" class="cta-site" style="margin-top:0;">+ Create Your Business Page →</a>
-              <a href="https://kedirectory.co.ke" target="_blank" class="btn-outline" style="padding:0.7rem 1.25rem;">Browse Kedirectory.co.ke ↗</a>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      listings.forEach(listing => {
-        const standing = listing.standing;
-        const req = listing.latestRequest;
-        const statusColor = standing.isLocked ? '#b91c1c' : (standing.mode === 'trial' ? '#b45309' : '#15803d');
-        const lid = listing.id || listing.slug;
-        const slug = listing.slug || lid;
-        const entityKey = listing.isBusiness ? `biz__${lid}` : `dir__${listing.directoryId}__${lid}`;
-        const bookingItemsCount = Array.isArray(listing.bookingItems) ? listing.bookingItems.length : 0;
-        const setup = computeSetupProgress(listing);
-        const livePageUrl = `https://kedirectory.co.ke/${encodeURIComponent(listing.directorySlug || listing.directoryId)}/${encodeURIComponent(slug)}/`;
-        const editPageUrl = `edit-listing.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
-        const bookingPageUrl = `booking-setup.html?dir=${encodeURIComponent(listing.directoryId)}&id=${encodeURIComponent(lid)}`;
-        const cMode = listing.commerceMode || 'booking';
-        const onLabel = cMode === 'order' ? '🛍️ Shop ON' : (cMode === 'both' ? '🛍️ Shop & Bookings ON' : '📅 Bookings ON');
-        const offLabel = cMode === 'order' ? 'Shop OFF' : 'Shop / Bookings OFF';
-        const shopBtnLabel = cMode === 'order' ? '🛍️ Shop & Prices' : (cMode === 'both' ? '🛍️ Shop & Booking' : '🛍️ Shop / Booking');
-
-        let badgesHtml = '';
-        if (listing.bookingsEnabled) {
-          badgesHtml += `<span class="badge-green" style="margin-right:6px;">${onLabel}</span>`;
-        } else {
-          badgesHtml += `<span class="badge-gray" style="margin-right:6px;">${offLabel}</span>`;
-        }
-        badgesHtml += `<span class="badge-orange">🛍️ ${bookingItemsCount} Shop Item${bookingItemsCount === 1 ? '' : 's'}</span>`;
-
-        if (listing.draft) {
-          const cnt = Number(listing.draft.editCount || 1);
-          badgesHtml += `<div><span class="badge-draft">📝 ${cnt} pending draft change${cnt === 1 ? '' : 's'} (publishes on approval)</span></div>`;
-        }
-        if (req && req.status === 'pending') {
-          badgesHtml += `<div><span class="badge-pending">⏳ Payment submitted — awaiting verification</span></div>`;
-        } else if (req && req.status === 'rejected') {
-          const reason = req.rejectionReason ? `: ${escapeHtml(req.rejectionReason)}` : '';
-          badgesHtml += `<div><span class="badge-rejected">⚠️ Last payment notice rejected${reason}</span></div>`;
-        }
-
-        const payBtnClass = (standing.isLocked || standing.mode === 'trial') ? 'btn-pay' : 'btn-outline';
-        const payBtnLabel = standing.mode === 'paid' ? 'Renew / Pay' : 'Pay Now';
-        const payButtonHtml = `<button type="button" class="${payBtnClass}" onclick="openPayModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">${payBtnLabel}</button>`;
-
-        const primaryCtaHref = setup.nextIncomplete ? setup.nextIncomplete.url : editPageUrl;
-        const primaryCtaLabel = setup.nextIncomplete ? `▶ Continue Setup (${setup.completedCount}/${setup.total})` : '✏️ Edit Business Info';
-
-        const thumbHtml = listing.thumbnail
-          ? `<img src="${escapeHtml(listing.thumbnail)}" alt="${escapeHtml(listing.name || '')}" class="biz-thumb">`
-          : `<div class="biz-thumb-empty">🏢</div>`;
-
-        const sublineText = listing.isBusiness
-          ? `${escapeHtml(listing.directoryName)} · Standalone Page`
-          : `${escapeHtml(listing.directoryName)} · Position #${listing.directoryPosition || 'N/A'}`;
-
-        const card = document.createElement('div');
-        card.className = 'biz-card';
-        card.innerHTML = `
-          <div class="biz-card-top">
-            <div class="biz-identity">
-              ${thumbHtml}
-              <div class="biz-meta">
-                <h3>${escapeHtml(listing.name || 'Unnamed Listing')}</h3>
-                <p>${sublineText}</p>
-                <p style="margin-top: 4px; font-weight: 700; color: ${statusColor};">${escapeHtml(standing.label)}</p>
-                <div style="margin-top: 6px;">${badgesHtml}</div>
-                <div class="biz-mini-health" id="miniHealth_${escapeHtml(entityKey)}"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="setup-box">
-            <div class="setup-head">
-              <strong style="color:var(--primary);">${setup.completedCount === setup.total ? '🌟 Page & Shop Setup Complete!' : `Setup Progress: ${setup.completedCount} of ${setup.total} steps done`}</strong>
-              <span style="color:#64748b; font-weight:700;">${setup.pct}%</span>
-            </div>
-            <div class="setup-bar-track">
-              <div class="setup-bar-fill" style="width:${setup.pct}%;"></div>
-            </div>
-            <div class="setup-steps-row">
-              ${setup.steps.map(s => `
-                <a href="${s.url}" class="setup-step-link ${s.done ? 'done' : ''}">
-                  <span>${s.done ? '✅' : '○'}</span>
-                  <span>${escapeHtml(s.label)}</span>
-                </a>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="biz-card-actions">
-            <a href="${primaryCtaHref}" class="btn">${primaryCtaLabel}</a>
-            <button type="button" class="btn-share" onclick="openShareModal('${escapeHtml(listing.directoryId)}', '${escapeHtml(lid)}')">📤 Share &amp; Link</button>
-            <a href="${bookingPageUrl}" class="btn-booking">${shopBtnLabel}</a>
-            <a href="${livePageUrl}" target="_blank" class="btn-outline">🌐 View Live Page ↗</a>
-            ${payButtonHtml}
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function openPayModal(directoryId, listingId) {
-      const listing = cachedListings.find(l => l.directoryId === directoryId && (l.id === listingId || l.slug === listingId));
-      if (!listing) return;
-      selectedPayListing = listing;
-
-      const amount = Number(listing.annualPriceKES) > 0 ? Number(listing.annualPriceKES) : 2000;
-      document.getElementById('payModalListingName').textContent = listing.name || 'Your Listing';
-      document.getElementById('payAmountText').textContent = 'KES ' + amount.toLocaleString('en-KE') + ' / year';
-      document.getElementById('mpesaRefInput').value = '';
-      document.getElementById('copyMpesaBtn').textContent = 'Copy';
-
-      const confirmBtn = document.getElementById('confirmPaidBtn');
-      confirmBtn.disabled = false;
-      confirmBtn.textContent = 'I have paid — notify Kedirectory';
-
-      document.getElementById('payModal').style.display = 'flex';
-    }
-
-    function closePayModal() {
-      document.getElementById('payModal').style.display = 'none';
-      selectedPayListing = null;
-    }
-
-    function openWalletTopUpModal() {
-      document.getElementById('walletTopUpAmtInput').value = '100';
-      document.getElementById('walletMpesaRefInput').value = '';
-      document.getElementById('copyMpesaWalletBtn').textContent = 'Copy';
-      const btn = document.getElementById('confirmWalletTopUpBtn');
-      btn.disabled = false;
-      btn.textContent = 'I have paid — Top Up Wallet';
-      document.getElementById('walletTopUpModal').style.display = 'flex';
-    }
-
-    function closeWalletTopUpModal() {
-      document.getElementById('walletTopUpModal').style.display = 'none';
-    }
-
-    function setWalletTopUpAmount(amt) {
-      document.getElementById('walletTopUpAmtInput').value = String(amt);
-    }
-
-    async function submitWalletTopUpNotification() {
-      const amountKES = Number(document.getElementById('walletTopUpAmtInput').value);
-      const mpesaReference = document.getElementById('walletMpesaRefInput').value.trim();
-
-      if (!amountKES || amountKES < 10) {
-        alert('Please enter a valid top-up amount (at least KES 10).');
-        return;
-      }
-      if (!mpesaReference || mpesaReference.length < 4) {
-        alert('Please enter your M-Pesa confirmation code.');
-        return;
-      }
-
-      const btn = document.getElementById('confirmWalletTopUpBtn');
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
-
-      try {
-        const fn = functions.httpsCallable('submitWalletTopUp');
-        const res = await fn({ amountKES, mpesaReference });
-        closeWalletTopUpModal();
-        alert((res.data && res.data.message) || 'Wallet top-up submitted!');
-        if (currentUser) await loadWalletAndStatement(currentUser.uid);
-      } catch (err) {
-        alert('Could not submit wallet top-up: ' + err.message);
-        btn.disabled = false;
-        btn.textContent = 'I have paid — Top Up Wallet';
-      }
-    }
-
-    function copyMpesaNumber(btnId = 'copyMpesaBtn') {
-      const num = '0741986556';
-      const btn = document.getElementById(btnId);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(num).then(() => {
-          if (btn) {
-            btn.textContent = 'Copied!';
-            setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-          }
-        }).catch(() => alert('M-Pesa Number: 0741 986 556'));
-      } else {
-        alert('M-Pesa Number: 0741 986 556');
-      }
-    }
-
-    async function submitPaymentNotification() {
-      if (!selectedPayListing) return;
-      const btn = document.getElementById('confirmPaidBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending notification...';
-
-      try {
-        const refCode = document.getElementById('mpesaRefInput').value.trim();
-        const submitFn = functions.httpsCallable('submitPaymentRequest');
-        const res = await submitFn({
-          directoryId: selectedPayListing.directoryId,
-          listingId: selectedPayListing.id || selectedPayListing.slug,
-          businessId: selectedPayListing.isBusiness ? selectedPayListing.id : null,
-          targetType: selectedPayListing.isBusiness ? 'business' : 'listing',
-          mpesaReference: refCode
-        });
-
-        closePayModal();
-        alert((res.data && res.data.message) || 'Payment notification submitted! Our team will verify and unlock your listing shortly.');
-        if (currentUser) loadMyListings(currentUser.uid);
-      } catch (err) {
-        console.error('Error submitting payment request:', err);
-        alert('Could not submit payment notification: ' + err.message);
-        btn.disabled = false;
-        btn.textContent = 'I have paid — notify Kedirectory';
-      }
-    }
-
-    function logout() {
-      auth.signOut().then(() => window.location.href = 'index.html');
-    }
-  </script>
+  <!-- Cashbook Add Entry Modal (5-Sec Sale / Expense / Deni) -->
+  <div class="modal-overlay" id="cashbookEntryModal" onclick="if(event.target===this)closeCashbookModal()">
+    <div class="modal">
+      <h3 id="cbModalTitle">💵 Record Sale</h3>
+      <input type="hidden" id="cbType" value="money_in">
+      <label class="form-label" for="cbAmount">Amount (KES) *</label>
+      <input type="number" id="cbAmount" class="form-input" inputmode="decimal" min="1" step="0.01" placeholder="e.g. 1500">
+      <div id="cbCategoryWrap" style="display:none;">
+        <label class="form-label" for="cbCategory">Expense Category *</label>
+        <select id="cbCategory" class="form-input">
+          <option value="stock_supplies">Stock / Supplies</option>
+          <option value="rent">Rent</option>
+          <option value="salaries_wages">Salaries / Wages</option>
+          <option value="transport_delivery">Transport / Delivery</option>
+          <option value="utilities_bundles">Utilities / Bundles</option>
+          <option value="marketing_fees">Marketing / Fees</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <label class="form-label" for="cbStatus">Payment Status</label>
+      <select id="cbStatus" class="form-input" onchange="toggleCbMethodField()">
+        <option value="paid">Paid now</option>
+        <option value="unpaid">Deni / Unpaid (record to track later)</option>
+      </select>
+      <div id="cbMethodWrap">
+        <label class="form-label" for="cbMethod">How was it paid?</label>
+        <select id="cbMethod" class="form-input">
+          <option value="mpesa">M-Pesa</option>
+          <option value="cash">Cash</option>
+          <option value="bank">Bank / Card</option>
+        </select>
+      </div>
+      <label class="form-label" for="cbDate">Date</label>
+      <input type="date" id="cbDate" class="form-input">
+      <label class="form-label" for="cbCustomer">Customer / Supplier Name (optional)</label>
+      <input type="text" id="cbCustomer" class="form-input" placeholder="e.g. Walk-in / Mary W.">
+      <label class="form-label" for="cbPhone">Phone (optional — for WhatsApp receipt/reminder)</label>
+      <input type="tel" id="cbPhone" class="form-input" placeholder="07xx xxx xxx">
+      <label class="form-label" for="cbItems">Item / Details (optional)</label>
+      <input type="text" id="cbItems" class="form-input" placeholder="e.g. 2 bags cement / Haircut">
+      <label class="form-label" for="cbMpesaRef">M-Pesa Ref (optional)</label>
+      <input type="text" id="cbMpesaRef" class="form-input" placeholder="e.g. TLA8X29KPQ">
+      <div class="modal-actions">
+        <button type="button" class="btn-out" onclick="closeCashbookModal()">Cancel</button>
+        <button type="button" class="btn-pay" id="cbSaveBtn" onclick="saveCashbookEntry()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mark Order Paid & Done (Auto-Record into Money) -->
+  <div class="modal-overlay" id="paidDoneModal" onclick="if(event.target===this)closePaidDoneModal()">
+    <div class="modal">
+      <h3>✅ Mark Paid &amp; Done</h3>
+      <p id="pdSummary" style="font-size:0.84rem;color:var(--muted);"></p>
+      <label class="form-label" for="pdAmount">Actual Amount Received (KES)</label>
+      <input type="number" id="pdAmount" class="form-input" inputmode="decimal" min="1" step="0.01">
+      <label class="form-label" for="pdMethod">Payment Method</label>
+      <select id="pdMethod" class="form-input">
+        <option value="mpesa">M-Pesa (Confirmed via *334# / App)</option>
+        <option value="cash">Cash</option>
+        <option value="bank">Bank Transfer</option>
+      </select>
+      <label class="form-label" for="pdMpesaRef">M-Pesa Ref (optional)</label>
+      <input type="text" id="pdMpesaRef" class="form-input" placeholder="e.g. TLA8X29KPQ">
+      <div class="modal-actions">
+        <button type="button" class="btn-out" onclick="closePaidDoneModal()">Cancel</button>
+        <button type="button" class="btn-pay" id="pdConfirmBtn" onclick="confirmOrderPaidAndDone()">Complete &amp; Save to Money</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt / Statement Area (Android-safe) -->
+  <div id="printSheet"></div>
+
+  <script src="/dashboard.js"></script>
   <script src="/pwa.js"></script>
 </body>
 </html>
