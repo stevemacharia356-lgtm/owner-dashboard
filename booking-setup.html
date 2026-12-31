@@ -459,7 +459,14 @@
             </div>
           </div>
 
-          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+          <div style="margin-top:0.75rem; padding:0.6rem 0.8rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <label style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.84rem; font-weight:600; cursor:pointer; margin:0;">
+              <input type="checkbox" id="itemKeepExactSpelling" style="width:15px; height:15px;"> Keep my exact spelling
+            </label>
+            <button type="button" class="btn-outline btn-sm" onclick="proofreadItemEditorFields(this)">✨ Check Item Spelling</button>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.9rem;">
             <button type="button" class="btn-booking" id="submitItemBtn" onclick="saveItemFromEditor()">+ Add Item &amp; Save</button>
             <button type="button" class="btn-outline" id="cancelEditItemBtn" onclick="resetItemEditor()" style="display:none;">Cancel Edit</button>
           </div>
@@ -961,6 +968,31 @@
               photos: Array.isArray(it.photos) ? it.photos.slice(0, 3) : []
             }))
           : [];
+
+        if (currentListing.marketplaceStorageMode === 'collection_v1') {
+          try {
+            const mFn = functions.httpsCallable('getEntityMarketplaceItems');
+            const mRes = await mFn(isBusinessDoc
+              ? { directoryId: '__business__', businessId: listingId }
+              : { directoryId: dirId, listingId: listingId }
+            );
+            if (mRes.data && Array.isArray(mRes.data.items) && mRes.data.items.length > 0) {
+              bookingItems = mRes.data.items.map(it => ({
+                id: it.localId || it.itemId,
+                category: it.category || 'General',
+                name: it.name,
+                priceKES: it.priceKES || 0,
+                priceUnit: it.priceUnit || 'per item',
+                description: it.description || '',
+                photos: (Array.isArray(it.photos) ? it.photos : []).slice(0, 3).map(u => typeof u === 'string' ? { src: u, alt: it.name } : u),
+                available: it.status !== 'out_of_stock' && it.status !== 'sold' && it.available !== false,
+                status: it.status || 'active'
+              }));
+            }
+          } catch (dualReadErr) {
+            console.warn('Dual-read fallback to bookingItems:', dualReadErr.message);
+          }
+        }
 
         const payCfg = currentListing.bookingPaymentConfig || {};
         document.getElementById('acceptsPayOnArrival').checked = payCfg.acceptsPayOnArrival !== false;
@@ -1725,14 +1757,83 @@ function renderAiTemplateBox() {
       };
     }
 
+    async function proofreadItemEditorFields(btnEl) {
+      if (document.getElementById('itemKeepExactSpelling')?.checked) {
+        return alert('"Keep my exact spelling" is checked — no changes will be made.');
+      }
+      const name = document.getElementById('itemNameInput').value.trim();
+      const description = document.getElementById('itemDescInput').value.trim();
+      if (!name && !description) return alert('Enter an item name or description first.');
+      const orig = btnEl ? btnEl.textContent : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Checking...'; }
+      try {
+        const fn = functions.httpsCallable('proofreadKenyanText');
+        const res = await fn({
+          fields: { name, description },
+          modeMap: { name: 'title', description: 'prose' },
+          keepExactSpelling: false
+        });
+        const d = res.data || {};
+        if (!d.hasIssues || !d.issues || d.issues.length === 0) {
+          alert('✓ Item name & description look clean!');
+          return;
+        }
+        const summaryTxt = d.issues.map(i => `• ${i.field}: "${i.original}" → "${i.corrected}"`).join('\n');
+        if (confirm(`Suggestions found:\n\n${summaryTxt}\n\nClick OK to apply, or Cancel to keep your exact spelling.`)) {
+          if (d.corrected?.name) document.getElementById('itemNameInput').value = d.corrected.name;
+          if (d.corrected?.description !== undefined) document.getElementById('itemDescInput').value = d.corrected.description;
+        } else {
+          const cb = document.getElementById('itemKeepExactSpelling');
+          if (cb) cb.checked = true;
+        }
+      } catch (err) {
+        alert('Spelling check skipped: ' + err.message);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+      }
+    }
+
     async function saveItemFromEditor() {
       if (activeUploads > 0) return alert('Please wait for photo uploads to finish.');
       if (editingItemIndex < 0 && bookingItems.length >= MAX_CATALOG_ITEMS) {
         return alert('Maximum 50 items reached per shop. Edit or remove an existing item to add a new one.');
       }
 
-      const name = document.getElementById('itemNameInput').value.trim();
+      let name = document.getElementById('itemNameInput').value.trim();
       if (!name) return alert('Please enter the item, product, dish, room, or service name.');
+      let descVal = document.getElementById('itemDescInput').value.trim();
+
+      const keepExactItem = Boolean(document.getElementById('itemKeepExactSpelling')?.checked);
+      if (!keepExactItem && !window._itemProofConfirmed) {
+        const subBtn = document.getElementById('submitItemBtn');
+        const origLbl = subBtn.textContent;
+        subBtn.disabled = true;
+        subBtn.textContent = 'Checking spelling...';
+        try {
+          const pFn = functions.httpsCallable('proofreadKenyanText');
+          const pRes = await pFn({
+            fields: { name, description: descVal },
+            modeMap: { name: 'title', description: 'prose' },
+            keepExactSpelling: false
+          });
+          const d = pRes.data || {};
+          if (d.hasIssues && Array.isArray(d.issues) && d.issues.length > 0) {
+            const summaryTxt = d.issues.map(i => `• ${i.field}: "${i.original}" → "${i.corrected}"`).join('\n');
+            if (confirm(`Quick Kenyan-Safe Spelling Check found suggestions:\n\n${summaryTxt}\n\nClick OK to apply fixes, or Cancel to keep your exact spelling.`)) {
+              if (d.corrected?.name) { name = d.corrected.name; document.getElementById('itemNameInput').value = name; }
+              if (d.corrected?.description !== undefined) { descVal = d.corrected.description; document.getElementById('itemDescInput').value = descVal; }
+            } else {
+              const cb = document.getElementById('itemKeepExactSpelling');
+              if (cb) cb.checked = true;
+            }
+          }
+        } catch (err) {
+          console.warn('Item proofread skipped:', err.message);
+        } finally {
+          subBtn.disabled = false;
+          subBtn.textContent = origLbl;
+        }
+      }
 
       const priceRaw = document.getElementById('itemPriceInput').value.trim();
       const priceKES = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
@@ -1746,7 +1847,7 @@ function renderAiTemplateBox() {
         name,
         priceKES: Math.round(priceKES * 100) / 100,
         priceUnit: getSelectedUnit(),
-        description: document.getElementById('itemDescInput').value.trim(),
+        description: descVal,
         photos: editorPhotos.slice(0, 3),
         available: document.getElementById('itemAvailableInput').checked
       };
@@ -1997,6 +2098,15 @@ function renderAiTemplateBox() {
           bookingItems = res.data.bookingItems;
           renderConfiguredItems();
           renderLivePreview();
+        }
+        try {
+          const sFn = functions.httpsCallable('saveScalableMarketplaceItems');
+          await sFn(isBusinessDoc
+            ? { directoryId: '__business__', businessId: listingId, items: trimmedItems, bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked }
+            : { directoryId: dirId, listingId: listingId, items: trimmedItems, bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked }
+          );
+        } catch (syncErr) {
+          console.warn('Scalable marketplaceItems sync fallback:', syncErr.message);
         }
         hint.style.color = '#15803d';
         hint.textContent = `✓ Saved (${bookingItems.length} item${bookingItems.length === 1 ? '' : 's'})`;

@@ -239,7 +239,14 @@
 
         <div class="error-msg" id="formErrorBox" role="alert"></div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top:1.35rem;">
+        <div style="margin-top:1rem; padding:0.75rem 0.9rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem;">
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.86rem; font-weight:600; color:var(--text); cursor:pointer; margin:0;">
+            <input type="checkbox" id="createKeepExactSpelling" style="width:16px; height:16px;"> Keep my exact spelling (skip Kenyan spelling check)
+          </label>
+          <button type="button" class="btn-outline" style="padding:0.42rem 0.85rem; font-size:0.84rem;" onclick="previewCreateProofread(this)">✨ Check Spelling</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top:1.15rem;">
           <a href="dashboard.html" class="btn-outline">Cancel</a>
           <button type="submit" class="btn" id="submitBtn">Submit Business for Approval →</button>
         </div>
@@ -269,6 +276,19 @@
       <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
         <a href="dashboard.html" class="btn">Go to My Dashboard →</a>
         <a href="how-it-works.html" class="btn-outline">Read How It Works</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kenyan Proofreading Review Modal -->
+  <div id="createProofModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.62); z-index:1100; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:white; border-radius:14px; max-width:500px; width:100%; padding:1.5rem; max-height:88vh; overflow-y:auto; box-shadow:0 20px 30px rgba(0,0,0,0.2);">
+      <h3 style="margin-bottom:0.45rem; color:var(--primary);">📝 Quick Kenyan-Safe Spelling Check</h3>
+      <p style="font-size:0.88rem; color:#475569; margin-bottom:0.85rem;">Swahili/Kenyan terms, brand names, phone numbers &amp; prices are protected. Choose how to proceed:</p>
+      <div id="createProofList" style="display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.1rem;"></div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button type="button" class="btn-outline" style="flex:1;" onclick="applyCreateProofChoices(false)">Keep My Exact Spelling</button>
+        <button type="button" class="btn" style="flex:1;" onclick="applyCreateProofChoices(true)">Apply Fixes</button>
       </div>
     </div>
   </div>
@@ -693,6 +713,76 @@
       box.style.display = 'block';
     }
 
+    let _createProofState = null;
+
+    function openCreateProofModal(issues, corrected, autoSubmitAfter) {
+      _createProofState = { issues, corrected, autoSubmitAfter };
+      const list = document.getElementById('createProofList');
+      list.innerHTML = issues.map(c => `
+        <div style="background:#fef3c7; border-radius:8px; padding:0.65rem; font-size:0.86rem;">
+          <strong style="text-transform:capitalize;">${escapeHtml(c.field)}:</strong><br>
+          <span style="text-decoration:line-through; color:#b91c1c;">${escapeHtml(c.original)}</span> →
+          <span style="color:#15803d; font-weight:600;">${escapeHtml(c.corrected)}</span>
+        </div>
+      `).join('');
+      document.getElementById('createProofModal').style.display = 'flex';
+    }
+
+    function applyCreateProofChoices(acceptFixes) {
+      const state = _createProofState;
+      document.getElementById('createProofModal').style.display = 'none';
+      _createProofState = null;
+      if (acceptFixes && state && state.corrected) {
+        const c = state.corrected;
+        if (c.name) document.getElementById('bizName').value = c.name;
+        if (c.summary) document.getElementById('bizSummary').value = c.summary;
+        if (c.directions) document.getElementById('bizDirections').value = c.directions;
+        if (c.hours) document.getElementById('bizHours').value = c.hours;
+      } else if (!acceptFixes) {
+        const cb = document.getElementById('createKeepExactSpelling');
+        if (cb) cb.checked = true;
+      }
+      if (state && state.autoSubmitAfter) {
+        window._createProofHandled = true;
+        handleCreateSubmit({ preventDefault: () => {} });
+      }
+    }
+
+    async function previewCreateProofread(btnEl) {
+      if (document.getElementById('createKeepExactSpelling')?.checked) {
+        return alert('"Keep my exact spelling" is checked — no changes will be made.');
+      }
+      const fields = {
+        name: document.getElementById('bizName').value.trim(),
+        summary: document.getElementById('bizSummary').value.trim(),
+        directions: document.getElementById('bizDirections').value.trim(),
+        hours: document.getElementById('bizHours').value.trim()
+      };
+      if (!fields.name && !fields.summary && !fields.directions && !fields.hours) {
+        return alert('Type your business details first.');
+      }
+      const orig = btnEl ? btnEl.textContent : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Checking...'; }
+      try {
+        const fn = functions.httpsCallable('proofreadKenyanText');
+        const res = await fn({
+          fields,
+          modeMap: { name: 'title', summary: 'prose', directions: 'prose', hours: 'prose' },
+          keepExactSpelling: false
+        });
+        const d = res.data || {};
+        if (!d.hasIssues || !d.issues || d.issues.length === 0) {
+          alert('✓ Everything looks clean and Kenyan-ready!');
+          return;
+        }
+        openCreateProofModal(d.issues, d.corrected || {}, false);
+      } catch (err) {
+        alert('Spelling check skipped: ' + err.message);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+      }
+    }
+
     function showFormError(msg) {
       const box = document.getElementById('formErrorBox');
       if (!msg) {
@@ -741,10 +831,39 @@
       if (name.length < 2) return showFormError('Please enter your business name.');
       if (!nicheSlug) return showFormError('Please select your business category.');
       if (isCustomNiche && customNiche.length < 2) return showFormError('Please enter your custom business category name.');
+      const customSlug = customNiche.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      if (isCustomNiche && ['town','item','shop','search','marketplace','business','about','privacy','api','admin'].includes(customSlug)) {
+        return showFormError('Please enter a more specific category name (e.g. "Hardware Shop" instead of "Shop").');
+      }
       if (location.length < 2) return showFormError('Please enter your town or location.');
       if (!isValidKenyaPhone(phone)) return showFormError('Please enter a valid Kenyan phone number (e.g., 0712 345 678 or 0110 345 678).');
       if (whatsapp && !isValidKenyaPhone(whatsapp)) return showFormError('Your WhatsApp number must be a valid Kenyan phone number (or leave it blank if same as Phone).');
       if (summary.length < 15) return showFormError('Please write a short summary of at least 15 characters.');
+
+      const keepExact = Boolean(document.getElementById('createKeepExactSpelling')?.checked);
+      if (!keepExact && !window._createProofHandled) {
+        const btnCheck = document.getElementById('submitBtn');
+        btnCheck.disabled = true;
+        btnCheck.textContent = 'Checking spelling...';
+        try {
+          const pFn = functions.httpsCallable('proofreadKenyanText');
+          const pRes = await pFn({
+            fields: { name, summary, directions, hours },
+            modeMap: { name: 'title', summary: 'prose', directions: 'prose', hours: 'prose' },
+            keepExactSpelling: false
+          });
+          const pData = pRes.data || {};
+          if (pData.hasIssues && Array.isArray(pData.issues) && pData.issues.length > 0) {
+            btnCheck.disabled = false;
+            btnCheck.textContent = 'Submit Business for Approval →';
+            openCreateProofModal(pData.issues, pData.corrected || {}, true);
+            return;
+          }
+        } catch (proofErr) {
+          console.warn('Create proofread skipped:', proofErr.message);
+        }
+      }
+      window._createProofHandled = false;
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
