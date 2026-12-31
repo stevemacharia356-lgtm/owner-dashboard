@@ -447,6 +447,30 @@
             </label>
           </div>
 
+          <details style="margin:0.75rem 0; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:0.75rem 0.9rem;">
+            <summary style="cursor:pointer; font-weight:700; font-size:0.89rem; color:var(--primary);">⚙️ More pricing options &amp; Google specs (optional)</summary>
+            <div style="margin-top:0.75rem;">
+              <div class="form-group">
+                <label for="itemSpecsInput">Key Specs / Details (1 per line, e.g. <code>Brand: Bamburi</code>)</label>
+                <textarea id="itemSpecsInput" rows="2" placeholder="Brand: Bamburi&#10;Weight: 50kg" style="min-height:58px;"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="itemBulkTiersInput">Bulk Discount Tiers (optional, 1 per line: <code>minQty=priceKES</code>)</label>
+                <textarea id="itemBulkTiersInput" rows="2" placeholder="5=700&#10;20=670" style="min-height:54px;"></textarea>
+              </div>
+              <div class="form-grid" style="align-items:center;">
+                <label style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:600; font-size:0.86rem; cursor:pointer;">
+                  <input type="checkbox" id="itemAllowOffers" style="width:17px; height:17px; accent-color:var(--accent);" onchange="document.getElementById('itemMinOfferWrap').style.display=this.checked?'block':'none';">
+                  Allow buyers to Make an Offer
+                </label>
+                <div class="form-group" id="itemMinOfferWrap" style="display:none; margin-bottom:0;">
+                  <label for="itemMinOfferInput">Lowest Offer Accepted (KES, min 50% of price)</label>
+                  <input type="number" id="itemMinOfferInput" min="0" step="1" placeholder="e.g., 600">
+                </div>
+              </div>
+            </div>
+          </details>
+
           <div class="form-group">
             <label>Photos (Highly Recommended — Maximum 3 Photos per Item) <span id="itemPhotoCountBadge" style="color:var(--accent); font-weight:700;">0 / 3</span></label>
             <div class="photo-upload-box">
@@ -475,7 +499,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
             <h2 style="margin-bottom:0;">📋 Your Added Items (<span id="itemsTotalCount">0</span> / 50)</h2>
-            <span style="font-size:0.82rem; color:#9a3412; font-weight:600;">Items with photos rank first on Marketplace</span>
+            <button type="button" class="btn-success btn-sm" id="confirmPricesBtn" onclick="confirmAllCatalogPricesCurrent(this)">✅ Confirm All Prices Current</button>
           </div>
           <div id="configuredItemsList"></div>
         </div>
@@ -986,7 +1010,15 @@
                 description: it.description || '',
                 photos: (Array.isArray(it.photos) ? it.photos : []).slice(0, 3).map(u => typeof u === 'string' ? { src: u, alt: it.name } : u),
                 available: it.status !== 'out_of_stock' && it.status !== 'sold' && it.available !== false,
-                status: it.status || 'active'
+                status: it.status || 'active',
+                itemId: it.itemId || '',
+                originalPriceKES: Number(it.originalPriceKES) || 0,
+                restockable: it.restockable !== false,
+                seoEligible: Boolean(it.seoEligible),
+                specs: (it.specs && typeof it.specs === 'object') ? it.specs : {},
+                bulkTiers: Array.isArray(it.bulkTiers) ? it.bulkTiers : [],
+                allowOffers: Boolean(it.allowOffers),
+                minOfferKES: Number(it.minOfferKES) || 0
               }));
             }
           } catch (dualReadErr) {
@@ -1020,6 +1052,8 @@
         renderCustomRules();
         await loadAiNicheTemplateAndForm();
         renderLivePreview();
+        const deepStep = Number(urlParams.get('step') || 0);
+        if (deepStep >= 1 && deepStep <= 4) goToBookingStep(deepStep);
       } catch (err) {
         console.error(err);
         alert('Error loading Shop & Booking setup: ' + err.message);
@@ -1624,7 +1658,14 @@ function renderAiTemplateBox() {
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+            let q = Math.min(0.84, quality);
+            let out = canvas.toDataURL('image/jpeg', q).split(',')[1];
+            const targetChars = Math.floor((200 * 1024 * 4) / 3);
+            while (maxWidth <= 1400 && out.length > targetChars && q > 0.46) {
+              q = Math.round((q - 0.08) * 100) / 100;
+              out = canvas.toDataURL('image/jpeg', q).split(',')[1];
+            }
+            resolve(out);
           };
           img.src = e.target.result;
         };
@@ -1659,7 +1700,7 @@ function renderAiTemplateBox() {
       try {
         for (let i = 0; i < filesToUpload.length; i++) {
           statusEl.textContent = `Uploading photo ${i + 1} of ${filesToUpload.length}...`;
-          const base64 = await compressImageToBase64(filesToUpload[i], 1600, 0.88);
+          const base64 = await compressImageToBase64(filesToUpload[i], 1280, 0.80);
           const result = await uploadFn({
             directoryId: dirId,
             listingId: listingId,
@@ -1839,17 +1880,29 @@ function renderAiTemplateBox() {
       const priceKES = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
       if (!Number.isFinite(priceKES)) return alert('Please enter a valid price in KES.');
 
+      const prevIt = editingItemIndex >= 0 ? (bookingItems[editingItemIndex] || {}) : {};
+      const specs = parseItemSpecsText(document.getElementById('itemSpecsInput').value);
+      const bulkTiers = parseBulkTiersText(document.getElementById('itemBulkTiersInput').value);
+      const allowOffers = Boolean(document.getElementById('itemAllowOffers').checked);
+      const minOfferRaw = Number(document.getElementById('itemMinOfferInput').value || 0);
+      const floor50 = Math.round(priceKES * 0.5);
+      const minOfferKES = allowOffers && priceKES > 0 ? Math.max(floor50, Number.isFinite(minOfferRaw) && minOfferRaw > 0 ? Math.round(minOfferRaw) : Math.round(priceKES * 0.7)) : 0;
+      const isAvail = document.getElementById('itemAvailableInput').checked;
       const itemObj = {
-        id: editingItemIndex >= 0 && bookingItems[editingItemIndex]?.id
-          ? bookingItems[editingItemIndex].id
-          : `item-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        ...prevIt,
+        id: prevIt.id || `item-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
         category: getSelectedCategory(),
         name,
         priceKES: Math.round(priceKES * 100) / 100,
         priceUnit: getSelectedUnit(),
         description: descVal,
         photos: editorPhotos.slice(0, 3),
-        available: document.getElementById('itemAvailableInput').checked
+        available: isAvail,
+        status: isAvail ? 'active' : (prevIt.status === 'sold' ? 'sold' : 'out_of_stock'),
+        specs,
+        bulkTiers,
+        allowOffers,
+        minOfferKES
       };
 
       if (editingItemIndex >= 0) {
@@ -1874,6 +1927,13 @@ function renderAiTemplateBox() {
       document.getElementById('itemPriceInput').value = it.priceKES !== undefined ? String(it.priceKES) : '0';
       document.getElementById('itemDescInput').value = it.description || '';
       document.getElementById('itemAvailableInput').checked = it.available !== false;
+      const specLines = it.specs && typeof it.specs === 'object' ? Object.keys(it.specs).map(k => `${k}: ${it.specs[k]}`).join('\n') : '';
+      const tierLines = Array.isArray(it.bulkTiers) ? it.bulkTiers.map(t => `${t.minQty}=${t.priceKES}`).join('\n') : '';
+      document.getElementById('itemSpecsInput').value = specLines;
+      document.getElementById('itemBulkTiersInput').value = tierLines;
+      document.getElementById('itemAllowOffers').checked = Boolean(it.allowOffers);
+      document.getElementById('itemMinOfferWrap').style.display = it.allowOffers ? 'block' : 'none';
+      document.getElementById('itemMinOfferInput').value = it.minOfferKES ? String(it.minOfferKES) : '';
       editorPhotos = Array.isArray(it.photos) ? it.photos.slice(0, 3).map(p => ({ ...p })) : [];
       renderEditorPhotos();
 
@@ -1891,6 +1951,11 @@ function renderAiTemplateBox() {
       document.getElementById('itemAvailableInput').checked = true;
       document.getElementById('itemCategoryCustom').value = '';
       document.getElementById('itemUnitCustom').value = '';
+      document.getElementById('itemSpecsInput').value = '';
+      document.getElementById('itemBulkTiersInput').value = '';
+      document.getElementById('itemAllowOffers').checked = false;
+      document.getElementById('itemMinOfferWrap').style.display = 'none';
+      document.getElementById('itemMinOfferInput').value = '';
       editorPhotos = [];
       renderEditorPhotos();
       document.getElementById('itemFormHeading').textContent = getModeCopy(getEffectiveCommerceMode()).itemFormAdd;
@@ -1934,10 +1999,17 @@ function renderAiTemplateBox() {
           ? `<div class="catalog-item-thumbs">${photos.map(p => `<img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt || it.name)}">`).join('')}</div>`
           : `<div class="catalog-item-placeholder">📦</div>`;
 
+        const hasDrop = Number(it.originalPriceKES) > Number(it.priceKES) && Number(it.priceKES) > 0;
         const priceDisplay = Number(it.priceKES) > 0
-          ? `KES ${Number(it.priceKES).toLocaleString('en-KE')} <span style="font-weight:500; color:#64748b;">${escapeHtml(it.priceUnit || '')}</span>`
+          ? `KES ${Number(it.priceKES).toLocaleString('en-KE')} <span style="font-weight:500; color:#64748b;">${escapeHtml(it.priceUnit || '')}</span>${hasDrop ? ` <span style="text-decoration:line-through;color:#94a3b8;font-size:0.8rem;font-weight:500;">KES ${Number(it.originalPriceKES).toLocaleString('en-KE')}</span>` : ''}`
           : 'Price on request';
-        const isInStock = it.available !== false;
+        const isSold = it.status === 'sold';
+        const isInStock = !isSold && it.available !== false;
+        const hasSpecsOrNotes = (it.specs && Object.keys(it.specs).length >= 1) || String(it.description || '').trim().length >= 30;
+        const level1 = Boolean(it.name && Number(it.priceKES) > 0 && it.priceUnit);
+        const seoReady = Boolean(it.seoEligible || (level1 && photos.length > 0 && hasSpecsOrNotes));
+        const seoHint = seoReady ? '🌟 Ready for Google Search Page!' : (!level1 ? 'Add price & unit' : (photos.length === 0 ? '+ Add 1 real photo for Google page' : '+ Add specs or 30-char note for Google'));
+        const stockBadge = isSold ? '<span class="badge-paused" style="background:#fee2e2;color:#991b1b;">SOLD</span>' : (isInStock ? '<span class="badge-avail">✅ In Stock</span>' : '<span class="badge-paused">⏸️ Out of Stock</span>');
 
         return `
           <div class="catalog-item-row ${isInStock ? '' : 'unavailable'}">
@@ -1946,20 +2018,22 @@ function renderAiTemplateBox() {
               <div>
                 <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:0.25rem;">
                   <span class="badge-cat">${escapeHtml(it.category || 'General')}</span>
-                  ${isInStock ? '<span class="badge-avail">✅ In Stock</span>' : '<span class="badge-paused">⏸️ Out of Stock</span>'}
-                  <span style="font-size:0.75rem; color:${photos.length > 0 ? '#15803d' : '#b45309'}; font-weight:${photos.length > 0 ? '600' : '700'};">
-                    ${photos.length > 0 ? `(${photos.length}/3 photos)` : '📷 Add photo to rank higher'}
-                  </span>
+                  ${stockBadge}
+                  <span class="badge-cat" style="background:${seoReady ? '#dcfce7' : '#f1f5f9'};color:${seoReady ? '#166534' : '#475569'};">${seoHint}</span>
                 </div>
                 <strong style="font-size:1.02rem; color:var(--primary);">${escapeHtml(it.name)}</strong>
                 <div style="color:var(--booking); font-weight:800; font-size:0.95rem;">${priceDisplay}</div>
                 ${it.description ? `<p style="font-size:0.84rem; color:#475569; margin-top:0.2rem;">${escapeHtml(it.description)}</p>` : ''}
+                ${(Array.isArray(it.bulkTiers) && it.bulkTiers.length) ? `<div style="font-size:0.76rem;color:#1d4ed8;font-weight:600;margin-top:0.2rem;">Bulk: ${it.bulkTiers.map(t => `${t.minQty}+ @ KES ${Number(t.priceKES).toLocaleString('en-KE')}`).join(' · ')}</div>` : ''}
+                ${it.allowOffers ? `<div style="font-size:0.75rem;color:#0f766e;font-weight:600;">🤝 Open to offers${it.minOfferKES ? ' (min KES ' + Number(it.minOfferKES).toLocaleString('en-KE') + ')' : ''}</div>` : ''}
               </div>
             </div>
-            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-outline btn-sm" onclick="copyProductLink(${idx}, this)">🔗 Copy Product Link</button>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-outline btn-sm" onclick="openPromoCardModal(${idx})">📲 Status Card</button>
+              <button type="button" class="btn-outline btn-sm" onclick="copyProductLink(${idx}, this)">🔗 Link</button>
               <button type="button" class="btn-outline btn-sm" onclick="editExistingItem(${idx})">✏️ Edit</button>
-              <button type="button" class="btn-sm ${isInStock ? 'btn-stock-out' : 'btn-stock-in'}" onclick="toggleItemAvailability(${idx})">${isInStock ? 'Mark Out of Stock' : 'Mark In Stock'}</button>
+              ${isInStock ? `<button type="button" class="btn-sm btn-stock-out" onclick="quickCatalogAction(${idx}, 'mark_out_of_stock')">Out of Stock</button><button type="button" class="btn-outline btn-sm" onclick="quickCatalogAction(${idx}, 'mark_sold')">Mark Sold</button>` : `<button type="button" class="btn-sm btn-stock-in" onclick="quickCatalogAction(${idx}, 'mark_in_stock')">Back in Stock</button>`}
+              <button type="button" class="btn-outline btn-sm" onclick="quickCatalogAction(${idx}, 'drop_price')">Drop Price</button>
               <button type="button" class="btn-danger-sm" onclick="deleteItem(${idx})">Delete</button>
             </div>
           </div>
@@ -2126,7 +2200,207 @@ function renderAiTemplateBox() {
         document.querySelectorAll('.quick-save-booking-btn').forEach(b => b.disabled = false);
       }
     }
+
+    function parseItemSpecsText(raw) {
+      const specs = {};
+      String(raw || '').split(/\r?\n/).slice(0, 15).forEach(line => {
+        const idx = line.indexOf(':');
+        if (idx <= 0) return;
+        const k = line.slice(0, idx).trim().slice(0, 50);
+        const v = line.slice(idx + 1).trim().slice(0, 120);
+        if (k && v) specs[k] = v;
+      });
+      return specs;
+    }
+
+    function parseBulkTiersText(raw) {
+      const tiers = [];
+      String(raw || '').split(/\r?\n/).slice(0, 6).forEach(line => {
+        const m = line.match(/(\d+)\s*[=:@]\s*(\d+)/);
+        if (!m) return;
+        const minQty = Math.max(2, Number(m[1]));
+        const priceKES = Math.round(Number(m[2]));
+        if (minQty >= 2 && priceKES > 0) tiers.push({ minQty, priceKES, label: minQty + '+ units' });
+      });
+      return tiers.sort((a, b) => a.minQty - b.minQty);
+    }
+
+    async function quickCatalogAction(idx, action) {
+      const it = bookingItems[idx];
+      if (!it) return;
+      const targetId = it.itemId || it.id || '';
+      const payload = {
+        directoryId: isBusinessDoc ? '__business__' : dirId,
+        listingId: isBusinessDoc ? '' : listingId,
+        businessId: isBusinessDoc ? listingId : '',
+        itemId: targetId,
+        action
+      };
+      if (action === 'mark_sold') {
+        const perm = confirm('Press OK if this is ONE-OF-A-KIND (sold permanently).\nPress Cancel if you restock it later.');
+        payload.restockable = !perm;
+      } else if (action === 'drop_price') {
+        const np = prompt('Enter the new lower KES price:');
+        if (np === null) return;
+        const num = Math.round(Number(np));
+        if (!Number.isFinite(num) || num <= 0 || (it.priceKES > 0 && num >= it.priceKES)) {
+          return alert('New price must be greater than 0 and lower than the current price.');
+        }
+        payload.newPriceKES = num;
+      }
+      try {
+        await functions.httpsCallable('updateMarketplaceItemQuickStatus')(payload);
+        if (action === 'mark_sold') { it.status = 'sold'; it.available = false; it.restockable = payload.restockable; }
+        else if (action === 'mark_out_of_stock') { it.status = 'out_of_stock'; it.available = false; }
+        else if (action === 'mark_in_stock') { it.status = 'active'; it.available = true; }
+        else if (action === 'drop_price') { it.originalPriceKES = it.originalPriceKES > it.priceKES ? it.originalPriceKES : it.priceKES; it.priceKES = payload.newPriceKES; }
+        renderConfiguredItems();
+        renderLivePreview();
+      } catch (err) {
+        if (err.code === 'not-found') {
+          await persistBookingPage(false);
+          alert('Catalog synced first — tap the button again!');
+        } else {
+          alert('Could not update item: ' + err.message);
+        }
+      }
+    }
+
+    async function confirmAllCatalogPricesCurrent(btn) {
+      const old = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Confirming...'; }
+      try {
+        await functions.httpsCallable('updateMarketplaceItemQuickStatus')({
+          directoryId: isBusinessDoc ? '__business__' : dirId,
+          listingId: isBusinessDoc ? '' : listingId,
+          businessId: isBusinessDoc ? listingId : '',
+          action: 'confirm_prices_current'
+        });
+        alert('✅ All prices confirmed current!');
+      } catch (err) {
+        alert('Could not confirm prices: ' + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = old; }
+      }
+    }
+
+    let _promoBlob = null;
+    async function openPromoCardModal(idx) {
+      const it = bookingItems[idx];
+      if (!it) return;
+      const modal = document.getElementById('promoCardModal');
+      const canvas = document.getElementById('promoCardCanvas');
+      const ctx = canvas.getContext('2d');
+      modal.style.display = 'flex';
+      _promoBlob = null;
+
+      // Vertical 1080x1920 poster (WhatsApp Status / IG Story / TikTok)
+      const W = 1080, H = 1920;
+      canvas.width = W; canvas.height = H;
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#1e3a8a'); grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(0, 0, W, 18);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath(); ctx.roundRect(70, 90, W - 140, 120, 28); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String((currentListing && currentListing.name) || 'Local Shop').slice(0, 32), W / 2, 165);
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '600 32px system-ui, sans-serif';
+      ctx.fillText('📍 ' + String(currentLocation || 'Kenya').slice(0, 30) + '  •  0% Commission', W / 2, 280);
+
+      // Draw product photo safely if available
+      const photoUrl = Array.isArray(it.photos) && it.photos[0] ? (it.photos[0].src || it.photos[0]) : '';
+      let drewPhoto = false;
+      if (photoUrl) {
+        try {
+          const img = await new Promise((res, rej) => {
+            const im = new Image(); im.crossOrigin = 'anonymous';
+            im.onload = () => res(im); im.onerror = rej; im.src = photoUrl;
+          });
+          ctx.save(); ctx.beginPath(); ctx.roundRect(90, 340, 900, 820, 40); ctx.clip();
+          const scale = Math.max(900 / img.width, 820 / img.height);
+          const dw = img.width * scale, dh = img.height * scale;
+          ctx.drawImage(img, 90 + (900 - dw) / 2, 340 + (820 - dh) / 2, dw, dh);
+          ctx.restore(); drewPhoto = true;
+        } catch (_) {}
+      }
+      if (!drewPhoto) {
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.beginPath(); ctx.roundRect(90, 340, 900, 820, 40); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 180px system-ui, sans-serif';
+        ctx.fillText('🛍️', W / 2, 790);
+      }
+
+      if (Number(it.originalPriceKES) > Number(it.priceKES) && Number(it.priceKES) > 0) {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.roundRect(120, 370, 310, 74, 37); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px system-ui, sans-serif'; ctx.fillText('PRICE DROP!', 275, 420);
+      }
+
+      // Item Name (wrap cleanly)
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 62px system-ui, sans-serif';
+      const words = String(it.name || '').split(' ');
+      let lines = [], curLine = '';
+      words.forEach(w => {
+        if ((curLine + ' ' + w).trim().length > 24 && curLine) { lines.push(curLine); curLine = w; }
+        else curLine = (curLine + ' ' + w).trim();
+      });
+      if (curLine) lines.push(curLine);
+      lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, 1275 + i * 74));
+
+      // Big Price Box
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath(); ctx.roundRect(130, 1415, W - 260, 175, 36); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 80px system-ui, sans-serif';
+      const pText = Number(it.priceKES) > 0 ? 'KES ' + Number(it.priceKES).toLocaleString('en-KE') : 'ASK PRICE';
+      ctx.fillText(pText, W / 2, 1510);
+      ctx.font = '600 32px system-ui, sans-serif'; ctx.fillStyle = '#ffedd5';
+      ctx.fillText(String(it.priceUnit || 'Order direct on WhatsApp / M-Pesa').slice(0, 36), W / 2, 1562);
+
+      const phoneTxt = (currentListing && (currentListing.phoneDisplay || currentListing.whatsapp || currentListing.phone)) || '0741 986 556';
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px system-ui, sans-serif';
+      ctx.fillText('Order / Call: ' + phoneTxt, W / 2, 1705);
+      ctx.fillStyle = '#93c5fd'; ctx.font = '600 30px system-ui, sans-serif';
+      ctx.fillText('See full #shop on kedirectory.co.ke', W / 2, 1775);
+      ctx.fillStyle = '#64748b'; ctx.font = '500 24px system-ui, sans-serif';
+      ctx.fillText('Direct from local Kenyan shop • 0% extra fees', W / 2, 1840);
+
+      canvas.toBlob(b => { _promoBlob = b; }, 'image/png');
+    }
+
+    function downloadPromoCard() {
+      const canvas = document.getElementById('promoCardCanvas');
+      const a = document.createElement('a');
+      a.download = 'kedirectory-status-card.png';
+      a.href = canvas.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    async function sharePromoCard() {
+      if (!_promoBlob) return downloadPromoCard();
+      const file = new File([_promoBlob], 'kedirectory-status-card.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Shop Promo', text: 'Check out our prices on ' + buildPublicBaseUrl() + '#shop' }); return; } catch (_) {}
+      }
+      downloadPromoCard();
+      alert('Card saved! Open WhatsApp Status / IG Stories and post it from your Gallery.');
+    }
+
   </script>
+  <div id="promoCardModal" style="position:fixed;inset:0;background:rgba(15,23,42,0.72);display:none;justify-content:center;align-items:center;z-index:1200;padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="background:#fff;border-radius:16px;padding:1rem;max-width:340px;width:100%;text-align:center;">
+      <strong style="display:block;font-size:1rem;margin-bottom:0.5rem;">📲 WhatsApp Status / Story Card</strong>
+      <canvas id="promoCardCanvas" style="width:100%;max-height:60vh;border-radius:10px;border:1px solid #e2e8f0;display:block;margin:0 auto 0.75rem;"></canvas>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" class="btn-outline btn-sm" style="flex:1;" onclick="downloadPromoCard()">⬇ Save PNG</button>
+        <button type="button" class="btn-success btn-sm" style="flex:1;" onclick="sharePromoCard()">Share ↗</button>
+      </div>
+      <button type="button" class="btn-outline btn-sm" style="width:100%;margin-top:0.45rem;" onclick="document.getElementById('promoCardModal').style.display='none'">Close</button>
+    </div>
+  </div>
   <script src="/pwa.js"></script>
 </body>
 </html>

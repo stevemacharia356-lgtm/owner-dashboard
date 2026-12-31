@@ -228,7 +228,7 @@
         <div class="step-panel active" id="stepPanel1">
           <div class="card">
             <h2>1. How Customers Reach You</h2>
-            <p class="card-sub">Make sure customers have your right phone number, WhatsApp, and opening hours.</p>
+            <p class="card-sub">Just fill the basics (<strong>Name, Phone/WhatsApp &amp; Hours</strong>) to look trustworthy right away. Don&rsquo;t worry about optional items — we quietly back missing map pins and cover banners automatically so your page always looks sharp.</p>
 
             <div class="form-group">
               <label for="bizName">Business Name *</label>
@@ -468,7 +468,7 @@
                 <strong style="display:block; color:#9a3412; font-size:15px;">🛍️ Visual Booking Menu, Rooms &amp; Prices</strong>
                 <span id="bookingItemsSummaryText" style="font-size:13px; color:#7c2d12;">Save any edits below first, then open Booking Page to add prices &amp; photos.</span>
               </div>
-              <a id="openBookingSetupBtn" href="booking-setup.html" class="btn-booking">🎨 Customize Booking Page →</a>
+              <a id="openBookingSetupBtn" href="booking-setup.html" class="btn-booking">🛍️ Open Shop &amp; Prices →</a>
             </div>
 
             <div id="bookingFormPreviewContainer" class="booking-preview-box" style="display: none;"></div>
@@ -1029,7 +1029,14 @@
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+            let q = Math.min(0.84, quality);
+            let out = canvas.toDataURL('image/jpeg', q).split(',')[1];
+            const targetChars = Math.floor((200 * 1024 * 4) / 3);
+            while (out.length > targetChars && q > 0.46) {
+              q = Math.round((q - 0.08) * 100) / 100;
+              out = canvas.toDataURL('image/jpeg', q).split(',')[1];
+            }
+            resolve(out);
           };
           img.src = e.target.result;
         };
@@ -1046,7 +1053,7 @@
       const bizName = (document.getElementById('bizName').value || '').trim();
 
       try {
-        const base64 = await compressImageToBase64(file, 1600, 0.88);
+        const base64 = await compressImageToBase64(file, 1280, 0.80);
         const result = await uploadFn({
           directoryId: dirId,
           listingId: listingId,
@@ -1210,7 +1217,7 @@
           const file = files[i];
           statusSpan.textContent = `Uploading ${i + 1} of ${files.length}...`;
           try {
-            const base64 = await compressImageToBase64(file, 1600, 0.88);
+            const base64 = await compressImageToBase64(file, 1280, 0.80);
             const result = await uploadFn({
               directoryId: dirId,
               listingId: listingId,

@@ -3,69 +3,78 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kedirectory Owners | How It Works</title>
+  <title>Kedirectory Owners | How It Works (Plain Guide)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1b2a'/><text x='50' y='68' font-family='Arial' font-size='42' font-weight='bold' text-anchor='middle' fill='white'>KE</text></svg>">
   <style>
     :root {
-      --primary: #0f172a;
-      --accent: #0066cc;
-      --accent-hover: #004999;
-      --booking: #ea580c;
-      --bg: #f8fafc;
-      --text: #1e293b;
-      --border: #e2e8f0;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --primary: #0f172a; --accent: #0066cc; --accent-hover: #004999;
+      --booking: #ea580c; --bg: #f8fafc; --text: #1e293b; --muted: #475569;
+      --border: #e2e8f0; --radius: 14px; --shadow: 0 2px 12px rgba(15,23,42,0.06);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.65; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
 
-    header { background: white; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
-    header h1 { margin: 0; font-size: 1.35rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
-    header h1 span { background: var(--accent); color: white; padding: 0.2rem 0.55rem; border-radius: 8px; font-size: 1rem; }
-
-    .nav-links { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
-    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    header { background: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    header h1 { font-size: 1.25rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+    header h1 span { background: var(--booking); color: #fff; padding: 0.16rem 0.5rem; border-radius: 8px; font-size: 0.95rem; }
+    .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
     .nav-links a:hover { text-decoration: underline; }
 
-    .container { max-width: 860px; margin: 2.5rem auto; padding: 0 1.25rem; min-height: 60vh; }
+    .container { max-width: 860px; margin: 1.75rem auto; padding: 0 1rem; }
 
-    .hero-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 2.5rem 2rem; color: white; box-shadow: 0 10px 30px rgba(15,23,42,0.15); margin-bottom: 1.5rem; }
-    .hero-card h2 { margin-top: 0; color: white; font-size: 1.75rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.75rem; }
-    .hero-card p { color: #cbd5e1; font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 680px; }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border-radius: 18px; padding: 2rem 1.65rem; color: #fff; box-shadow: 0 10px 28px rgba(15,23,42,0.16); margin-bottom: 1.15rem; }
+    .hero-tag { display: inline-block; background: rgba(234,88,12,0.95); color: #fff; font-size: 0.78rem; font-weight: 800; padding: 0.25rem 0.7rem; border-radius: 999px; margin-bottom: 0.85rem; }
+    .hero h2 { font-size: 1.65rem; line-height: 1.25; margin-bottom: 0.65rem; }
+    .hero p { color: #dbeafe; font-size: 0.98rem; max-width: 660px; margin-bottom: 1.25rem; }
+    .hero-btns { display: flex; gap: 0.65rem; flex-wrap: wrap; }
 
-    .card { background: white; border-radius: var(--radius); padding: 1.75rem; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 1.25rem; }
-    .card h3 { margin-top: 0; color: var(--primary); font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow); margin-bottom: 1rem; }
+    .card h3 { font-size: 1.2rem; color: var(--primary); margin-bottom: 0.45rem; }
+    .lead { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.85rem; }
 
-    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .box-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.25rem; }
-    .box-red { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 1.25rem; }
-    .box-blue { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1.25rem; }
-    .box-orange { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 1.25rem; }
-    .box-green h4 { margin: 0 0 0.5rem 0; color: #15803d; font-size: 1.05rem; }
-    .box-red h4 { margin: 0 0 0.5rem 0; color: #b91c1c; font-size: 1.05rem; }
-    .box-blue h4 { margin: 0 0 0.5rem 0; color: #1d4ed8; font-size: 1.05rem; }
-    .box-orange h4 { margin: 0 0 0.5rem 0; color: #9a3412; font-size: 1.05rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.85rem; }
+    .box { border-radius: 12px; padding: 1.05rem; border: 1px solid; font-size: 0.92rem; }
+    .box h4 { font-size: 1rem; margin-bottom: 0.4rem; }
+    .box-blue { background: #eff6ff; border-color: #bfdbfe; } .box-blue h4 { color: #1e40af; }
+    .box-orange { background: #fff7ed; border-color: #fed7aa; } .box-orange h4 { color: #9a3412; }
+    .box-green { background: #f0fdf4; border-color: #bbf7d0; } .box-green h4 { color: #166534; }
+    .box-red { background: #fef2f2; border-color: #fecaca; } .box-red h4 { color: #991b1b; }
+    .box-gray { background: #f8fafc; border-color: #e2e8f0; } .box-gray h4 { color: #0f172a; }
 
-    ul { margin: 0; padding-left: 1.25rem; }
-    li { margin-bottom: 0.4rem; font-size: 0.95rem; color: #334155; }
+    ul.clean { padding-left: 1.15rem; margin: 0.25rem 0 0; }
+    ul.clean li { margin-bottom: 0.42rem; color: #334155; font-size: 0.93rem; }
 
-    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0.5rem 0 0 0; }
-    .steps li { counter-increment: step; padding: 0.75rem 0.75rem 0.75rem 3rem; position: relative; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; color: #334155; }
+    .auto-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.7rem; margin-top: 0.5rem; }
+    .auto-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 0.85rem; font-size: 0.9rem; }
+    .auto-item strong { display: block; color: var(--primary); margin-bottom: 0.2rem; }
+
+    .tab-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
+    .tab-tile { background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 0.75rem; font-size: 0.85rem; }
+    .tab-tile strong { display: block; color: var(--booking); font-size: 0.92rem; margin-bottom: 0.2rem; }
+
+    .steps { counter-reset: s; list-style: none; padding: 0; margin-top: 0.4rem; }
+    .steps li { counter-increment: s; position: relative; padding: 0.7rem 0 0.7rem 2.75rem; border-bottom: 1px solid #f1f5f9; font-size: 0.94rem; }
     .steps li:last-child { border-bottom: none; }
-    .steps li::before { content: counter(step); position: absolute; left: 0.5rem; top: 0.75rem; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: white; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+    .steps li::before { content: counter(s); position: absolute; left: 0; top: 0.68rem; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; }
 
-    .btn { display: inline-block; background: var(--accent); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: background 0.15s; }
-    .btn:hover { background: var(--accent-hover); }
-    .code-inline { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 5px; padding: 1px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; color: var(--primary); }
+    .btn { display: inline-block; background: var(--booking); color: #fff; padding: 0.7rem 1.25rem; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+    .btn-alt { display: inline-block; background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 0.68rem 1.2rem; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+    .scam-note { background: #fff7ed; border-left: 4px solid #ea580c; border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.92rem; color: #7c2d12; margin-top: 0.6rem; }
 
-    footer { margin: 3rem 1.25rem 2rem 1.25rem; padding: 2rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 12px; text-align: center; }
-    footer h3 { margin: 0 0 0.5rem 0; font-size: 1.15rem; color: white; }
-    footer p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
-    footer a.help-btn { display: inline-block; background: #2563eb; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
-    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #94a3b8; }
-    .footer-bottom a { color: #94a3b8; text-decoration: none; }
-    .footer-bottom a:hover { color: white; }
+    footer { max-width: 860px; margin: 2rem auto 1.5rem; padding: 1.65rem 1.25rem; background: #0f172a; color: #f8fafc; border-radius: 14px; text-align: center; }
+    footer h3 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+    footer p { color: #94a3b8; font-size: 0.88rem; margin-bottom: 0.85rem; }
+    footer a.help-btn { display: inline-block; background: #2563eb; color: #fff; padding: 0.65rem 1.35rem; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+    .footer-bottom { border-top: 1px solid #1e293b; margin-top: 1.1rem; padding-top: 1rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; font-size: 0.82rem; color: #94a3b8; }
+    .footer-bottom a { color: #cbd5e1; text-decoration: none; }
+
+    @media (max-width: 600px) {
+      header { padding: 0.9rem 1rem; }
+      .hero { padding: 1.5rem 1.2rem; }
+      .hero h2 { font-size: 1.38rem; }
+      .card { padding: 1.15rem; }
+    }
   </style>
   <meta name="theme-color" content="#ea580c">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -80,148 +89,144 @@
   <header>
     <h1><span>KE</span>Directory Owners</h1>
     <div class="nav-links">
-      <a href="dashboard.html">My Dashboard</a>
-      <a href="index.html">Owner Login</a>
-      <a href="https://kedirectory.co.ke/marketplace/" target="_blank">Marketplace ↗</a>
-      <a href="https://kedirectory.co.ke" target="_blank">Public Site ↗</a>
+      <a href="dashboard.html">My Shop</a>
+      <a href="https://kedirectory.co.ke/marketplace/" target="_blank" rel="noopener">Marketplace ↗</a>
+      <a href="https://kedirectory.co.ke/" target="_blank" rel="noopener">Public Site ↗</a>
     </div>
   </header>
 
-  <div class="container">
-    <div class="hero-card">
-      <h2>How Kedirectory Works for Business Owners</h2>
-      <p>
-        Kedirectory connects Kenyan customers directly to verified local businesses and our
-        <strong>Zero-Commission Local Marketplace</strong> through Google Search, clean town hubs,
-        and our AI Shopkeeper Assistant — without middlemen or sales commissions.
-      </p>
-      <a href="dashboard.html" class="btn">← Back to My Dashboard</a>
-    </div>
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">🇰🇪 Built for Busy Kenyan Business Owners</span>
+      <h2>More Real Customers. Zero Commission. One Calm App on Your Phone.</h2>
+      <p>Think of Kedirectory as your permanent digital signboard and online price book — working quietly in the background while you run your business. You keep 100% of every shilling you earn.</p>
+      <div class="hero-btns">
+        <a href="dashboard.html" class="btn">← Go to My Shop</a>
+        <a href="#pricing" class="btn-alt">See Pricing &amp; Free Trial</a>
+      </div>
+    </section>
 
-    <div class="card">
-      <h3>1. Your Free Online Shop &amp; Zero-Commission Marketplace</h3>
-      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">
-        Turn on your <strong>Shop &amp; Booking Page</strong> inside your dashboard to list up to <strong>50 products, meals, rooms, or services</strong> with exact KES prices. Active items automatically appear on:
-      </p>
-      <div class="split">
-        <div class="box-orange">
-          <h4>🛍️ Marketplace Discovery &amp; Direct Pay</h4>
-          <ul>
-            <li>Your products appear on <a href="https://kedirectory.co.ke/marketplace/" target="_blank" style="color:#9a3412; font-weight:600;">kedirectory.co.ke/marketplace/</a> (plus automatic town pages once your town has 4+ items).</li>
-            <li>Customers pay <strong>100% directly to you</strong> — Pay on Delivery/Arrival, Pay After Confirm, or your own M-Pesa Till, Paybill, or Phone.</li>
-            <li><strong>0% commission</strong> on every order or booking.</li>
-            <li>Use <strong>Mark Out of Stock</strong> anytime without deleting your photos or descriptions.</li>
-          </ul>
+    <section class="card">
+      <h3>Why Both a Directory and a Marketplace?</h3>
+      <p class="lead">Different buyers look in two different ways — so we put your business in both places automatically.</p>
+      <div class="grid-2">
+        <div class="box box-blue">
+          <h4>📍 The Local Directory</h4>
+          <p style="font-size:0.9rem;color:#334155;">When someone searches Google for <em>"hardware near me"</em>, <em>"best salon in Westlands"</em>, or <em>"guesthouse in Lamu"</em>, your shop shows up clearly with photos, hours, directions, and your direct Call &amp; WhatsApp buttons.</p>
         </div>
-        <div class="box-blue">
-          <h4>✨ 3-Way AI Magic Catalog Importer</h4>
-          <ul>
-            <li><strong>Snap a Photo:</strong> Upload a clear photo of your printed/handwritten menu, price board, or POS screen.</li>
-            <li><strong>Upload POS / Spreadsheet:</strong> Upload a <span class="code-inline">.csv</span> or <span class="code-inline">.txt</span> export from Excel, Google Sheets, or your POS.</li>
-            <li><strong>Paste WhatsApp List:</strong> Paste any raw price list — AI cleans KES prices, units &amp; buyer descriptions for you to review BEFORE saving.</li>
-            <li><strong>Ranking Tip:</strong> Add 1–3 real product photos to your top items so they appear <strong>first</strong> on Marketplace!</li>
-          </ul>
+        <div class="box box-orange">
+          <h4>🛍️ The Zero-Commission Marketplace</h4>
+          <p style="font-size:0.9rem;color:#334155;">Most buyers want to see prices before calling. Your <strong>#shop</strong> shows up to <strong>50 items</strong> with real KES prices — so serious buyers already know what you sell before they tap Order or WhatsApp you. No cut taken, ever.</p>
         </div>
       </div>
-      <p style="color:#475569; font-size:0.9rem; margin-top:0.95rem;">
-        <strong>Share Your Shop Link:</strong> Inside <strong>Share &amp; Link</strong> (on your Dashboard) or next to each item in Shop Setup, copy your clean direct shop link
-        <span class="code-inline">kedirectory.co.ke/{town-niche}/{your-shop}/#shop</span> or a specific product link
-        <span class="code-inline">?item={id}#shop</span> to share on WhatsApp Status, Instagram, TikTok, or Google Maps!
-      </p>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>2. Your 45-Day Free Trial + 20 Free Welcome SMS Alerts</h3>
-      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">
-        Once your claim or new business page is approved by our team, your listing is <strong>100% unlocked for 45 days</strong>, and new approved accounts receive <strong>20 free welcome SMS alerts</strong> in their SMS Wallet. During the trial you can:
-      </p>
-      <ul>
-        <li>Edit your business name, cover photo, phone, WhatsApp, hours, directions, map pin, and category details.</li>
-        <li>Set up your Online Shop / Booking catalog (up to 50 items, direct M-Pesa details, and delivery/booking rules).</li>
-        <li>Organize your photo gallery into custom or AI-suggested categories.</li>
-        <li>Have our AI automatically write and update your Business Summary, FAQs, and full Review Article.</li>
-        <li>Receive unlimited direct phone calls, WhatsApp chats, Google Maps visits, and Marketplace orders.</li>
-        <li>Get <strong>20 free welcome SMS alerts</strong> so you and your customers receive instant order &amp; booking SMS notifications right away.</li>
+    <section class="card">
+      <h3>Works Alongside What You Already Use</h3>
+      <p class="lead">We are <strong>not</strong> asking you to quit WhatsApp, Instagram, Facebook, TikTok, Jiji, Jumia, Booking.com, or Google Maps. Keep using every app that brings you sales — Kedirectory sits calmly right beside them.</p>
+      <ul class="clean">
+        <li><strong>One link that answers "How much?":</strong> Paste your <strong>#shop</strong> link on WhatsApp Status, Instagram bio, Facebook, or Google Maps so buyers stop asking for the same price list ten times a day.</li>
+        <li><strong>Safe if a social account acts up:</strong> Your page and your prices stay online at your own permanent web address on Google.</li>
+        <li><strong>You own your customers:</strong> Buyers pay straight to your M-Pesa, Till, Paybill, or cash drawer — and every repeat buyer is saved in your own <strong>Regulars</strong> list.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>3. What Locks vs. What Stays Live After Day 45</h3>
-      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">If your 45-day trial (or annual plan) ends before renewal, your Google ranking is never deleted:</p>
-      <div class="split">
-        <div class="box-green">
-          <h4>✅ What Stays Live</h4>
-          <ul>
-            <li>Your business page remains published on <strong>kedirectory.co.ke</strong> and Google Search.</li>
-            <li>Your main cover photo and gallery thumbnails stay visible so your page stays professional.</li>
-            <li>Customers can still read your summary, amenities, FAQs, and review.</li>
-            <li>Any edits you make in your dashboard are safely saved as a <strong>Draft</strong> so you never lose your work.</li>
-          </ul>
-        </div>
-        <div class="box-red">
-          <h4>🔒 What Locks Until Renewal</h4>
-          <ul>
-            <li>Direct Call, WhatsApp, Map directions, and Marketplace ordering pause on the public page (visitors see the Kedirectory Helpline instead).</li>
-            <li>Full-size gallery photos pause behind the preview modal.</li>
-            <li>The AI Chat Assistant stops sharing your phone/WhatsApp number.</li>
-            <li>New text and gallery edits wait in your Draft until annual payment is approved.</li>
-          </ul>
-        </div>
+    <section class="card">
+      <h3>What Kedirectory Does for You Automatically</h3>
+      <p class="lead">You do not need to be "good with computers" or hire a marketing person. Once you add your basic details, we handle the heavy lifting:</p>
+      <div class="auto-list">
+        <div class="auto-item"><strong>✍️ Writes Your Shop Profile</strong>From a few sentences you type, we craft a clear summary, helpful FAQs, and a full review article that Google loves.</div>
+        <div class="auto-item"><strong>🤖 24/7 Shopkeeper Assistant</strong>Answers buyer questions about your prices, hours, and directions day and night — then sends them straight to your WhatsApp or Call button.</div>
+        <div class="auto-item"><strong>📸 Turns Photos into Price Lists</strong>Snap a photo of your menu/price board, upload a POS/Excel file, or paste a WhatsApp list — ready to review in seconds.</div>
+        <div class="auto-item"><strong>🖼️ Never Looks Empty</strong>Missing a cover photo or exact map pin? We quietly add a neat branded banner and town map pin so your page still looks sharp.</div>
+        <div class="auto-item"><strong>🔎 Google Pages for Top Items</strong>Add 1 real photo + short specs/notes on an item and it qualifies for its own Google Search page to bring in fresh buyers.</div>
+        <div class="auto-item"><strong>📲 Promo Posters &amp; Tiny App</strong>Turn any item into a crisp vertical poster for WhatsApp Status or IG Stories. The whole Owner App is under 1 MB and works even on weak data.</div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>4. Why Keeping Your Listing Active Matters (SEO + AI Value)</h3>
-      <div class="box-blue">
-        <h4>📈 Built for Long-Term Discovery</h4>
-        <ul>
-          <li><strong>Google Search Visibility:</strong> Dedicated Kenyan town + niche pages and Marketplace hubs with structured schema markup so customers searching on Google find you first.</li>
-          <li><strong>AI Shopkeeper &amp; Assistant Recommendations:</strong> Visitors asking our AI for products or services in your town get direct clickable links to order, call, or WhatsApp you.</li>
-          <li><strong>AI Content Updates:</strong> Up to 5 smart AI refreshes per month whenever you update your services, hours, or details.</li>
-          <li><strong>Zero Commission:</strong> One simple annual fee — you keep 100% of every sale, order, and booking.</li>
-        </ul>
+    <section class="card">
+      <h3>Your Calm 5-Tab Owner App</h3>
+      <p class="lead">Everything you need in under 60 seconds a day on your phone:</p>
+      <div class="tab-guide">
+        <div class="tab-tile"><strong>🏠 Today</strong>3 numbers (New Orders, Money In, Clicks), 1 smart next step, and 1-tap <em>Confirm Prices Current</em>.</div>
+        <div class="tab-tile"><strong>🏢 Business</strong>Tap any row to update phone, hours, directions, story, or photos. Share your page link anywhere.</div>
+        <div class="tab-tile"><strong>🛍️ Shop</strong>Add/import items, mark Sold or Out of Stock, drop prices, create WhatsApp Status cards &amp; check Google readiness.</div>
+        <div class="tab-tile"><strong>📦 Orders</strong>Simple WhatsApp flow: <em>New → Confirmed → Paid &amp; Done</em>, plus your <strong>Regulars</strong> list to message repeat buyers.</div>
+        <div class="tab-tile"><strong>💰 Money</strong>Private daily cashbook (Sales, 7 Expenses, Deni/Unpaid tracker, Receipts &amp; CSV export). <em>Not an eTIMS/KRA tax invoice.</em></div>
       </div>
-    </div>
+      <div class="scam-note">
+        <strong>🛡️ Both-Sides Scam Shield:</strong> Buyers deal directly with you — zero middleman holding your cash. Always dial <strong>*334#</strong> or open your <strong>M-Pesa App</strong> to confirm money actually landed before releasing goods. Never rely on a forwarded SMS screenshot alone!
+      </div>
+    </section>
 
-    <div class="card">
-      <h3>5. How to Unlock (Annual Payment via M-Pesa)</h3>
-      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">The standard annual subscription is shown on your dashboard (typically <strong>KES 2,000 / year</strong>, or your custom listing rate). Instant offline order/booking SMS alerts start with <strong>20 free welcome SMS alerts</strong> for new approved accounts and then use your optional prepaid SMS Wallet (AI Chat and your Shop page are always free).</p>
+    <section class="card">
+      <h3>Getting Started Takes 3 Calm Moments</h3>
       <ol class="steps">
-        <li>Log in to your <a href="dashboard.html" style="color:var(--accent); font-weight:600;">Owner Dashboard</a> and click <strong>Pay Now</strong> (or <strong>Pay to Unlock</strong> while editing).</li>
-        <li>Send the annual amount shown via M-Pesa to <strong>0741 986 556</strong> (Account Name: <strong>Steve Macharia</strong>).</li>
-        <li>Click <strong>"I have paid — notify Kedirectory"</strong> inside the payment box (you can optionally paste your M-Pesa code).</li>
-        <li>Our team verifies your payment and unlocks your page for <strong>1 full year</strong>. Any pending draft edits go live automatically!</li>
+        <li><strong>Make It Real (~90 seconds):</strong> Claim your existing listing or submit your business basics — Name, Town, Phone/WhatsApp, Short Summary, and Hours.</li>
+        <li><strong>Open Your #shop (~60 seconds):</strong> Add a few top items with real KES prices (or snap a photo of your price list) so buyers can order right away.</li>
+        <li><strong>One Calm Win at a Time:</strong> Share your link on WhatsApp Status, add real photos to your best sellers, tap <em>Confirm Prices Current</em> when needed, and record daily sales in <strong>Money</strong>.</li>
       </ol>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>6. Contact &amp; Support</h3>
-      <p style="color:#475569; font-size:0.95rem; margin-bottom:0.75rem;">Have questions about claiming, importing your catalog, or unlocking your listing? Reach us directly:</p>
-      <ul>
-        <li><strong>WhatsApp / Phone:</strong> 0741 986 556</li>
-        <li><strong>Email:</strong> <a href="mailto:info@kedirectory.co.ke" style="color:var(--accent); text-decoration:none; font-weight:600;">info@kedirectory.co.ke</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Identical Kedirectory Navy Footer -->
-  <footer>
-    <div style="margin-bottom: 1.5rem;">
-      <h3>Kedirectory Helpline</h3>
-      <p>Need assistance managing your business listing, online shop, or subscription?</p>
-      <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
-    </div>
-
-    <div class="footer-bottom">
-      <div>
-        © 2026 Kedirectory. All rights reserved.
+    <section class="card" id="pricing">
+      <h3>Simple, Honest Pricing (45-Day Free Trial + 20 Free SMS)</h3>
+      <p class="lead">Every approved business starts <strong>100% unlocked for 45 days</strong> with <strong>20 free welcome SMS alerts</strong> so you can test real customers before paying a single shilling.</p>
+      <div class="grid-2" style="margin-bottom:0.85rem;">
+        <div class="box box-green">
+          <h4>✅ Standard Annual Plan</h4>
+          <p style="font-size:1.35rem;font-weight:800;color:#15803d;margin:0.2rem 0;">KES 2,000 / year</p>
+          <p style="font-size:0.86rem;color:#334155;">That is less than <strong>KES 6 a day</strong>. <strong>0% commission</strong> on your sales, unlimited orders, private cashbook, AI assistant &amp; Google visibility all year long.</p>
+        </div>
+        <div class="box box-gray">
+          <h4>📲 Optional SMS Alerts</h4>
+          <p style="font-size:0.9rem;color:#334155;">Your first <strong>20 SMS alerts are free</strong>. After that, only top up if you want instant SMS alerts when orders arrive. <strong>WhatsApp replies, your shop page &amp; AI Chat are always free.</strong></p>
+        </div>
       </div>
-      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
-        <a href="https://kedirectory.co.ke/" target="_blank">Public Site ↗</a>
-        <a href="https://kedirectory.co.ke/marketplace/" target="_blank">Marketplace ↗</a>
-        <a href="https://kedirectory.co.ke/about/" target="_blank">About</a>
-        <a href="https://kedirectory.co.ke/privacy/" target="_blank">Privacy</a>
-        <a href="dashboard.html" style="color: #38bdf8; font-weight: 600;">My Dashboard</a>
+
+      <div class="grid-2" style="margin-bottom:0.85rem;">
+        <div class="box box-green">
+          <h4>What Stays Live After Day 45</h4>
+          <ul class="clean">
+            <li>Your page stays online on Google &amp; Kedirectory.</li>
+            <li>Your cover photo, summary &amp; reviews stay visible.</li>
+            <li>Any edits you make are safely kept as a draft.</li>
+          </ul>
+        </div>
+        <div class="box box-red">
+          <h4>What Pauses Until Renewal</h4>
+          <ul class="clean">
+            <li>Direct Call, WhatsApp, Map &amp; Order buttons pause.</li>
+            <li>Full-size gallery photos wait behind preview mode.</li>
+            <li>Everything unlocks right back when you renew.</li>
+          </ul>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li>Open <strong>My Shop → Account</strong> (or tap <strong>Pay Now</strong> on any yellow/red notice).</li>
+        <li>Send <strong>KES 2,000</strong> via M-Pesa to <strong>0741 986 556</strong> (Name: <strong>Steve Macharia</strong>).</li>
+        <li>Tap <strong>"I have paid"</strong> (you can add your M-Pesa code to speed up verification).</li>
+        <li>Our team verifies and unlocks your shop for <strong>1 full year</strong>!</li>
+      </ol>
+    </section>
+
+    <section class="card" style="text-align:center;">
+      <h3>Need a Friendly Hand?</h3>
+      <p class="lead" style="margin-bottom:0.75rem;">Stuck adding a photo, menu, or Google Maps pin? Call or WhatsApp us — real humans right here in Kenya.</p>
+      <p style="font-size:0.98rem;"><strong>📞 Call / WhatsApp:</strong> <a href="tel:+254741986556" style="color:var(--accent);font-weight:700;text-decoration:none;">0741 986 556</a> &nbsp;·&nbsp; <strong>✉️ Email:</strong> <a href="mailto:info@kedirectory.co.ke" style="color:var(--accent);font-weight:700;text-decoration:none;">info@kedirectory.co.ke</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <h3>Kedirectory Helpline</h3>
+    <p>Helping Kenyan local businesses grow online with 0% commission.</p>
+    <a href="tel:+254741986556" class="help-btn">📞 Call Support: 0741 986 556</a>
+    <div class="footer-bottom">
+      <div>© 2026 Kedirectory. All rights reserved.</div>
+      <div style="display:flex;gap:1.1rem;flex-wrap:wrap;">
+        <a href="https://kedirectory.co.ke/" target="_blank" rel="noopener">Public Site ↗</a>
+        <a href="https://kedirectory.co.ke/marketplace/" target="_blank" rel="noopener">Marketplace ↗</a>
+        <a href="dashboard.html" style="color:#38bdf8;font-weight:700;">My Shop</a>
       </div>
     </div>
   </footer>
